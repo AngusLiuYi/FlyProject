@@ -1,0 +1,9 @@
+D:\Angus\GitHub\FlyProject\Framework.Core\bin\Debug\Framework.Core.dll
+D:\Angus\GitHub\FlyProject\Framework.Core\bin\Debug\Framework.Core.pdb
+D:\Angus\GitHub\FlyProject\Framework.Core\bin\Debug\Framework.Abstraction.dll
+D:\Angus\GitHub\FlyProject\Framework.Core\bin\Debug\Framework.Abstraction.pdb
+D:\Angus\GitHub\FlyProject\Framework.Core\obj\Debug\Framework.Core.csproj.AssemblyReference.cache
+D:\Angus\GitHub\FlyProject\Framework.Core\obj\Debug\Framework.Core.csproj.CoreCompileInputs.cache
+D:\Angus\GitHub\FlyProject\Framework.Core\obj\Debug\Framewor.6D3C6612.Up2Date
+D:\Angus\GitHub\FlyProject\Framework.Core\obj\Debug\Framework.Core.dll
+D:\Angus\GitHub\FlyProject\Framework.Core\obj\Debug\Framework.Core.pdb

@@ -1,0 +1,15 @@
+D:\Angus\GitHub\FlyProject\Framework.UI.Shell\bin\Debug\Framework.UI.Shell.dll
+D:\Angus\GitHub\FlyProject\Framework.UI.Shell\bin\Debug\Framework.UI.Shell.pdb
+D:\Angus\GitHub\FlyProject\Framework.UI.Shell\bin\Debug\Framework.Abstraction.dll
+D:\Angus\GitHub\FlyProject\Framework.UI.Shell\bin\Debug\Framework.Core.dll
+D:\Angus\GitHub\FlyProject\Framework.UI.Shell\bin\Debug\Framework.FlowEngine.dll
+D:\Angus\GitHub\FlyProject\Framework.UI.Shell\bin\Debug\Framework.Localization.dll
+D:\Angus\GitHub\FlyProject\Framework.UI.Shell\bin\Debug\Framework.Abstraction.pdb
+D:\Angus\GitHub\FlyProject\Framework.UI.Shell\bin\Debug\Framework.Core.pdb
+D:\Angus\GitHub\FlyProject\Framework.UI.Shell\bin\Debug\Framework.FlowEngine.pdb
+D:\Angus\GitHub\FlyProject\Framework.UI.Shell\bin\Debug\Framework.Localization.pdb
+D:\Angus\GitHub\FlyProject\Framework.UI.Shell\obj\Debug\Framework.UI.Shell.csproj.AssemblyReference.cache
+D:\Angus\GitHub\FlyProject\Framework.UI.Shell\obj\Debug\Framework.UI.Shell.csproj.CoreCompileInputs.cache
+D:\Angus\GitHub\FlyProject\Framework.UI.Shell\obj\Debug\Framewor.F1B4A0CA.Up2Date
+D:\Angus\GitHub\FlyProject\Framework.UI.Shell\obj\Debug\Framework.UI.Shell.dll
+D:\Angus\GitHub\FlyProject\Framework.UI.Shell\obj\Debug\Framework.UI.Shell.pdb

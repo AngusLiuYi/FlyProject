@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- 多语言：框架内置词条 + ILocalization 实现（接口在 Framework.Abstraction，AA2）
+       目标框架 .NET Framework 4.8（B4 定稿）。
+       项目引用方向依据 v2.0 正式版第 2 节「调用方 / 可以引用 / 禁止」表。
+       2026-12-29 DD7：新增 LocalizationService.cs 实现 ILocalization 全部 8 个成员；
+       词条由 Load(culture, entries) 灌入、不解析语言包格式（B31 不能确定），内置词条内容未编造；
+       BB7 不做热重载，B38 偏好持久化归启动阶段（Q3 留后）。
+       DD8：CompositionRoot 不注册本实现，装配归 3.3 启动五阶段。B5（SunnyUI）不引入。 -->
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{EB72CBA1-EE0D-4F43-A25F-7F87A63EE1E3}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <RootNamespace>Framework.Localization</RootNamespace>
+    <AssemblyName>Framework.Localization</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Configuration" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Framework.Abstraction\Framework.Abstraction.csproj">
+      <Project>{2CC131C9-4C2C-42B1-9324-DBCB98526C13}</Project>
+      <Name>Framework.Abstraction</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Framework.Core\Framework.Core.csproj">
+      <Project>{39B0C5B3-A5EF-4E93-98F5-7434B146AC73}</Project>
+      <Name>Framework.Core</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="LocalizationService.cs" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

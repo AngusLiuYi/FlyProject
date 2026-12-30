@@ -1,0 +1,104 @@
+# FlyProject —— 通用设备程序框架
+
+> **全局硬规则（Fly 于 2026-12-19 确立、2026-12-21 增补第 4 条，所有文件、所有后续改动一律适用）**
+>
+> 1. **三处同步、实时更新**：后续改动 / 更新程序，必须先同步修改 ① `docs/通用设备程序框架_架构设计_v2.0_正式版.html` ② 根目录项目 md ③ 对应文件夹的功能 md。用于其他同事 / AI 接手时不断档。
+> 2. **人类可看懂、可维护**：不得为炫技使用过于复杂的语法。
+> 3. **功能实现前先问**：每个功能实现前至少向 Fly 提出 3 个以上问题，明确意图与本次改动可能涉及的风险关联，得到答复后再动手。
+> 4. **代码遵循 ponytail 约束**（2026-12-21 增补）：YAGNI、stdlib 优先、不写未被要求的抽象与「以后用得上」的脚手架、删除优先于增加；**尽可能简洁，避免不必要的代码段**。刻意简化处用 `ponytail:` 中文注释标明。
+
+## 当前状态
+
+**抽象层职责全部落地（X1–X4 + Y1–Y6，2026-12-28）、具体实现放最后**。依 Fly 2026-12-19 指令「可以开始生成文件架构占位，并生成 md 文档」建立；解决方案与 csproj 占位已开出（Q2），最小模型、`Framework.Core/ThreadManager`（形态 B）、W1–W6 接口契约层均已落地；**2026-12-28 按 Fly「直接完成全部抽象层」收口 `Framework.Abstraction`（14 个 .cs），两处遗留复核项 X2 / X3 已拍板**；驱动、流程步、页面、五态状态机主循环、启动五阶段降级仿真等具体实现仍放最后。正式开项目、写第一个功能前，须按全局硬规则 3 先向 Fly 提出 3 个以上澄清问题。Core 侧运行时数据区 / 事件总线 / 命令队列 / 状态字同日按 Y1–Y6 补齐（`Framework.Core` 10 个 .cs），详见 HTML 11.8 节。**2026-12-28 Z1–Z8**：按 Fly 五问答复做第 10 节剩余横切服务的「接口契约 + 最小实现」——`Framework.Abstraction` 14→18 个 .cs、`Framework.Core` 10→14 个 .cs、全库 25→33 个 .cs；介质固化为 JSON 配置 + CSV 过程数据、数据库暂不启用，B11 由「按倾向定」转 Fly 确认；MES、表现层 .cs、数据库仍不做。B11 冲突检测 K1–K6 与 Z 轮裁决详见 HTML 11.9 节。 **2026-12-28 AA1–AA7**：表现层第一步按「全部按推荐」落 4 类接口契约（IPluginView / PluginManifest / ILocalization / IViewSlot 放 Abstraction），RuntimeState 由 Core 上移 Abstraction 避免循环引用；抽象层 18→23、Core 14→13、全库 33→37 个 .cs；B43 取 ③、B5 转 Fly 确认（SunnyUI 可用、许可 Fly 自行搞定），0.2 决策状态 5→7 / 6→4；只落契约不写实现、不引入 SunnyUI。详见 HTML 11.10 节。 **2026-12-28 BB1–BB7**：按「全部按推荐先做一版」完成阶段 A——`Framework.Core/ModuleCatalog.cs`（3.4 / B49① 共用类型发现）与 `Framework.UI.Shell/PluginManager.cs`（4.4 表五阶段的非窗体装配）；Core 13→14、UI.Shell 0→1、全库 37→39 个 .cs，9 个 csproj 结构不变。同时 Fly 确认多语言**不做热重载、重启后切换可接受**，B31 修订并转 Fly 确认（0.2 决策状态 7→8 / 38→37），`ILocalization` 契约签名不变。详见 HTML 11.11 节（18 图 / 78 表）。 **2026-12-28 CC1–CC10**：按自主推进授权一次做完 `Framework.FlowEngine` 阶段（7 个 .cs，全库 39→46 个），`FlowManager` 实现 `IFlow` 门面与 `IWorkerLoop`（`FlowScan` 统一 tick），`WaitFor` 非阻塞；BB6 类型阻塞解除但接线按 Q3 留后；0.2 决策状态不变。详见 HTML 11.12 节（18 图 / 81 表）。 **2026-12-29 DD1–DD10**：按「继续做，汇报卡点」做 `Framework.Blocks`（6 个 .cs）与 `Framework.Localization`（1 个 .cs），全库 46→53 个；延时块非阻塞、参数不写死数值，`ILocalization` 实现不解析 B31 语言包格式；DD8 依赖方向裁决 `CompositionRoot` 不注册这两层实现（避免循环引用），装配归 3.3 启动五阶段按 Q3 留后；0.2 决策状态不变。详见 HTML 11.13 节（18 图 / 84 表）。
+
+## 目录与文档地图
+
+```
+D:\Angus\GitHub\FlyProject\
+├─ DeviceFramework.sln           【已开出】9 个 csproj 的解决方案（Q2）
+├─ README.md                    项目入口 / 文档地图
+├─ 项目说明.md                  项目级 md：全局硬规则、决策状态、接手指引
+├─ 架构设计.md                  HTML → md 精要（章节索引 / 图 / 需复核）
+├─ 文档同步规范.md              规则 1 的可执行流程与 checklist
+├─ docs/                        【权威源】通用设备程序框架_架构设计_v2.0_正式版.html + docs.md
+├─ Framework.Core/              组合根、对象注册表、事件总线、命令队列、状态字
+├─ Framework.Abstraction/       接口契约 IAxis / IIO / IStation / IHostContext
+├─ Framework.Drivers/           运控卡适配器 + DriverFactory
+├─ Framework.Blocks/            IFunctionBlock + 标准块库
+├─ Framework.FlowEngine/        FlowManager / StationFlow / 五态状态机 / 交接区
+├─ Framework.UI.Shell/          P01 主框架、全局操作区、报警横幅、登录锁屏
+├─ Framework.UI.Standard/       标准插件页 P02–P14（清单勾选）
+├─ Framework.Localization/      ILocalization + 框架内置词条
+└─ Device.Template/             【占位名】每台设备一个 exe 项目
+   ├─ Config/                  SignalMap、DriverConfig、轴/IO 数量、Socket 地址
+   ├─ Flows/                   各工位 StationFlow 实现
+   ├─ Views/                   项目私有 UserControl（VS 设计器拖拽）
+   ├─ Lang/<Culture>/          项目外挂语言包
+   └─ Recipes/                 型号配方
+```
+> 目录结构**完全依据 v2.0 正式版第 3.2 节**「解决方案与项目结构（v2.0 定稿；已开出 sln 与 csproj 占位）」与第 12 节「以第 3.2 节为准」。`Device.Template` 是占位名，实际为 `Device.<设备名>`；**已按 Q2 开出 `DeviceFramework.sln` 与 9 个 csproj 占位**（.NET Framework 4.8），**已生成最小模型 9 个 .cs 文件**；**U1 首个实现落点 <code>Framework.Core/ThreadManager</code> 已落地**（IWorkerLoop / ThreadManager / RuntimeFlags，共 12 个 .cs；2026-12-21 V1–V7 拍板后 <code>ThreadManager.cs</code> 已改写为形态 B，文件数不变；<strong>2026-12-24 W1–W6</strong> 接口契约层一次定型，新增 9 个 .cs（共 21 个），具体实现仍放最后；<strong>2026-12-28 X1–X4</strong> 抽象层收口，<code>AxisConfig</code> 上移后抽象层 14 个 .cs、总数仍 21 个；<strong>2026-12-28 Y1–Y6 / Z1–Z8</strong> 后 Core 14 个 .cs、抽象层 18 个 .cs，全库共 33 个 .cs，详见 HTML 11.8 / 11.9 节；<strong>2026-12-28 AA1–AA7</strong> 后抽象层 23 个 .cs、Core 13 个 .cs，全库 37 个 .cs；<strong>2026-12-28 BB1–BB7</strong> 后 Core 14 个 .cs、UI.Shell 1 个 .cs，全库 39 个 .cs；<strong>2026-12-28 CC1–CC10</strong> 后 FlowEngine 7 个 .cs，全库 46 个 .cs；<strong>2026-12-29 DD1–DD10</strong> 后 Blocks 6 个 .cs、Localization 1 个 .cs，全库 53 个 .cs，详见 HTML 11.10 / 11.11 / 11.12 / 11.13 节）。
+
+每个文件夹内有一份**与文件夹同名的 md**（如 `Framework.Core.md`、`Config.md`、`docs.md`），内容包含：本目录定位、对应 v2.0 正式版的章节号与原样契约表、实现约束、变更记录。
+
+## 三处同步（规则 1 的落点）
+
+| 处 | 文件 | 作用 |
+|---|---|---|
+| ① 架构 HTML | `docs/通用设备程序框架_架构设计_v2.0_正式版.html` | 架构权威源，含 18 图 / 84 表 / 决策总表 |
+| ② 项目 md | `README.md` / `项目说明.md` / `架构设计.md` / `文档同步规范.md` | 项目级全局信息、规则、决策状态 |
+| ③ 功能 md | 各文件夹 `<文件夹名>.md` | 该部分程序功能的约定与变更记录 |
+
+**后续改动 / 更新程序，必须先同步修改这三处**，再动代码。流程与 checklist 见 `文档同步规范.md`。
+
+## 轴控参考（2026-12-19 归档）
+
+`docs/` 的 HTML 第 8 节末已归档对 `D:\Angus\GitHub\DhProductCtrlDemo\...\ParentAxisMontion.cs` 的分析：
+**实例化时明确**（卡号 / 从站号 / 轴号 / 减速比等，落 `Device.Template/Config/` 的 `AxisConfig`）与
+**实时调用**（SDO 读写、力矩 / 速度反馈、402 状态机反馈等，落运行时数据区与驱动层；T5 统一力矩口径）的边界，
+以及三处不能照搬的冲突（阻塞等待、地址硬编码、C# 9+ 语法）。**本轮未改任何代码**。
+
+## 引用源
+
+- 本目录全部结构与契约来自 `通用设备程序框架_架构设计_v2.0_正式版.html`（v2.0 正式版，**唯一权威源位于本项目 `docs/`**；工作区 `程序/框架/` 那份已按 Q1 删除），其引用源见该文件第 15 节。
+- 三条全局硬规则来自 Fly 2026-12-19 输入原文。
+- 目录树之外的任何内容（.NET 版本、SDK、点号、数值）**不能确定**，见 `架构设计.md` 第 4 节。
+
+---
+
+## 变更记录
+
+| 日期 | 版本 | 变更内容 | 依据 | 同步了哪三处 |
+|---|---|---|---|---|
+| 2026-12-19 | 占位初建 | 建立目录占位与全部 md 文档；**不含任何程序代码** | v2.0 正式版 | ① docs HTML ② 项目 md ③ 15 份功能 md |
+
+| 2026-12-19 | 占位→开项目 | md 改为与文件夹同名；开出 DeviceFramework.sln 与 9 个 csproj 占位；工作区 HTML 源按 Q1 删除；HTML 与项目 md 同步 | Fly 本轮答复（命名规则 / Q1 / Q2 / Q3 / Q4） | ① docs HTML ② 项目 md ③ 功能 md |
+
+| 2026-12-19 | 最小模型 | 生成最小模型（5 个接口契约 + 3 个核心骨架 + Program.cs）；csproj 登记 Compile 项；确立英文命名 / 中文注释约定 | Fly 本轮指令「先直接生成最小模型，不需要询问我」 | ① docs HTML ② 项目 md ③ 功能 md |
+
+| 2026-12-19 | 轴控参考分析 | 归档 DhProductCtrlDemo/ParentAxisMontion.cs 的「实例化配置 vs 实时调用」边界、与本项目三处冲突及不能确定项；**未改任何代码** | Fly 本轮输入 + 参考文件 ParentAxisMontion.cs / LtdmcMontion.cs / FrmLoadCard.cs / GVL.cs | ① docs HTML ② 项目 md ③ 功能 md |
+
+| 2026-12-19 | 文档修复与编译实证 | 修复本文档被误覆盖；依据 VS 生成产物确认最小模型编译成功；图表数同步为 18 图 / 54 表 | 本机 bin/obj 产物时间戳（16:13）与源码时间戳（16:01） | ① 项目 md ② 本功能 md（功能 md 内容未变，未加行） |
+
+| 2026-12-19 | 轴控确认 + A3 线程模型 | 归档 A1–A6 轴控确认（402 能力进 IAxis / 单个 AxisConfig / 构造写入 / 软着陆归 Blocks / 常用三项）与 A3 线程模型增补；**未改任何 .cs** | Fly 本轮 A1–A6 答复 + A3 线程模型构想 | ① docs HTML ② 项目 md ③ 功能 md |
+
+| 2026-12-19 | T1–T6 线程与轴控定稿 | 归档 T1–T6 定稿：受控 Thread 集合 + DC 档位只作优先级、主站保证同步、急停只置联锁标志由流程层收尾、485 配置管实例 ThreadManager 管调用、A6 统一力矩、A4 Position 为安装位置标识；**未改任何 .cs** | Fly 本轮 T1–T6 答复 | ① docs HTML ② 项目 md ③ 功能 md |
+
+| 2026-12-19 | U1–U6 定稿 + ThreadManager 实现 | 归档 U1–U6（首个落点 ThreadManager / 泛型与 lambda 可用 / AxisConfig 字段类型 / 接口队列形态 / 全局联锁标志 / Torque double）；实现 Framework.Core 的 IWorkerLoop / ThreadManager / RuntimeFlags 并登记 csproj；U4 对 T1 的形态细化已标注待复核 | Fly 本轮 U1–U6 答复 | ① docs HTML ② 项目 md ③ 功能 md |
+
+| 2026-12-21 | 硬规则 4 + 线程形态再讨论 | 新增全局硬规则 4（代码遵循 ponytail 约束：YAGNI / stdlib 优先 / 避免不必要代码段）；归档单总线程队头阻塞担忧与「独立线程受 ThreadManager 控」倾向，U4 形态重新打开待拍板；**未改任何 .cs** | Fly 本轮输入 + @skill#ponytail 约束 | ① docs HTML ② 项目 md ③ 功能 md |
+
+> 后续任何改动，请先按 `文档同步规范.md` 更新三处，并在本表追加一行。
+
+| 2026-12-21 | V1–V7 定稿 + 形态 B 落地 | 归档 V1–V7 按推荐拍板（独立 Thread 受 ThreadManager 控）；改写 ThreadManager.cs 为形态 B，IWorkerLoop 仅同步注释，csproj 无新增文件 | Fly 本轮指令「全部按照推荐走」 | ① docs HTML ② 项目 md ③ 功能 md |
+
+| 2026-12-24 | W1–W6 定稿 + 接口契约层落地 | W1–W6 按推荐拍板（SetSdo/GetSdo 逻辑名 + out int、DriveState 枚举、AxisFeedback 三项、AxisConfig 落项目私有 Config、构造注入只读、卡指令在驱动降级阶段下发）；按 Q3 把第 7 节接口契约表一次定型，新增 9 个 .cs（共 21 个），2 个 csproj 登记 Compile 项并修过时注释；具体实现仍放最后 | Fly 本轮指令「按照推荐做，一次可以多做一些再统一汇报」 | ① docs HTML ② 项目 md ③ 功能 md |
+
+| 2026-12-28 | X1–X4 抽象层收口 | 按 3.2 / 第 7 节界定范围完成 Framework.Abstraction：IAxis 补 MoveRel；AxisConfig 上移 Abstraction 解决驱动层可见性；IStation 语义冲突拍板不复刻门面；Devices 门面由 CompositionRoot.Get(Type) 承担；共 14 个 .cs，2 个 csproj 调整 | Fly 本轮指令「直接完成全部抽象层」+ v2.0 第 3.2 / 5 / 7 / 11.6 / 14 节 | ① docs HTML ② 项目 md ③ 功能 md |
+
+| 2026-12-28 | Y1–Y6 抽象层职责收口（Core 基础设施） | 按第 2 节职责表与 3.2 补齐 Framework.Core：新增 RuntimeData / EventBus / CommandQueue / RuntimeState 四个 .cs，CompositionRoot 接线 Send 并注册三个单例；抽象层接口项目仍 14 个 .cs，Core 由 6 增至 10 个 | Fly 本轮指令「所有抽象层，继续完善」+ v2.0 第 2 / 3.2 / 7 / 10 / 11.5 / 14 节 | ① docs HTML ② 项目 md ③ 功能 md |
+
+| 2026-12-28 | Z1–Z8 基础设施横切服务落地 | 按 Fly 五问答复做第 10 节剩余横切服务的接口契约 + 最小实现：Abstraction 新增 4 个接口（14→18）、Core 新增 4 个实现（10→14）、CompositionRoot 注册 4 个单例；B11 冲突检测 K1–K6 完成，介质固化为 JSON 配置 + CSV 过程数据、数据库暂不启用，B11 转 Fly 确认（决策状态 4→5 / 39→38）；MES / 表现层 .cs / 数据库仍不做 | Fly 本轮五问答复 + v2.0 第 2 / 3.2 / 7 / 8 / 10 / 13 / 14 节 + 11.9 节 B11 冲突检测 | ① docs HTML ② 项目 md ③ 功能 md |
+| 2026-12-28 | AA1–AA7 表现层接口契约落地 | 按 Fly「全部按照推荐实现，sunnyUI 可以用，许可我自行搞定」落 4 类契约（IPluginView / PluginManifest / ILocalization / IViewSlot 放 Framework.Abstraction，18→23 个 .cs），RuntimeState 由 Core 上移 Abstraction（Core 14→13）；B43 取 ③、B5 转 Fly 确认（0.2 决策状态 5→7 / 6→4）；只落契约不写实现、不引入 SunnyUI；全库 33→37 个 .cs，HTML 新增 11.10 节（18 图 / 75 表） | Fly 本轮指令 + v2.0 第 2 / 3.2 / 3.4 / 4.4 / 4.5 / 4.6 / 4.7 / 13 / 14 节 + 11.10 节 | ① docs HTML ② 项目 md ③ 功能 md |
+| 2026-12-28 | BB1–BB7 阶段 A 插件发现与生命周期落地 | 按 Fly「全部按照推荐先做一版出来」落 `Framework.Core/ModuleCatalog.cs`（3.4 / B49① 共用类型发现）与 `Framework.UI.Shell/PluginManager.cs`（4.4 表五阶段的非窗体装配逻辑）；Core 13→14、UI.Shell 0→1、全库 37→39 个 .cs，9 个 csproj 结构不变；Fly 确认多语言**不做热重载、重启后切换可接受**，B31 修订并转 Fly 确认（0.2 状态 7→8 / 38→37），`ILocalization` 契约签名不变；HTML 新增 11.11 节（18 图 / 78 表） | Fly 本轮指令 + v2.0 第 0.2 / 3.2 / 3.4 / 4.4 / 4.5 / 4.6 / 4.7 / 13 / 14 节 + 11.11 节 | ① docs HTML ② 项目 md ③ 功能 md |
+| 2026-12-28 | CC1–CC10 流程层契约与 FlowManager 调度骨架落地 | 按 Fly 自主推进授权一次做完 `Framework.FlowEngine` 阶段，新增 `IFlow` / `IStep` / `IStepContext` / `MaterialContext` / `LocalState` / `StationFlow` / `FlowManager` 共 7 个 .cs（0→7），全库 39→46 个 .cs，9 个 csproj 结构不变；`FlowManager` 实现 `IFlow` 门面与 `IWorkerLoop`（Name = `FlowScan`），统一 tick 消费 `CommandQueue`、按 T3 读 `RuntimeFlags.EstopInterlock` 收尾、状态汇总写 `RuntimeData` 与 `EventBus`；`WaitFor` 非阻塞；BB6 的 FlowManager 类型阻塞解除但接线按 Q3 留后；0.2 决策状态不变（8 / 37 / 4）；HTML 新增 11.12 节（18 图 / 81 表） | Fly 本轮指令「好的，继续做」+ 上一轮自主推进授权 + v2.0 第 3.2 / 3.3 / 5.1 / 5.2 / 5.5 / 6 / 9 / 11.2 / 11.5 / 14 节 + 11.12 节 | ① docs HTML ② 项目 md ③ 功能 md |
+| 2026-12-29 | DD1–DD10 功能块层与多语言最小实现落地 | 按 Fly「继续做，汇报卡点」做 `Framework.Blocks` 6 个 .cs（`IFunctionBlock` / `FunctionBlockBase` / 时间类 / 逻辑类 / 流程辅助类 / `DataConvert`）与 `Framework.Localization/LocalizationService.cs` 1 个 .cs，全库 46→53 个 .cs，9 个 csproj 结构不变、0.2 决策状态不变（8 / 37 / 4）；延时块非阻塞、参数不写死数值，`ILocalization` 实现不解析 B31 格式；DD8 依赖方向裁决 CompositionRoot 不注册这两层实现、装配按 Q3 留后；HTML 新增 11.13 节（18 图 / 84 表） | Fly 本轮指令「继续做，汇报卡点」+ 上一轮自主推进授权 + v2.0 第 0.2 / 3.2 / 3.3 / 3.4 / 4.7 / 6 / 8 / 11.11 / 11.12 / 14 节 + 11.13 节 | ① docs HTML ② 项目 md ③ 功能 md |

@@ -1,0 +1,147 @@
+# 表现层 / 宿主主框架 —— 功能说明
+
+> **全局硬规则（Fly 于 2026-12-19 确立、2026-12-21 增补第 4 条，所有文件、所有后续改动一律适用）**
+>
+> 1. **三处同步、实时更新**：后续改动 / 更新程序，必须先同步修改 ① `docs/通用设备程序框架_架构设计_v2.0_正式版.html` ② 根目录项目 md ③ 对应文件夹的功能 md。用于其他同事 / AI 接手时不断档。
+> 2. **人类可看懂、可维护**：不得为炫技使用过于复杂的语法。
+> 3. **功能实现前先问**：每个功能实现前至少向 Fly 提出 3 个以上问题，明确意图与本次改动可能涉及的风险关联，得到答复后再动手。
+> 4. **代码遵循 ponytail 约束**（2026-12-21 增补）：YAGNI、stdlib 优先、不写未被要求的抽象与「以后用得上」的脚手架、删除优先于增加；**尽可能简洁，避免不必要的代码段**。刻意简化处用 `ponytail:` 中文注释标明。
+
+## 1. 本目录定位
+
+P01 主框架、全局操作区、报警横幅、登录锁屏；单窗体 + 内嵌页面，固定常驻，不参与清单勾选。
+
+**依据**：v2.0 正式版 3.2 / 4.1 / 4.2 / 4.4 / 4.5（章节号见 `docs/通用设备程序框架_架构设计_v2.0_正式版.html`）。以上为架构文档中的既定约定，不是程序事实；本目录当前**仅有占位 md，无任何程序代码**。
+
+## 2. 当前状态
+
+- 阶段：**项目骨架已建立**（依 Fly 2026-12-19 Q2 授权开出 sln）
+- 代码：**已建 `DeviceFramework.sln` 与 9 个 csproj 占位；本目录暂无 .cs 源码**（最小模型仅落在 Abstraction / Core / Device.Template）；**2026-12-28 AA1–AA7 后表现层接口契约已落在 `Framework.Abstraction`；2026-12-28 BB1–BB7 后本目录 1 个 .cs（`PluginManager.cs`，非窗体装配）**
+- 该目录对应的程序功能尚未实现；实现前须按全局硬规则 3 向 Fly 提出 3 个以上澄清问题。
+
+## 3. 对应架构契约（摘自 HTML）
+
+#### 依据：v2.0 正式版第 4.1 节（下表原样取自 HTML）
+
+| 编号 | 页面 | 来源 | 主要控件与数据源 | 建议权限 |
+|---|---|---|---|---|
+| P01 | 主框架 Shell | Fly 输入 | 页面容器、导航栏、全局按钮区、底部状态条、报警横幅 | 全部 |
+| P02 | 主界面 | Fly 输入 | 设备总览、各工位状态、产量 / 良率 / 节拍、通讯指示灯 | 全部 |
+| P03 | 调试示教 | Fly 输入 | 单轴使能 / 回零 / JOG / 定长 / 定位、示教取点、当前坐标 | 工程师以上 |
+| P04 | 点位 / 配方表单 | Fly 输入 | 运动参数、工艺参数、伺服点位、配方新建 / 复制 / 导入导出、修改日志 | 配方开放，点位受控 |
+| P05 | 状态监控 | Fly 输入 | 当前步号、步名、运行状态、循环时间、步超时倒计时 | 全部 |
+| P06 | 日志报警 | Fly 输入 | 运行日志、报警历史、按等级 / 时间 / 码筛选、导出 | 全部（导出受限） |
+| P07 | IO 监控 | Fly 输入 | DI/DO 实时状态、强制 / 解除强制、仿真开关、点位名称与极性 | 工程师以上 |
+| P08 | 通讯交互监控 | Fly 输入 | 各通道连接状态、心跳、原始收发帧、错误计数、手动发测试帧 | 工程师以上 |
+| P09 | 系统设置与权限 | 补充 | 用户与角色、参数、驱动选择、日志级别、路径、开机自启 | 管理员 |
+| P10 | 生产统计与追溯 | 补充 | 按 SN / 时间查过程数据、每步判定、原始值、报表导出 | 工程师以上 |
+| P11 | 报警实时弹窗 / 横幅 | 补充 | 常驻顶部，显示当前最高级报警、处理指引、确认按钮 | 全部 |
+| P12 | MES 配置与补传 | 补充 | 接口地址、字段映射、上传失败队列、手动补传 | 管理员 |
+| P13 | 关于 / 版本 / 授权 | 补充 | 程序版本、流程定义版本、配方版本、驱动版本、授权信息 | 全部 |
+| P14 | 登录与锁屏 | 补充 | 用户切换、离岗锁屏、操作审计关联 | 全部 |
+
+#### 依据：v2.0 正式版第 4.2 节（下表原样取自 HTML）
+
+| 按钮 | 前置条件 | 动作 | 禁止 / 落痕 |
+|---|---|---|---|
+| 启动 | 空闲态、无活动报警、各驱动就绪、有有效配方、权限足够 | 投「启动」命令 → 流程层进入自动运行 | 异常态禁止启动；记操作人与时间 |
+| 停止 | 自动运行 / 暂停 | 当前工步走完安全收尾后回空闲 | 与急停区分，不停硬件回路 |
+| 复位 | 异常态或空闲态 | 清报警 → 回零 / 归位 → 清上下文 → 回空闲 | 自动运行中禁止复位；复位过程全程留痕 |
+| 急停 | 任何时刻 | 硬件回路断电为主，软件只置位状态字 + 记日志 | 软件不得替代硬件急停 待确认 B9 |
+| 手 / 自动 | 空闲态才允许切换 | 切到手动时流程层挂起，调试页获得设备控制权 | 运行中切换必须拒绝并提示 |
+| 模式 | 空闲态 | 选择生产 / 空跑 / 单步 / 仿真 | 模式变更记日志 |
+| 登录 / 锁屏 | 随时 | 切换用户，页面按权限重新显隐 | 关键操作关联当前用户 |
+
+#### 依据：v2.0 正式版第 4.4 节（下表原样取自 HTML）
+
+| 成员 | 职责 | 谁实现 |
+|---|---|---|
+| PluginId / DisplayNameKey | 标识与多语言显示名 | 框架标准插件 / 项目私有页 |
+| OnInit(IHostContext) | 拿上下文、订阅框架事件、初始化控件 | 同上 |
+| OnActivate() / OnDeactivate() | 页面显示 / 隐藏时由 Manager 调用 | 同上 |
+| ApplyLanguage() | 响应 LanguageChanged，重刷本页面全部文本 | 同上（第 5 节） |
+| OnStateChanged(GlobalStateWord) | 接收汇总状态，刷新页面 | 同上 |
+| Dispose() | 退订事件、释放资源 | 同上 |
+
+| 能力 | 用途 |
+|---|---|
+| GetService<T>() | 按接口取框架服务，拿不到具体实现类型 |
+| Subscribe<TEvent>() / Unsubscribe | 订阅事件总线（状态变化、报警、语言切换） |
+| EnqueueCommand() | 所有会改设备行为的操作：JOG、回零、IO 强制、启动 / 停止 / 复位、配方下发 |
+| ReadMirror() | 只读过程映像区（DI/DO 状态、轴状态、当前步、产品上下文） |
+| Localize(key) | 取词条，不直接读资源文件 |
+| Config / Logger / CurrentUser | 配置读取、日志、当前用户与权限 |
+
+| 阶段 | Manager 做什么 | 失败处理 |
+|---|---|---|
+| 发现 | 扫描指定目录下的程序集，找 IFlowModule / IPluginView 实现 | 程序集加载失败记日志并跳过 |
+| 校验 | 接口完整性、Manifest 登记、版本兼容、依赖、权限 | 单个模块失败 跳过 + 报警 + 记录，不阻断宿主启动 |
+| 实例化 + 注入 | 反射创建，注入 IHostContext | 构造异常同上 |
+| 挂载激活 | 加入插件容器 / 注册到 FlowManager，调用 OnActivate、订阅事件 | 同上 |
+| 停用卸载 | OnDeactivate、退订、Dispose，释放资源 | 退订失败要记日志，避免事件泄漏 |
+
+## 4. 实现约束
+
+- 遵守全局硬规则 2：代码以人类可读、可维护为先，不使用炫技式复杂语法。
+- 层间依赖只能向下；反向更新走事件总线 / 命令队列（v2.0 正式版第 2、11 节）。
+- 具体数值（周期、去抖、点号、超时）在 v2.0 正式版第 14 节仍标为**不能确定 / 需复核**，实现时不得臆造。
+
+---
+
+## 6. A3 / A6 落点（2026-12-19）
+
+- UI 线程由 `Application.Run` 建立，是 STA 消息循环，**不进线程池**、不被 ThreadManager 启停；跨线程控件访问走 Invoke / 事件订阅。
+- 高频数据节流合并、只读运行时数据区快照；反向操作仍投命令队列（第 11 节）。
+- **A6 / T5**：电机 JOG 页显示 Position / Velocity / **Torque（力矩）** 三项，统一使用力矩反馈；其余轴状态字段按需专门读取。
+## 8. V1–V7 定稿后的落点
+
+UI 线程仍是 `Application.Run` 的 STA 消息循环、不进 ThreadManager 集合；按 V5 只读运行时数据区快照，跨线程访问走 Invoke / 事件订阅。
+
+---
+
+## 变更记录
+
+| 日期 | 版本 | 变更内容 | 依据 | 同步了哪三处 |
+|---|---|---|---|---|
+| 2026-12-19 | 占位初建 | 建立目录占位与本功能 md；**不含任何程序代码** | v2.0 正式版 | docs HTML / 项目 md / 本功能 md |
+| 2026-12-19 | 占位→开项目 | md 改为与文件夹同名；开出 DeviceFramework.sln 与 9 个 csproj 占位；工作区 HTML 源按 Q1 删除；HTML 与项目 md 同步 | Fly 本轮答复（命名规则 / Q1 / Q2 / Q3 / Q4） | ① docs HTML ② 项目 md ③ 功能 md |
+
+| 2026-12-19 | 最小模型 | 生成最小模型（5 个接口契约 + 3 个核心骨架 + Program.cs）；csproj 登记 Compile 项；确立英文命名 / 中文注释约定 | Fly 本轮指令「先直接生成最小模型，不需要询问我」 | ① docs HTML ② 项目 md ③ 功能 md |
+
+| 2026-12-19 | 轴控参考分析 | 归档 DhProductCtrlDemo/ParentAxisMontion.cs 的「实例化配置 vs 实时调用」边界、与本项目三处冲突及不能确定项；**未改任何代码** | Fly 本轮输入 + 参考文件 ParentAxisMontion.cs / LtdmcMontion.cs / FrmLoadCard.cs / GVL.cs | ① docs HTML ② 项目 md ③ 功能 md |
+
+| 2026-12-19 | 轴控确认 + A3 线程模型 | 归档 A1–A6 轴控确认（402 能力进 IAxis / 单个 AxisConfig / 构造写入 / 软着陆归 Blocks / 常用三项）与 A3 线程模型增补；**未改任何 .cs** | Fly 本轮 A1–A6 答复 + A3 线程模型构想 | ① docs HTML ② 项目 md ③ 功能 md |
+
+| 2026-12-19 | T1–T6 线程与轴控定稿 | 归档 T1–T6 定稿：受控 Thread 集合 + DC 档位只作优先级、主站保证同步、急停只置联锁标志由流程层收尾、485 配置管实例 ThreadManager 管调用、A6 统一力矩、A4 Position 为安装位置标识；**未改任何 .cs** | Fly 本轮 T1–T6 答复 | ① docs HTML ② 项目 md ③ 功能 md |
+
+| 2026-12-19 | U1–U6 定稿 + ThreadManager 实现 | 归档 U1–U6（首个落点 ThreadManager / 泛型与 lambda 可用 / AxisConfig 字段类型 / 接口队列形态 / 全局联锁标志 / Torque double）；实现 Framework.Core 的 IWorkerLoop / ThreadManager / RuntimeFlags 并登记 csproj；U4 对 T1 的形态细化已标注待复核 | Fly 本轮 U1–U6 答复 | ① docs HTML ② 项目 md ③ 功能 md |
+
+| 2026-12-21 | 硬规则 4 + 线程形态再讨论 | 新增全局硬规则 4（代码遵循 ponytail 约束：YAGNI / stdlib 优先 / 避免不必要代码段）；归档单总线程队头阻塞担忧与「独立线程受 ThreadManager 控」倾向，U4 形态重新打开待拍板；**未改任何 .cs** | Fly 本轮输入 + @skill#ponytail 约束 | ① docs HTML ② 项目 md ③ 功能 md |
+
+> 后续任何改动，请先按 `文档同步规范.md` 更新三处，并在本表追加一行。
+
+| 2026-12-21 | V1–V7 定稿 + 形态 B 落地 | 归档 V1–V7 按推荐拍板（独立 Thread 受 ThreadManager 控）；改写 ThreadManager.cs 为形态 B，IWorkerLoop 仅同步注释，csproj 无新增文件 | Fly 本轮指令「全部按照推荐走」 | ① docs HTML ② 项目 md ③ 功能 md |
+
+| 2026-12-24 | W1–W6 定稿 + 接口契约层落地 | W1–W6 按推荐拍板（SetSdo/GetSdo 逻辑名 + out int、DriveState 枚举、AxisFeedback 三项、AxisConfig 落项目私有 Config、构造注入只读、卡指令在驱动降级阶段下发）；按 Q3 把第 7 节接口契约表一次定型，新增 9 个 .cs（共 21 个），2 个 csproj 登记 Compile 项并修过时注释；具体实现仍放最后 | Fly 本轮指令「按照推荐做，一次可以多做一些再统一汇报」 | ① docs HTML ② 项目 md ③ 功能 md |
+
+| 2026-12-28 | X1–X4 抽象层收口 | 按 3.2 / 第 7 节界定范围完成 Framework.Abstraction：IAxis 补 MoveRel；AxisConfig 上移 Abstraction 解决驱动层可见性；IStation 语义冲突拍板不复刻门面；Devices 门面由 CompositionRoot.Get(Type) 承担；共 14 个 .cs，2 个 csproj 调整 | Fly 本轮指令「直接完成全部抽象层」+ v2.0 第 3.2 / 5 / 7 / 11.6 / 14 节 | ① docs HTML ② 项目 md ③ 功能 md |
+
+| 2026-12-28 | Y1–Y6 抽象层职责收口（Core 基础设施） | 按第 2 节职责表与 3.2 补齐 Framework.Core：新增 RuntimeData / EventBus / CommandQueue / RuntimeState 四个 .cs，CompositionRoot 接线 Send 并注册三个单例；抽象层接口项目仍 14 个 .cs，Core 由 6 增至 10 个 | Fly 本轮指令「所有抽象层，继续完善」+ v2.0 第 2 / 3.2 / 7 / 10 / 11.5 / 14 节 | ① docs HTML ② 项目 md ③ 功能 md |
+
+| 2026-12-28 | Z1–Z8 基础设施横切服务落地 | 按 Fly 五问答复做第 10 节剩余横切服务的接口契约 + 最小实现：Abstraction 新增 4 个接口（14→18）、Core 新增 4 个实现（10→14）、CompositionRoot 注册 4 个单例；B11 冲突检测 K1–K6 完成，介质固化为 JSON 配置 + CSV 过程数据、数据库暂不启用，B11 转 Fly 确认（决策状态 4→5 / 39→38）；MES / 表现层 .cs / 数据库仍不做 | Fly 本轮五问答复 + v2.0 第 2 / 3.2 / 7 / 8 / 10 / 13 / 14 节 + 11.9 节 B11 冲突检测 | ① docs HTML ② 项目 md ③ 功能 md |
+| 2026-12-28 | AA1–AA7 表现层接口契约落地 | 按 Fly「全部按照推荐实现，sunnyUI 可以用，许可我自行搞定」落 4 类契约（IPluginView / PluginManifest / ILocalization / IViewSlot 放 Framework.Abstraction，18→23 个 .cs），RuntimeState 由 Core 上移 Abstraction（Core 14→13）；B43 取 ③、B5 转 Fly 确认（0.2 决策状态 5→7 / 6→4）；只落契约不写实现、不引入 SunnyUI；全库 33→37 个 .cs，HTML 新增 11.10 节（18 图 / 75 表） | Fly 本轮指令 + v2.0 第 2 / 3.2 / 3.4 / 4.4 / 4.5 / 4.6 / 4.7 / 13 / 14 节 + 11.10 节 | ① docs HTML ② 项目 md ③ 功能 md |
+| 2026-12-28 | BB1–BB7 阶段 A 插件发现与生命周期落地 | 按 Fly「全部按照推荐先做一版出来」落 `Framework.Core/ModuleCatalog.cs`（3.4 / B49① 共用类型发现）与 `Framework.UI.Shell/PluginManager.cs`（4.4 表五阶段的非窗体装配逻辑）；Core 13→14、UI.Shell 0→1、全库 37→39 个 .cs，9 个 csproj 结构不变；Fly 确认多语言**不做热重载、重启后切换可接受**，B31 修订并转 Fly 确认（0.2 状态 7→8 / 38→37），`ILocalization` 契约签名不变；HTML 新增 11.11 节（18 图 / 78 表） | Fly 本轮指令 + v2.0 第 0.2 / 3.2 / 3.4 / 4.4 / 4.5 / 4.6 / 4.7 / 13 / 14 节 + 11.11 节 | ① docs HTML ② 项目 md ③ 功能 md |
+| 2026-12-28 | CC1–CC10 流程层契约与 FlowManager 调度骨架落地 | 按 Fly 自主推进授权一次做完 `Framework.FlowEngine` 阶段，新增 `IFlow` / `IStep` / `IStepContext` / `MaterialContext` / `LocalState` / `StationFlow` / `FlowManager` 共 7 个 .cs（0→7），全库 39→46 个 .cs，9 个 csproj 结构不变；`FlowManager` 实现 `IFlow` 门面与 `IWorkerLoop`（Name = `FlowScan`），统一 tick 消费 `CommandQueue`、按 T3 读 `RuntimeFlags.EstopInterlock` 收尾、状态汇总写 `RuntimeData` 与 `EventBus`；`WaitFor` 非阻塞；BB6 的 FlowManager 类型阻塞解除但接线按 Q3 留后；0.2 决策状态不变（8 / 37 / 4）；HTML 新增 11.12 节（18 图 / 81 表） | Fly 本轮指令「好的，继续做」+ 上一轮自主推进授权 + v2.0 第 3.2 / 3.3 / 5.1 / 5.2 / 5.5 / 6 / 9 / 11.2 / 11.5 / 14 节 + 11.12 节 | ① docs HTML ② 项目 md ③ 功能 md |
+
+## 9. AA1–AA7 后的落点（2026-12-28）
+
+表现层第一步按 Fly「全部按照推荐实现」只落**接口契约**：`IPluginView` / `PluginManifest`（含 `MountTarget`）/ `ILocalization` / `IViewSlot` 均在 `Framework.Abstraction`，**本目录当时为 0 个 .cs**（AA2 / AA5；BB1–BB7 后已落 `PluginManager.cs`，本目录 1 个 .cs）。`Framework.Localization` 后续只放 `ILocalization` 实现与框架内置词条；`B43` 取 ③（Tab / Slot 按 Manifest 字段分派），`B44` 按 13 节 ①+②，`B5` SunnyUI 可用但本阶段不引入（许可 Fly 自行搞定）。
+
+**仍不能确定**：B5 商用授权具体条款、B31 语言包格式、B17 / B27 数值、真实编译有无告警。实现类、UserControl / .resx / 设计器仍按 Q3 放最后；**PluginManager 已按 BB 轮阶段 A 落地（非窗体装配，见 11.11 节）**。依据：v2.0 第 4.4 / 4.5 / 4.6 / 4.7 / 13 / 14 节与 HTML 11.10 / 11.11 节。
+
+## 10. BB 轮：PluginManager 落地（2026-12-28）
+
+新增 `PluginManager.cs`：按 4.4 表五阶段做**非窗体装配逻辑**（发现 / 校验 / 实例化并注入 `IHostContext` / 挂载激活 / 停用卸载），失败「跳过 + 报警 + 记录」、退订失败记日志复用 `ILogService`。BB5：`IViewSlot.Container` 强转 `Control` 与 `Dock=Fill` 注入留宿主窗体阶段，**不引入 SunnyUI**；BB6：「注册到 FlowManager」留待 `Framework.FlowEngine` 落地，不臆造类型。本目录 0→**1** 个 .cs，csproj 新增 1 个 Compile 项。多语言按 BB7 只在启动时 / 挂载时调一次 `ApplyLanguage()`。依据：v2.0 4.4 / 4.6 / 4.7 节、11.11 节 BB2 / BB4–BB7。
+
+**CC 轮补充（2026-12-28）**：`Framework.FlowEngine/FlowManager.cs` 已落地，BB6「注册到 FlowManager」的**类型阻塞解除**；但接线属 3.3 启动五阶段、按 Q3 放最后，本轮**未改 `PluginManager.cs`**，本目录仍 1 个 .cs。依据：11.12 节 CC9。
+| 2026-12-29 | DD1–DD10 功能块层与多语言最小实现落地 | 按 Fly「继续做，汇报卡点」做 `Framework.Blocks` 6 个 .cs（`IFunctionBlock` / `FunctionBlockBase` / 时间类 / 逻辑类 / 流程辅助类 / `DataConvert`）与 `Framework.Localization/LocalizationService.cs` 1 个 .cs，全库 46→53 个 .cs，9 个 csproj 结构不变、0.2 决策状态不变（8 / 37 / 4）；延时块非阻塞、参数不写死数值，`ILocalization` 实现不解析 B31 格式；DD8 依赖方向裁决 CompositionRoot 不注册这两层实现、装配按 Q3 留后；HTML 新增 11.13 节（18 图 / 84 表） | Fly 本轮指令「继续做，汇报卡点」+ 上一轮自主推进授权 + v2.0 第 0.2 / 3.2 / 3.3 / 3.4 / 4.7 / 6 / 8 / 11.11 / 11.12 / 14 节 + 11.13 节 | ① docs HTML ② 项目 md ③ 功能 md |

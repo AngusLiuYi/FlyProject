@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- 表现层：标准插件页 P02–P14（清单勾选）
+       目标框架 .NET Framework 4.8（B4 定稿）。
+       项目引用方向依据 v2.0 正式版第 2 节「调用方 / 可以引用 / 禁止」表。
+       当前为空项目占位：无 Compile 项、无 .cs 源码；后续按 Q3 先写接口与 UI 契约。 -->
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{FA34ECD4-706F-49A5-9F04-3A622707D16E}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <RootNamespace>Framework.UI.Standard</RootNamespace>
+    <AssemblyName>Framework.UI.Standard</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Framework.Abstraction\Framework.Abstraction.csproj">
+      <Project>{2CC131C9-4C2C-42B1-9324-DBCB98526C13}</Project>
+      <Name>Framework.Abstraction</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Framework.Core\Framework.Core.csproj">
+      <Project>{39B0C5B3-A5EF-4E93-98F5-7434B146AC73}</Project>
+      <Name>Framework.Core</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Framework.FlowEngine\Framework.FlowEngine.csproj">
+      <Project>{685B4C23-7E53-4572-BFB7-C69465E8FDB3}</Project>
+      <Name>Framework.FlowEngine</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Framework.UI.Shell\Framework.UI.Shell.csproj">
+      <Project>{E8784B17-AB77-4B55-A831-210C0EE024F0}</Project>
+      <Name>Framework.UI.Shell</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Framework.Localization\Framework.Localization.csproj">
+      <Project>{EB72CBA1-EE0D-4F43-A25F-7F87A63EE1E3}</Project>
+      <Name>Framework.Localization</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

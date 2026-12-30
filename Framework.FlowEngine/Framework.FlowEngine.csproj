@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- 流程引擎：FlowManager / StationFlow / 五态状态机 / 交接区
+       目标框架 .NET Framework 4.8（B4 定稿）。
+       项目引用方向依据 v2.0 正式版第 2 节「调用方 / 可以引用 / 禁止」表。
+       2026-12-28 CC1–CC10 落第 5 节契约 + 五态骨架 + 调度器共 7 个 .cs（0→7）：
+       FlowManager 实现 IFlow 门面与 IWorkerLoop（Name = FlowScan），WaitFor 非阻塞；
+       驱动适配器 / 项目流程步 / 启动五阶段降级仿真仍按 Q3 放最后（详见 HTML 11.12 节）。 -->
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{685B4C23-7E53-4572-BFB7-C69465E8FDB3}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <RootNamespace>Framework.FlowEngine</RootNamespace>
+    <AssemblyName>Framework.FlowEngine</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Configuration" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Framework.Abstraction\Framework.Abstraction.csproj">
+      <Project>{2CC131C9-4C2C-42B1-9324-DBCB98526C13}</Project>
+      <Name>Framework.Abstraction</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Framework.Core\Framework.Core.csproj">
+      <Project>{39B0C5B3-A5EF-4E93-98F5-7434B146AC73}</Project>
+      <Name>Framework.Core</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Framework.Blocks\Framework.Blocks.csproj">
+      <Project>{88EDF735-C94F-4116-B84E-3EF9E787CCE5}</Project>
+      <Name>Framework.Blocks</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="IFlow.cs" />
+    <Compile Include="IStep.cs" />
+    <Compile Include="IStepContext.cs" />
+    <Compile Include="MaterialContext.cs" />
+    <Compile Include="LocalState.cs" />
+    <Compile Include="StationFlow.cs" />
+    <Compile Include="FlowManager.cs" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

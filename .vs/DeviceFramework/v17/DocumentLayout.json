@@ -1,0 +1,282 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "D:\\Angus\\GitHub\\FlyProject\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{2CC131C9-4C2C-42B1-9324-DBCB98526C13}|Framework.Abstraction\\Framework.Abstraction.csproj|d:\\angus\\github\\flyproject\\framework.abstraction\\imeter.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2CC131C9-4C2C-42B1-9324-DBCB98526C13}|Framework.Abstraction\\Framework.Abstraction.csproj|solutionrelative:framework.abstraction\\imeter.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2CC131C9-4C2C-42B1-9324-DBCB98526C13}|Framework.Abstraction\\Framework.Abstraction.csproj|d:\\angus\\github\\flyproject\\framework.abstraction\\imesclient.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2CC131C9-4C2C-42B1-9324-DBCB98526C13}|Framework.Abstraction\\Framework.Abstraction.csproj|solutionrelative:framework.abstraction\\imesclient.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2CC131C9-4C2C-42B1-9324-DBCB98526C13}|Framework.Abstraction\\Framework.Abstraction.csproj|d:\\angus\\github\\flyproject\\framework.abstraction\\ilogservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2CC131C9-4C2C-42B1-9324-DBCB98526C13}|Framework.Abstraction\\Framework.Abstraction.csproj|solutionrelative:framework.abstraction\\ilogservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2CC131C9-4C2C-42B1-9324-DBCB98526C13}|Framework.Abstraction\\Framework.Abstraction.csproj|d:\\angus\\github\\flyproject\\framework.abstraction\\ilocalization.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2CC131C9-4C2C-42B1-9324-DBCB98526C13}|Framework.Abstraction\\Framework.Abstraction.csproj|solutionrelative:framework.abstraction\\ilocalization.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2CC131C9-4C2C-42B1-9324-DBCB98526C13}|Framework.Abstraction\\Framework.Abstraction.csproj|d:\\angus\\github\\flyproject\\framework.abstraction\\iio.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2CC131C9-4C2C-42B1-9324-DBCB98526C13}|Framework.Abstraction\\Framework.Abstraction.csproj|solutionrelative:framework.abstraction\\iio.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2CC131C9-4C2C-42B1-9324-DBCB98526C13}|Framework.Abstraction\\Framework.Abstraction.csproj|d:\\angus\\github\\flyproject\\framework.abstraction\\ihostcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2CC131C9-4C2C-42B1-9324-DBCB98526C13}|Framework.Abstraction\\Framework.Abstraction.csproj|solutionrelative:framework.abstraction\\ihostcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2CC131C9-4C2C-42B1-9324-DBCB98526C13}|Framework.Abstraction\\Framework.Abstraction.csproj|d:\\angus\\github\\flyproject\\framework.abstraction\\idevice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2CC131C9-4C2C-42B1-9324-DBCB98526C13}|Framework.Abstraction\\Framework.Abstraction.csproj|solutionrelative:framework.abstraction\\idevice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2CC131C9-4C2C-42B1-9324-DBCB98526C13}|Framework.Abstraction\\Framework.Abstraction.csproj|d:\\angus\\github\\flyproject\\framework.abstraction\\iconfigstore.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2CC131C9-4C2C-42B1-9324-DBCB98526C13}|Framework.Abstraction\\Framework.Abstraction.csproj|solutionrelative:framework.abstraction\\iconfigstore.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2CC131C9-4C2C-42B1-9324-DBCB98526C13}|Framework.Abstraction\\Framework.Abstraction.csproj|d:\\angus\\github\\flyproject\\framework.abstraction\\icommchannel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2CC131C9-4C2C-42B1-9324-DBCB98526C13}|Framework.Abstraction\\Framework.Abstraction.csproj|solutionrelative:framework.abstraction\\icommchannel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2CC131C9-4C2C-42B1-9324-DBCB98526C13}|Framework.Abstraction\\Framework.Abstraction.csproj|d:\\angus\\github\\flyproject\\framework.abstraction\\icamera.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2CC131C9-4C2C-42B1-9324-DBCB98526C13}|Framework.Abstraction\\Framework.Abstraction.csproj|solutionrelative:framework.abstraction\\icamera.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2CC131C9-4C2C-42B1-9324-DBCB98526C13}|Framework.Abstraction\\Framework.Abstraction.csproj|d:\\angus\\github\\flyproject\\framework.abstraction\\iaxis.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2CC131C9-4C2C-42B1-9324-DBCB98526C13}|Framework.Abstraction\\Framework.Abstraction.csproj|solutionrelative:framework.abstraction\\iaxis.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2CC131C9-4C2C-42B1-9324-DBCB98526C13}|Framework.Abstraction\\Framework.Abstraction.csproj|d:\\angus\\github\\flyproject\\framework.abstraction\\iauthservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2CC131C9-4C2C-42B1-9324-DBCB98526C13}|Framework.Abstraction\\Framework.Abstraction.csproj|solutionrelative:framework.abstraction\\iauthservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2CC131C9-4C2C-42B1-9324-DBCB98526C13}|Framework.Abstraction\\Framework.Abstraction.csproj|d:\\angus\\github\\flyproject\\framework.abstraction\\drivestate.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2CC131C9-4C2C-42B1-9324-DBCB98526C13}|Framework.Abstraction\\Framework.Abstraction.csproj|solutionrelative:framework.abstraction\\drivestate.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2CC131C9-4C2C-42B1-9324-DBCB98526C13}|Framework.Abstraction\\Framework.Abstraction.csproj|d:\\angus\\github\\flyproject\\framework.abstraction\\axisfeedback.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2CC131C9-4C2C-42B1-9324-DBCB98526C13}|Framework.Abstraction\\Framework.Abstraction.csproj|solutionrelative:framework.abstraction\\axisfeedback.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "IMeter.cs",
+              "DocumentMoniker": "D:\\Angus\\GitHub\\FlyProject\\Framework.Abstraction\\IMeter.cs",
+              "RelativeDocumentMoniker": "Framework.Abstraction\\IMeter.cs",
+              "ToolTip": "D:\\Angus\\GitHub\\FlyProject\\Framework.Abstraction\\IMeter.cs",
+              "RelativeToolTip": "Framework.Abstraction\\IMeter.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-28T07:58:45.048Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "IMesClient.cs",
+              "DocumentMoniker": "D:\\Angus\\GitHub\\FlyProject\\Framework.Abstraction\\IMesClient.cs",
+              "RelativeDocumentMoniker": "Framework.Abstraction\\IMesClient.cs",
+              "ToolTip": "D:\\Angus\\GitHub\\FlyProject\\Framework.Abstraction\\IMesClient.cs",
+              "RelativeToolTip": "Framework.Abstraction\\IMesClient.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-28T07:58:36.386Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "ILogService.cs",
+              "DocumentMoniker": "D:\\Angus\\GitHub\\FlyProject\\Framework.Abstraction\\ILogService.cs",
+              "RelativeDocumentMoniker": "Framework.Abstraction\\ILogService.cs",
+              "ToolTip": "D:\\Angus\\GitHub\\FlyProject\\Framework.Abstraction\\ILogService.cs",
+              "RelativeToolTip": "Framework.Abstraction\\ILogService.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-28T07:58:17.845Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "ILocalization.cs",
+              "DocumentMoniker": "D:\\Angus\\GitHub\\FlyProject\\Framework.Abstraction\\ILocalization.cs",
+              "RelativeDocumentMoniker": "Framework.Abstraction\\ILocalization.cs",
+              "ToolTip": "D:\\Angus\\GitHub\\FlyProject\\Framework.Abstraction\\ILocalization.cs",
+              "RelativeToolTip": "Framework.Abstraction\\ILocalization.cs",
+              "ViewState": "AgIAABAAAAAAAAAAAAAQwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-28T07:57:37.583Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "IIO.cs",
+              "DocumentMoniker": "D:\\Angus\\GitHub\\FlyProject\\Framework.Abstraction\\IIO.cs",
+              "RelativeDocumentMoniker": "Framework.Abstraction\\IIO.cs",
+              "ToolTip": "D:\\Angus\\GitHub\\FlyProject\\Framework.Abstraction\\IIO.cs",
+              "RelativeToolTip": "Framework.Abstraction\\IIO.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-28T07:57:20.252Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "IHostContext.cs",
+              "DocumentMoniker": "D:\\Angus\\GitHub\\FlyProject\\Framework.Abstraction\\IHostContext.cs",
+              "RelativeDocumentMoniker": "Framework.Abstraction\\IHostContext.cs",
+              "ToolTip": "D:\\Angus\\GitHub\\FlyProject\\Framework.Abstraction\\IHostContext.cs",
+              "RelativeToolTip": "Framework.Abstraction\\IHostContext.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-28T07:57:12.873Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "IDevice.cs",
+              "DocumentMoniker": "D:\\Angus\\GitHub\\FlyProject\\Framework.Abstraction\\IDevice.cs",
+              "RelativeDocumentMoniker": "Framework.Abstraction\\IDevice.cs",
+              "ToolTip": "D:\\Angus\\GitHub\\FlyProject\\Framework.Abstraction\\IDevice.cs",
+              "RelativeToolTip": "Framework.Abstraction\\IDevice.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-28T07:56:59.341Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "IConfigStore.cs",
+              "DocumentMoniker": "D:\\Angus\\GitHub\\FlyProject\\Framework.Abstraction\\IConfigStore.cs",
+              "RelativeDocumentMoniker": "Framework.Abstraction\\IConfigStore.cs",
+              "ToolTip": "D:\\Angus\\GitHub\\FlyProject\\Framework.Abstraction\\IConfigStore.cs",
+              "RelativeToolTip": "Framework.Abstraction\\IConfigStore.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-28T07:56:48.294Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "ICommChannel.cs",
+              "DocumentMoniker": "D:\\Angus\\GitHub\\FlyProject\\Framework.Abstraction\\ICommChannel.cs",
+              "RelativeDocumentMoniker": "Framework.Abstraction\\ICommChannel.cs",
+              "ToolTip": "D:\\Angus\\GitHub\\FlyProject\\Framework.Abstraction\\ICommChannel.cs",
+              "RelativeToolTip": "Framework.Abstraction\\ICommChannel.cs",
+              "ViewState": "AgIAAA8AAAAAAAAAAAAYwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-28T07:56:20.75Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:128:0:{116d2292-e37d-41cd-a077-ebacac4c8cc4}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:131:0:{116d2292-e37d-41cd-a077-ebacac4c8cc4}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:129:0:{1fc202d4-d401-403c-9834-5b218574bb67}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:130:0:{1fc202d4-d401-403c-9834-5b218574bb67}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:128:0:{1fc202d4-d401-403c-9834-5b218574bb67}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:129:0:{116d2292-e37d-41cd-a077-ebacac4c8cc4}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "ICamera.cs",
+              "DocumentMoniker": "D:\\Angus\\GitHub\\FlyProject\\Framework.Abstraction\\ICamera.cs",
+              "RelativeDocumentMoniker": "Framework.Abstraction\\ICamera.cs",
+              "ToolTip": "D:\\Angus\\GitHub\\FlyProject\\Framework.Abstraction\\ICamera.cs",
+              "RelativeToolTip": "Framework.Abstraction\\ICamera.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-28T07:56:06.232Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "IAxis.cs",
+              "DocumentMoniker": "D:\\Angus\\GitHub\\FlyProject\\Framework.Abstraction\\IAxis.cs",
+              "RelativeDocumentMoniker": "Framework.Abstraction\\IAxis.cs",
+              "ToolTip": "D:\\Angus\\GitHub\\FlyProject\\Framework.Abstraction\\IAxis.cs",
+              "RelativeToolTip": "Framework.Abstraction\\IAxis.cs",
+              "ViewState": "AgIAADcAAAAAAAAAAAAqwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-28T07:55:17.818Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 11,
+              "Title": "IAuthService.cs",
+              "DocumentMoniker": "D:\\Angus\\GitHub\\FlyProject\\Framework.Abstraction\\IAuthService.cs",
+              "RelativeDocumentMoniker": "Framework.Abstraction\\IAuthService.cs",
+              "ToolTip": "D:\\Angus\\GitHub\\FlyProject\\Framework.Abstraction\\IAuthService.cs",
+              "RelativeToolTip": "Framework.Abstraction\\IAuthService.cs",
+              "ViewState": "AgIAAAUAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-28T07:54:26.235Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 12,
+              "Title": "DriveState.cs",
+              "DocumentMoniker": "D:\\Angus\\GitHub\\FlyProject\\Framework.Abstraction\\DriveState.cs",
+              "RelativeDocumentMoniker": "Framework.Abstraction\\DriveState.cs",
+              "ToolTip": "D:\\Angus\\GitHub\\FlyProject\\Framework.Abstraction\\DriveState.cs",
+              "RelativeToolTip": "Framework.Abstraction\\DriveState.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-28T07:53:55.573Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 13,
+              "Title": "AxisFeedback.cs",
+              "DocumentMoniker": "D:\\Angus\\GitHub\\FlyProject\\Framework.Abstraction\\AxisFeedback.cs",
+              "RelativeDocumentMoniker": "Framework.Abstraction\\AxisFeedback.cs",
+              "ToolTip": "D:\\Angus\\GitHub\\FlyProject\\Framework.Abstraction\\AxisFeedback.cs",
+              "RelativeToolTip": "Framework.Abstraction\\AxisFeedback.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-28T07:53:43.312Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

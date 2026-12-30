@@ -1,0 +1,11 @@
+D:\Angus\GitHub\FlyProject\Framework.Localization\bin\Debug\Framework.Localization.dll
+D:\Angus\GitHub\FlyProject\Framework.Localization\bin\Debug\Framework.Localization.pdb
+D:\Angus\GitHub\FlyProject\Framework.Localization\bin\Debug\Framework.Abstraction.dll
+D:\Angus\GitHub\FlyProject\Framework.Localization\bin\Debug\Framework.Core.dll
+D:\Angus\GitHub\FlyProject\Framework.Localization\bin\Debug\Framework.Abstraction.pdb
+D:\Angus\GitHub\FlyProject\Framework.Localization\bin\Debug\Framework.Core.pdb
+D:\Angus\GitHub\FlyProject\Framework.Localization\obj\Debug\Framework.Localization.csproj.AssemblyReference.cache
+D:\Angus\GitHub\FlyProject\Framework.Localization\obj\Debug\Framework.Localization.csproj.CoreCompileInputs.cache
+D:\Angus\GitHub\FlyProject\Framework.Localization\obj\Debug\Framewor.7E30EAC4.Up2Date
+D:\Angus\GitHub\FlyProject\Framework.Localization\obj\Debug\Framework.Localization.dll
+D:\Angus\GitHub\FlyProject\Framework.Localization\obj\Debug\Framework.Localization.pdb

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- 抽象层 / 接口契约：IAxis / IIO / IStation / IHostContext 及第 7 节契约表其余接口
+       目标框架 .NET Framework 4.8（B4 定稿）。
+       项目引用方向依据 v2.0 正式版第 2 节「调用方 / 可以引用 / 禁止」表。
+       接口契约层按 11.6 节 W1–W6 定型，按 11.7 节 X1–X4 收口（含 AxisConfig 上移）；
+       2026-12-28 Z1–Z8 补第 10 节横切服务的 4 个接口契约（14→18 个 .cs）；
+       2026-12-28 AA1–AA7 补表现层 4 类契约（IPluginView / PluginManifest / ILocalization / IViewSlot）
+       并由 Core 上移 RuntimeState（18→23 个 .cs）；只落契约不写实现、不引用 WinForms（11.10 节 AA3）。
+       具体实现仍放最后（Q3），本层无任何 ProjectReference（11.9 节 K5）。 -->
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{2CC131C9-4C2C-42B1-9324-DBCB98526C13}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <RootNamespace>Framework.Abstraction</RootNamespace>
+    <AssemblyName>Framework.Abstraction</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Configuration" />
+  </ItemGroup>
+  <ItemGroup>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="OperationResult.cs" />
+    <Compile Include="IAxis.cs" />
+    <Compile Include="IIO.cs" />
+    <Compile Include="IStation.cs" />
+    <Compile Include="IHostContext.cs" />
+    <Compile Include="AxisFeedback.cs" />
+    <Compile Include="DriveState.cs" />
+    <Compile Include="ICommChannel.cs" />
+    <Compile Include="ICamera.cs" />
+    <Compile Include="IScanner.cs" />
+    <Compile Include="IMeter.cs" />
+    <Compile Include="IMesClient.cs" />
+    <Compile Include="IDevice.cs" />
+    <Compile Include="AxisConfig.cs" />
+    <Compile Include="IConfigStore.cs" />
+    <Compile Include="ILogService.cs" />
+    <Compile Include="IAuthService.cs" />
+    <Compile Include="ITraceStore.cs" />
+    <Compile Include="IPluginView.cs" />
+    <Compile Include="PluginManifest.cs" />
+    <Compile Include="ILocalization.cs" />
+    <Compile Include="IViewSlot.cs" />
+    <Compile Include="RuntimeState.cs" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

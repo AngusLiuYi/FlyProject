@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- 框架核心：组合根、对象注册表、事件总线、命令队列、运行时数据区（状态字取值枚举已按 AA7 上移 Abstraction）
+       目标框架 .NET Framework 4.8（B4 定稿）。
+       项目引用方向依据 v2.0 正式版第 2 节「调用方 / 可以引用 / 禁止」表。
+       最小模型 3 个 .cs；U1 落点新增 IWorkerLoop / ThreadManager / RuntimeFlags 共 3 个 .cs；
+       2026-12-28 Y1–Y6 补运行时数据区 / 事件总线 / 命令队列 / 状态字共 4 个 .cs；
+       2026-12-28 Z1–Z8 补配置 / 日志 / 权限 / 追溯四个横切服务最小实现共 4 个 .cs（当时合计 14 个）；
+       2026-12-28 AA7 把 RuntimeState 上移 Framework.Abstraction 以避免循环引用（当时合计 13 个）；
+       2026-12-28 BB1–BB7 新增 ModuleCatalog.cs（3.4 / B49① 共用一套类型发现），合计 14 个 .cs。
+       介质按 B11 固化：JSON 配置 + CSV 过程数据，不引入数据库与第三方 JSON 库。 -->
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{39B0C5B3-A5EF-4E93-98F5-7434B146AC73}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <RootNamespace>Framework.Core</RootNamespace>
+    <AssemblyName>Framework.Core</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Configuration" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Framework.Abstraction\Framework.Abstraction.csproj">
+      <Project>{2CC131C9-4C2C-42B1-9324-DBCB98526C13}</Project>
+      <Name>Framework.Abstraction</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="ObjectRegistry.cs" />
+    <Compile Include="CompositionRoot.cs" />
+    <Compile Include="Host.cs" />
+    <Compile Include="IWorkerLoop.cs" />
+    <Compile Include="ThreadManager.cs" />
+    <Compile Include="RuntimeFlags.cs" />
+    <Compile Include="RuntimeData.cs" />
+    <Compile Include="EventBus.cs" />
+    <Compile Include="CommandQueue.cs" />
+    <Compile Include="ConfigStore.cs" />
+    <Compile Include="LogService.cs" />
+    <Compile Include="AuthService.cs" />
+    <Compile Include="TraceStore.cs" />
+    <Compile Include="ModuleCatalog.cs" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

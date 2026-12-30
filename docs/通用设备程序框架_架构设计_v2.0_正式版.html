@@ -1,0 +1,1954 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>通用设备程序框架 · 架构设计 v2.0（正式版）</title>
+<style>
+:root{--ink:#1f2937;--sub:#5b6675;--line:#d8dee6;--bg:#fff;--panel:#f6f8fa;--blue-bg:#eef4fa;--blue-line:#bcd2e6;--blue-ink:#1f4e73;--teal-bg:#eaf5f4;--teal-line:#b9ded9;--teal-ink:#1c6360;--amber-bg:#fdf4e3;--amber-line:#ecd5a6;--amber-ink:#7a5713;
+--foreground:#1f2937;--muted-foreground:#5b6675;--card:#ffffff;--border:#d8dee6;--secondary:#f6f8fa}
+*{box-sizing:border-box}
+body{margin:0;padding:32px 28px 64px;background:var(--bg);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;font-size:14px;line-height:1.75;max-width:1020px;margin-left:auto;margin-right:auto}
+h1{font-size:25px;font-weight:600;margin:0 0 6px}
+h2{font-size:18px;font-weight:600;margin:40px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font-size:15px;font-weight:600;margin:24px 0 8px}
+p{margin:8px 0}
+.meta{color:var(--sub);font-size:13px}
+.tag{display:inline-block;padding:2px 9px;border:1px solid var(--line);border-radius:12px;font-size:12px;color:var(--sub);margin-right:6px}
+.note{background:var(--panel);border-left:3px solid var(--blue-line);padding:12px 16px;margin:16px 0;border-radius:0 8px 8px 0}
+.warn{background:var(--amber-bg);border-left:3px solid var(--amber-line);padding:12px 16px;margin:16px 0;border-radius:0 8px 8px 0}
+.tbd{color:var(--amber-ink);background:var(--amber-bg);border:1px solid var(--amber-line);border-radius:4px;padding:0 5px;font-size:12px;white-space:nowrap}
+.ok{color:var(--teal-ink);background:var(--teal-bg);border:1px solid var(--teal-line);border-radius:4px;padding:0 5px;font-size:12px;white-space:nowrap}
+.def{color:var(--blue-ink);background:var(--blue-bg);border:1px solid var(--blue-line);border-radius:4px;padding:0 5px;font-size:12px;white-space:nowrap}
+.key{color:var(--amber-ink);font-weight:600}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:13px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--panel);font-weight:600}
+td:first-child{white-space:nowrap}
+tr.done{background:var(--teal-bg)}
+tr.review{background:var(--amber-bg)}
+.small{font-size:12px;color:var(--sub)}
+figure{margin:18px 0;border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--bg)}
+figcaption{font-size:12px;color:var(--sub);margin-bottom:10px}
+svg{width:100%;height:auto;display:block}
+svg text{font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+.c-blue{--node-bg:#eef4fa;--node-border:#bcd2e6;--node-text:#1f4e73;--node-text-sub:#5b6675}
+.c-teal{--node-bg:#eaf5f4;--node-border:#b9ded9;--node-text:#1c6360;--node-text-sub:#5b6675}
+.t{fill:var(--foreground);font-size:13px}
+.ts{fill:var(--muted-foreground);font-size:12px}
+.th{fill:var(--foreground);font-size:14px;font-weight:500}
+.box{fill:var(--secondary);stroke:var(--border);stroke-width:.5}
+.arr{fill:none;stroke:#8a97a6;stroke-width:1.5}
+ol,ul{padding-left:22px;margin:8px 0}
+li{margin:5px 0}
+code{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:12px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:12px;line-height:1.7;overflow:auto;font-family:Consolas,"Microsoft YaHei",monospace}
+.srcbox{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 16px;font-size:12px;color:var(--sub);margin:12px 0}
+</style>
+</head>
+<body>
+
+<h1>通用设备程序框架 · 架构设计 v2.0（正式版 / 汇总定稿）</h1>
+<p class="meta">2026-12-19 · 合并 v1.0 / v1.1 / v1.2 / v1.3 与《待确认事项汇总》· 决策已固化 · <strong>未开解决方案、未写代码</strong></p>
+<p>
+<span class="tag">.NET Framework 4.8</span>
+<span class="tag">WinForm</span>
+<span class="tag">单 sln + 编译期引用</span>
+<span class="tag">B1–B49 全量定稿</span>
+<span class="tag">历史临时稿不保留</span>
+</p>
+
+<div class="note">
+<strong>本版怎么用</strong>：这是唯一有效的架构定稿。前面四篇增补稿与《待确认事项汇总》的内容已全部并入，按 Fly 2026-12-19 要求<strong>不保留原文件</strong>。<br>
+决策分三类：<span class="ok">Fly 确认</span>（历史上你原话明确的 4 项 + 2026-12-28 Z 轮固化的 B11，共 5 项）、<span class="def">按倾向定</span>（本轮授权「按默认或推荐」，逐条固化）、<span class="tbd">需复核</span>（涉及安全、歧义或客观不能确定的项，第 14 节单列）。全量见第 13 节。
+</div>
+
+<h2>0. 本版说明与决策状态</h2>
+<h3>0.1 相对历史稿的作废 / 改写</h3>
+<table>
+<tr><th>历史条目</th><th>原结论</th><th>本版处理</th></tr>
+<tr><td>B19 / v1.2 第 2 节「宿主归属」</td><td>框架做唯一宿主 exe，运行时反射加载项目 DLL（形态 A）</td><td><strong>作废</strong>。按 B45 = ①，改为单 sln 多 csproj 编译期引用，设备 exe 自带 Program.Main</td></tr>
+<tr><td>v1.1 第 2 节装配关系图、v1.2 第 2 节装配图</td><td>框架管运行、项目交 Config / Flows.dll / Views.dll</td><td>两张图剔除，替换为本版第 3 节新图；制品形态改为项目源码 + 配置</td></tr>
+<tr><td>v1.2 ModuleCatalog</td><td>加载流程 DLL 与页面 DLL 的程序集</td><td>改为「从已加载程序集发现类型」，不加载外部文件（B49 ①）</td></tr>
+<tr><td>v1.3 第 1 节「编译边界与加载边界」</td><td>4.8 → AppDomain；默认循环 = 停宿主 → 编译项目 DLL → 重启</td><td><strong>整段改写</strong>为「编译期引用 + EnC」，见第 3.5 节</td></tr>
+<tr><td>B40 / B35 热替换三方案</td><td>影子复制 / 内存加载 + 新 AppDomain / 热插拔</td><td><strong>整块作废</strong>（B47 放弃热替换）</td></tr>
+<tr><td>流程层 / Blocks / 多语言 / SignalMap / 仿真 / 单步 / 驱动工厂 / 急停安全边界</td><td>各篇已定设计</td><td><strong>原样并入</strong>，与装配形态无关</td></tr>
+</table>
+
+<h3>0.2 决策状态总表</h3>
+<table>
+<tr><th>类别</th><th>数量</th><th>说明</th></tr>
+<tr class="done"><td>Fly 确认</td><td>8</td><td>B4 / B9 / B18 / B29 来自五轮输入原话；B11 由 2026-12-28 Z 轮 Fly 答复固化（见 11.9 节）；B43 / B5 由 AA 轮确认（见 11.10 节）；B31 由 2026-12-28 BB 轮 Fly 答复修订并确认（见 11.11 节）</td></tr>
+<tr><td>按倾向定</td><td>37</td><td>本轮授权「其他全部按默认或推荐」，逐条取汇总文件「我的倾向」栏或本轮新倾向；B11 / B31 已转 Fly 确认</td></tr>
+<tr class="review"><td>需复核</td><td>4</td><td>B17 / B27（数值）、B34（安全）、B46（歧义）；B5 / B43 已由 AA 轮 Fly 确认 —— 详见第 14 节</td></tr>
+</table>
+<p class="small">合计 49 项。B17 / B27 数值留白、B34 安全、B46 措辞歧义仍在第 13 节标为「需复核」；B5 授权与 B43 措辞歧义已由 2026-12-28 AA 轮 Fly 确认解除（见 11.10 节）；B31「运行时切换不重启」已由 BB7 修订为「启动时选定、重启生效」。</p>
+
+<h2>1. 设计定位与原则</h2>
+<p>框架定位为<strong>3C / 非标自动化设备的通用上位机程序框架</strong>（B1），不是某台设备的专用程序。它作为一个解决方案内的类库集合被复用，每台设备建自己的 exe 项目，只写该项目私有的配置、流程步实现、私有页面与语言包。</p>
+<table>
+<tr><th>框架里的东西</th><th>对应 PLC</th><th>说明</th></tr>
+<tr><td>实时数据区 / 点位镜像</td><td>过程映像区</td><td>采集线程刷新，UI 与流程读镜像，不直接读卡</td></tr>
+<tr><td>流程扫描线程</td><td>OB1 主循环</td><td>单线程、一轮推进一个工步</td></tr>
+<tr><td>产品上下文</td><td>DB 块</td><td>从收 SN 起一直带到出结果，MES 字段从它取</td></tr>
+<tr><td>点位表 / 配方</td><td>DB 块 + 配方数据块</td><td>可换型号，不换程序</td></tr>
+<tr><td>报警字 / 联锁状态</td><td>状态字 / 故障位</td><td>统一报警字典，带触发与恢复</td></tr>
+<tr><td>命令队列</td><td>HMI 写入的触发位</td><td>UI 只置位，由流程层在扫描里响应</td></tr>
+</table>
+<h3>1.1 八条工程原则</h3>
+<ol>
+<li>层间依赖只能向下；反向更新一律走事件总线。</li>
+<li>UI 线程不读卡、不发指令，只订阅事件刷新画面。</li>
+<li>流程用单扫描线程（类比 OB1），一步一扫描，等 IO 用「条件 + 超时」，不在步骤里开裸线程。</li>
+<li>点位镜像 = 过程映像区，产品上下文 = DB 块，单一真相源。</li>
+<li>轴控功能语义留在抽象层接口，卡指令只准出现在驱动层。</li>
+<li>流程定义与型号配方分两条独立通道，前者受控、后者可编辑并留日志。</li>
+<li>逻辑信号名与物理点号解耦，点号由项目配置给出，框架不写死。</li>
+<li>延时等非阻塞功能块禁止 <code>Thread.Sleep</code>，否则卡死扫描、急停 DI 读不到。</li>
+</ol>
+
+<h2>2. 总体分层</h2>
+<figure>
+<figcaption>图 1 · 主干四层 + 两条支撑（蓝色 = Fly 输入，青色 = 补充）</figcaption>
+<svg viewBox="0 0 680 422" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>通用设备程序框架总体分层</title>
+<desc>主干四层自上而下单向依赖，右侧横切能力与底部运行时数据区被各层调用</desc>
+<defs><marker id="mk_v10_f1_arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text class="ts" x="40" y="28" fill="var(--muted-foreground)">主干四层自上而下单向依赖 · 禁止反向引用</text>
+<g class="c-blue">
+<rect x="40" y="46" width="430" height="58" rx="10" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="66" dominant-baseline="central" fill="var(--node-text)">① 表现层</text>
+<text class="ts" x="56" y="86" dominant-baseline="central" fill="var(--node-text-sub)">Fly 输入</text>
+<line x1="168" y1="57" x2="168" y2="93" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="t" x="184" y="75" dominant-baseline="central" fill="var(--node-text)">主框架 Shell · 内嵌页面 · 全局操作区</text>
+</g>
+<line class="arr" marker-end="url(#mk_v10_f1_arrowhead)" x1="255" y1="104" x2="255" y2="120"/>
+<g class="c-teal">
+<rect x="40" y="122" width="430" height="58" rx="10" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="142" dominant-baseline="central" fill="var(--node-text)">② 流程层</text>
+<text class="ts" x="56" y="162" dominant-baseline="central" fill="var(--node-text-sub)">补充 · 最大缺口</text>
+<line x1="168" y1="133" x2="168" y2="169" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="t" x="184" y="151" dominant-baseline="central" fill="var(--node-text)">五态状态机 · 工步编排 · 流程/配方分离</text>
+</g>
+<line class="arr" marker-end="url(#mk_v10_f1_arrowhead)" x1="255" y1="180" x2="255" y2="196"/>
+<g class="c-blue">
+<rect x="40" y="198" width="430" height="58" rx="10" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="218" dominant-baseline="central" fill="var(--node-text)">③ 抽象层</text>
+<text class="ts" x="56" y="238" dominant-baseline="central" fill="var(--node-text-sub)">Fly 输入 · 扩写</text>
+<line x1="168" y1="209" x2="168" y2="245" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="t" x="184" y="227" dominant-baseline="central" fill="var(--node-text)">设备对象门面 · 接口契约 · 组合根/生命周期</text>
+</g>
+<line class="arr" marker-end="url(#mk_v10_f1_arrowhead)" x1="255" y1="256" x2="255" y2="272"/>
+<g class="c-blue">
+<rect x="40" y="274" width="430" height="58" rx="10" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="294" dominant-baseline="central" fill="var(--node-text)">④ 驱动层</text>
+<text class="ts" x="56" y="314" dominant-baseline="central" fill="var(--node-text-sub)">Fly 输入</text>
+<line x1="168" y1="285" x2="168" y2="321" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="t" x="184" y="303" dominant-baseline="central" fill="var(--node-text)">运控卡适配 · IO/通讯 · 仿真驱动</text>
+</g>
+<g class="c-teal">
+<rect x="486" y="46" width="154" height="286" rx="12" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="502" y="72" dominant-baseline="central" fill="var(--node-text)">基础设施 · 横切</text>
+<text class="ts" x="502" y="96" dominant-baseline="central" fill="var(--node-text-sub)">补充 · 贯穿全层</text>
+<line x1="502" y1="110" x2="624" y2="110" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="ts" x="502" y="132" dominant-baseline="central" fill="var(--node-text)">日志与报警服务</text>
+<text class="ts" x="502" y="158" dominant-baseline="central" fill="var(--node-text)">事件总线 / 消息聚合</text>
+<text class="ts" x="502" y="184" dominant-baseline="central" fill="var(--node-text)">权限与操作审计</text>
+<text class="ts" x="502" y="210" dominant-baseline="central" fill="var(--node-text)">配置中心</text>
+<text class="ts" x="502" y="236" dominant-baseline="central" fill="var(--node-text)">数据追溯与报表</text>
+<text class="ts" x="502" y="262" dominant-baseline="central" fill="var(--node-text)">MES 对接与补传</text>
+<text class="ts" x="502" y="288" dominant-baseline="central" fill="var(--node-text)">仿真 / 虚拟设备</text>
+<text class="ts" x="502" y="314" dominant-baseline="central" fill="var(--node-text)">异常与联锁策略</text>
+</g>
+<g class="c-teal">
+<rect x="40" y="350" width="600" height="52" rx="10" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="370" dominant-baseline="central" fill="var(--node-text)">运行时数据区 + 配置与持久化（补充 · 被各层经抽象层读写）</text>
+<text class="ts" x="56" y="390" dominant-baseline="central" fill="var(--node-text-sub)">点位镜像 · 产品上下文 · 点位表 · 配方 · 报警字典 · 过程记录</text>
+</g>
+</svg>
+</figure>
+<div class="note">上图是 v1.0 的主干四层。v1.3 新增的 <strong>Blocks/ 功能块层</strong>位于<strong>流程层与抽象层之间</strong>，补图见第 6 节；职责表对应在下面补一行。</div>
+<table>
+<tr><th>层</th><th>职责</th><th>关键产物</th><th>不允许做的事</th></tr>
+<tr><td>① 表现层</td><td>显示状态、接收操作、页面导航、权限显隐</td><td>主框架 Shell、各内嵌页面、命令请求</td><td>直接读卡、发轴控指令、写点位表、阻塞等待 IO</td></tr>
+<tr><td>② 流程层</td><td>状态机、工步编排、联锁判定、报警路由、配方装载</td><td>当前步、流程状态、工步结果、产品上下文</td><td>认识具体卡号、认识窗体控件、开裸线程</td></tr>
+<tr><td>③ 抽象层</td><td>定义接口契约、设备对象门面、组合根与生命周期、实时数据区</td><td>IAxis / IIO / IComm 等接口、Devices 门面、点位表对象</td><td>出现任何厂商 SDK 调用、出现裸地址</td></tr>
+<tr><td>④ 驱动层</td><td>把接口调用翻译成具体卡指令、IO 与通讯报文</td><td>各厂商适配器、错误码映射、报文日志</td><td>反向引用流程或 UI、把厂商错误码原样抛给上层</td></tr>
+<tr><td>基础设施（横切）</td><td>日志、报警、事件总线、权限、配置、追溯、仿真、MES</td><td>各类服务与配置文件</td><td>承载业务判定逻辑</td></tr>
+<tr><td>运行时数据区</td><td>点位镜像、轴状态、产品上下文、报警表的单一真相源</td><td>快照 / 事件</td><td>被 UI 直接写、被多个线程无锁写</td></tr>
+</table>
+<p class="small"><strong>补：功能块层 Blocks/</strong> —— 职责：提供可复用的纯逻辑功能块（延时、字节转换、比较、重试等）；关键产物：<code>IFunctionBlock</code> 及块库；不允许：碰硬件、阻塞扫描、直接读写设备对象。</p>
+<table>
+<tr><th>调用方</th><th>可以引用</th><th>禁止</th></tr>
+<tr><td>表现层</td><td>流程层接口、抽象层实时数据区（只读）、基础设施事件总线与命令队列</td><td>驱动层、厂商 SDK、直接写实时数据区</td></tr>
+<tr><td>流程层</td><td>抽象层接口与 Devices 门面、配置、日志报警服务</td><td>表现层、驱动层具体类</td></tr>
+<tr><td>抽象层</td><td>基础设施（日志、配置）</td><td>驱动层、表现层、流程层</td></tr>
+<tr><td>驱动层</td><td>抽象层接口、基础设施（报文日志、配置）</td><td>表现层、流程层、其他驱动的具体类</td></tr>
+<tr><td>全部</td><td>基础设施横切服务</td><td>反向回调上层具体类型（一律用事件或接口回调）</td></tr>
+</table>
+
+<h2>3. 装配形态与工程结构（B45 定稿，本版核心改写）</h2>
+<figure>
+<figcaption>图 2 · B45 定稿：一个解决方案、编译期引用（蓝色 = 框架一份源码，青色 = 设备项目）</figcaption>
+<svg viewBox="0 0 680 370" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>B45 定稿装配形态</title>
+<desc>一个 sln 内框架类库与设备 exe 通过 ProjectReference 编译期引用</desc>
+<defs><marker id="mk_new_arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text class="th" x="40" y="36" fill="var(--foreground)">一个解决方案，编译期引用</text>
+<text class="ts" x="40" y="58" fill="var(--muted-foreground)">框架仍是一份可复用源码，适配项目只改 Device 项目里的文件</text>
+<rect class="box" x="40" y="76" width="600" height="154" rx="20" stroke-width="0.5"/>
+<text class="th" x="58" y="98" fill="var(--foreground)" dominant-baseline="central">DeviceFramework.sln</text>
+<g class="c-blue">
+<rect x="58" y="110" width="248" height="102" rx="10" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="72" y="132" fill="var(--node-text)" dominant-baseline="central">Framework.*（类库，一份）</text>
+<text class="ts" x="72" y="152" fill="var(--node-text-sub)" dominant-baseline="central">Core / Abstraction / Drivers</text>
+<text class="ts" x="72" y="170" fill="var(--node-text-sub)" dominant-baseline="central">Blocks / UI.Shell / UI.Standard</text>
+<text class="ts" x="72" y="188" fill="var(--node-text-sub)" dominant-baseline="central">Localization / FlowEngine</text>
+<text class="ts" x="72" y="206" fill="var(--node-text)" dominant-baseline="central">编译期引用，不反射加载</text>
+</g>
+<text class="ts" x="340" y="143" text-anchor="middle" fill="var(--muted-foreground)" dominant-baseline="central">引用</text>
+<line class="arr" x1="312" y1="165" x2="368" y2="165" marker-end="url(#mk_new_arrowhead)"/>
+<g class="c-teal">
+<rect x="374" y="110" width="248" height="102" rx="10" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="388" y="132" fill="var(--node-text)" dominant-baseline="central">Device.设备名（exe 项目）</text>
+<text class="ts" x="388" y="152" fill="var(--node-text-sub)" dominant-baseline="central">Program.Main → Host.Run()</text>
+<text class="ts" x="388" y="170" fill="var(--node-text-sub)" dominant-baseline="central">Config / Manifest / Recipes</text>
+<text class="ts" x="388" y="188" fill="var(--node-text-sub)" dominant-baseline="central">Flows（工位流程步源码）</text>
+<text class="ts" x="388" y="206" fill="var(--node-text-sub)" dominant-baseline="central">Views（VS 拖拽）/ Lang</text>
+</g>
+<text class="ts" x="340" y="224" text-anchor="middle" fill="var(--muted-foreground)" dominant-baseline="central">编译期 ProjectReference，不是运行时 LoadFrom</text>
+<rect class="box" x="40" y="244" width="290" height="104" rx="10" stroke-width="0.5"/>
+<text class="th" x="54" y="266" fill="var(--foreground)" dominant-baseline="central">原样保留（不受影响）</text>
+<text class="ts" x="54" y="288" fill="var(--muted-foreground)" dominant-baseline="central">流程层 / FlowManager / 单步控制</text>
+<text class="ts" x="54" y="306" fill="var(--muted-foreground)" dominant-baseline="central">Blocks 功能块 / 多语言 / 命名插槽</text>
+<text class="ts" x="54" y="324" fill="var(--muted-foreground)" dominant-baseline="central">SignalMap DI·DO / 仿真 / 事件总线</text>
+<text class="ts" x="54" y="340" fill="var(--muted-foreground)" dominant-baseline="central">驱动工厂 / 换卡机制 / 安全边界</text>
+<rect class="box" x="350" y="244" width="290" height="104" rx="10" stroke-width="0.5"/>
+<text class="th" x="364" y="266" fill="var(--foreground)" dominant-baseline="central">相对历史稿的改写</text>
+<text class="ts" x="364" y="288" fill="var(--muted-foreground)" dominant-baseline="central">B19 宿主归属 → 项目 exe 起 Main</text>
+<text class="ts" x="364" y="306" fill="var(--muted-foreground)" dominant-baseline="central">ModuleCatalog：加载文件 → 发现类型</text>
+<text class="ts" x="364" y="324" fill="var(--muted-foreground)" dominant-baseline="central">B40 热替换 / AppDomain / 影子复制删</text>
+<text class="ts" x="364" y="340" fill="var(--muted-foreground)" dominant-baseline="central">v1.3 第 1 节「编译边界」结论改写</text>
+</svg>
+</figure>
+<h3>3.1 结论与理由</h3>
+<p>B45 采用 <strong>① 一个 sln 多 csproj、编译期 ProjectReference</strong>。理由：框架仍只有一份源码不分叉，VS 里 F10 源码单步与 Edit and Continue（改方法体内语句不重启）都可用；代价是框架改动后所有设备项目要重编 / 回归，且失去「丢个 DLL 就挂上」的运行时插拔。一人一项目、调试效率优先的场景下这个交换划算。</p>
+<table>
+<tr><th></th><th>形态 A（反射 DLL，已作废）</th><th>单 sln 编译期引用（本版）</th></tr>
+<tr><td>VS 单步调试</td><td>能（需 Debug + PDB）</td><td>能</td></tr>
+<tr><td>改语句不重启（EnC）</td><td>基本不能</td><td>基本能（限方法体内改动）</td></tr>
+<tr><td>框架升级</td><td>框架 DLL 不动、项目不重编</td><td>框架改了，所有设备项目要重编 / 回归</td></tr>
+<tr><td>运行时插拔</td><td>换 DLL 重启即可挂上</td><td>要加进项目引用并重编</td></tr>
+<tr><td>框架源码分叉风险</td><td>低（一份）</td><td>低（一份）；每项目拷一份才变高，明确禁止</td></tr>
+</table>
+
+<h3>3.2 解决方案与项目结构（v2.0 定稿；2026-12-19 已按此开出 sln 与 csproj 占位）</h3>
+<pre>
+DeviceFramework.sln
+├─ Framework.Core/            组合根、对象注册表、事件总线、命令队列、状态字
+├─ Framework.Abstraction/     接口契约：IAxis / IIO / IStation / IHostContext ...
+├─ Framework.Drivers/         雷赛 / 固高 / 正运动 / 研华 / 仿真 适配器 + DriverFactory
+├─ Framework.Blocks/          功能块层：IFunctionBlock + 标准块库
+├─ Framework.FlowEngine/     FlowManager / StationFlow 基类 / 五态状态机 / WaitFor / 交接区
+├─ Framework.UI.Shell/        P01 主框架、全局操作区、报警横幅、登录锁屏
+├─ Framework.UI.Standard/     标准插件页 P02–P14（清单勾选）
+├─ Framework.Localization/    框架内置词条 + ILocalization 实现（接口在 Abstraction，AA2）
+└─ Device.&lt;设备名&gt;/         exe 项目（每台设备一个，ProjectReference 引用上面全部）
+   ├─ Program.cs              Main → 组合根 → Host.Run()
+   ├─ Config/                 SignalMap、DriverConfig、轴/IO 数量、Socket 目标地址
+   ├─ Flows/                  各工位 StationFlow 实现（流程步源码）
+   ├─ Views/                  项目私有 UserControl（VS 设计器拖拽 + .resx）
+   ├─ Lang/&lt;Culture&gt;/        项目外挂语言包
+   ├─ Recipes/                型号配方
+   └─ PluginManifest.*        勾选哪些标准页、私有页挂哪里
+</pre>
+<p>适配新设备时改的是 <code>Device.&lt;设备名&gt;</code> 里的 Config / Flows / Views / Manifest（B46 ①）；确需动框架，改 <code>Framework.*</code> 一份源码，所有设备下次 Build 一起吃到。</p>
+
+<p class="note">2026-12-19 落地说明（Fly Q2）：已按本结构建立 <code>DeviceFramework.sln</code> 与 9 个 <code>.csproj</code> 占位，目标框架 .NET Framework 4.8（B4）；<strong>已生成最小模型 9 个 .cs 文件（具体实现仍放最后）</strong>，项目引用方向按第 2 节依赖表。每个功能目录的 md 文档以<strong>文件夹名</strong>命名（如 <code>Framework.Core.md</code>）。本文件为唯一权威源，位于本项目 <code>docs/</code>；原工作区副本已按 Fly Q1 删除。</p>
+<p class="note">2026-12-19 追加（Fly 指令「先直接生成最小模型，不需要询问我」）：已生成<strong>最小模型</strong>——<code>Framework.Abstraction</code> 5 个契约文件（IAxis / IIO / IStation / IHostContext / OperationResult）、<code>Framework.Core</code> 3 个骨架文件（ObjectRegistry / CompositionRoot / Host）、<code>Device.Template/Program.cs</code>；变量与成员<strong>全部英文常见词汇命名，注释统一中文</strong>，csproj 已登记 Compile 项。驱动适配器、流程步、页面等<strong>具体实现仍放最后</strong>（Q3）。</p>
+<p class="note">2026-12-19 追加（Fly U1–U6）：<strong>U1 首个实现落点 <code>Framework.Core/ThreadManager</code> 已落地</strong>——新增 <code>IWorkerLoop.cs</code> / <code>ThreadManager.cs</code> / <code>RuntimeFlags.cs</code> 三个文件，形态按 U4（接口 + 手动队列 + 总线程遍历调用）；csproj 已登记 Compile 项。<strong>U2 细化规则 2</strong>：泛型、lambda 可以使用，只是整体架构尽量简洁。U3 / U6 的 <code>AxisConfig</code> 字段类型与 <code>Torque</code> 类型已定稿但<strong>尚未写 .cs</strong>，属下一落点。</p>
+<p class="note">2026-12-21 追加（Fly「全部按照推荐走」）：V1–V7 拍板取<strong>形态 B</strong>——每个工作循环一条独立 Thread 由 ThreadManager 统一托管，U4 的「一条总线程遍历队列」作废。<code>ThreadManager.cs</code> 已改写（构造参数改为 stopTimeoutMs、Add 增周期与优先级参数、SetPriority 按线程名、Start/Stop 遍历线程集合）；<code>IWorkerLoop.cs</code> 仅同步中文注释，接口成员不变；<code>RuntimeFlags.cs</code> 不动；csproj 无新增 Compile 项。按硬规则 4，未新开文件、未加未被要求的抽象。详见 11.5 节。</p>
+<p class="note">2026-12-28 追加（Fly「所有抽象层，继续完善」）：按第 2 节职责表「抽象层 = 接口契约 + 设备对象门面 + 组合根与生命周期 + 实时数据区」与 3.2「<code>Framework.Core/</code> = 组合根、对象注册表、事件总线、命令队列、状态字」，补齐 Core 侧基础设施——新增 <code>RuntimeData</code> / <code>EventBus</code> / <code>CommandQueue</code> / <code>RuntimeState</code> 四个 .cs，<code>CompositionRoot</code> 接线 <code>Send</code> 并注册三个单例；Core 由 6 个 .cs 增至 <strong>10 个</strong>。<strong>驱动 / 流程 / 页面 / 五态状态机主循环 / 启动五阶段降级仿真仍放最后（Q3）</strong>。详见 11.8 节。</p>
+<p class="note">2026-12-28 追加（Fly「直接完成全部抽象层」）：按 3.2 与第 7 节界定范围收口 <code>Framework.Abstraction</code>——<code>IAxis</code> 补 MoveRel；<code>AxisConfig</code> 从 <code>Device.Template/Config</code> <strong>上移 Abstraction</strong>，解决 <code>Framework.Drivers</code> 类型不可见；<code>IStation</code> 语义冲突拍板不复刻门面；Devices 门面由 <code>CompositionRoot.Get(Type)</code> 承担，不新增类型。抽象层共 <strong>14 个 .cs</strong>，2 个 csproj 调整；<strong>驱动 / 流程 / 页面等具体实现仍放最后</strong>。详见 11.7 节。</p>
+<p class="note">2026-12-24 追加（Fly「按照推荐做，一次可以多做一些再统一汇报」）：W1–W6 按推荐拍板，并按 Q3 把第 7 节接口契约表<strong>一次定型</strong>——<code>IAxis</code> 增补 A1 成员（SetSdo / GetSdo / 力矩限制 / 402 释义 / 常用反馈）、新增 <code>AxisFeedback</code> / <code>DriveState</code> 与 <code>ICommChannel</code> / <code>ICamera</code> / <code>IScanner</code> / <code>IMeter</code> / <code>IMesClient</code> / <code>IDevice</code>，<code>IIO</code> 补强制与 ReadAll，项目私有 <code>Device.Template/Config/AxisConfig.cs</code> 落地；共 9 个新增 .cs（总计 21 个），2 个 csproj 登记 Compile 项并修掉过时注释。<strong>驱动 / 流程 / 页面等具体实现仍放最后</strong>。详见 11.6 节。</p>
+<p class="note">2026-12-28 追加（Fly 五问答复，Z1–Z8）：第 10 节剩余横切服务按「接口契约 + 最小实现」落地，<strong>不新增 csproj、3.2 结构不变</strong>；接口契约放 <code>Framework.Abstraction</code>（14→18 个 .cs），最小实现放 <code>Framework.Core</code>（10→14 个 .cs），全库 25→33 个 .cs。介质固化为 JSON 配置 + CSV 过程数据，数据库暂不启用；MES 不做；表现层第一步定调「先做接口契约」，本轮不写表现层 .cs。B11 冲突检测与 Z 轮裁决详见 <strong>11.9 节</strong>。</p>
+<p class="note">2026-12-28 追加（Fly「全部按照推荐实现，sunnyUI可以用，许可我自行搞定」，AA1–AA7）：表现层第一步落<strong>接口契约</strong>——<code>IPluginView</code> / <code>PluginManifest</code> / <code>ILocalization</code> / <code>IViewSlot</code> 均放 <code>Framework.Abstraction</code>（沿用 11.9 节 K5），<code>RuntimeState</code> 由 Core 上移 Abstraction（AA7，避免循环引用）；<code>Framework.Localization</code> 只留实现与内置词条，<strong>9 个 csproj 结构不变</strong>。抽象层 18→23 个 .cs、Core 14→13 个、全库 33→37 个；B43 取 ③ 并转 Fly 确认，B5 转 Fly 确认（SunnyUI 可用、许可 Fly 自行搞定）。<strong>只落契约，不写实现、不引入第三方控件库</strong>。详见 <strong>11.10 节</strong>。</p>
+<p class="note">2026-12-28 追加（Fly「全部按照推荐先做一版出来」，BB1–BB7）：<strong>阶段 A 插件发现与生命周期落地</strong>——<code>Framework.Core/ModuleCatalog.cs</code>（共用一套类型发现，3.4 / B49①）、<code>Framework.UI.Shell/PluginManager.cs</code>（4.4 表五阶段的非窗体装配逻辑）；Core 13→14 个 .cs、UI.Shell 0→1 个 .cs、全库 37→39 个 .cs，<strong>9 个 csproj 结构不变</strong>。同时 Fly 确认<strong>多语言不做热重载、重启后切换可接受</strong>，B31 修订并转 Fly 确认（BB7）。详见 <strong>11.11 节</strong>。</p>
+<p class="note">2026-12-28 追加（Fly「好的，继续做」，CC1–CC10）：<strong>流程层契约与调度骨架落地</strong>——<code>Framework.FlowEngine</code> 新增 <code>IFlow</code> / <code>IStep</code> / <code>IStepContext</code> / <code>MaterialContext</code> / <code>LocalState</code> / <code>StationFlow</code> / <code>FlowManager</code> 共 <strong>7 个 .cs</strong>（0→7），全库 39→46 个 .cs，<strong>9 个 csproj 结构不变</strong>。<code>FlowManager</code> 实现 <code>IFlow</code> 门面与 <code>IWorkerLoop</code>（Name = <code>FlowScan</code>，11.2 节白名单），统一 tick 消费 <code>CommandQueue</code> 并按 T3 读 <code>RuntimeFlags.EstopInterlock</code> 收尾；<code>WaitFor</code> 非阻塞。驱动适配器、项目流程步、启动五阶段降级仿真仍按 Q3 放最后。详见 <strong>11.12 节</strong>。</p>
+<p class="note">2026-12-29 追加（Fly「继续做，汇报卡点」，DD1–DD10）：<strong>功能块层与多语言最小实现落地</strong>——<code>Framework.Blocks</code> 新增 <code>IFunctionBlock</code> / 基类 / 7 个初版块 / <code>DataConvert</code> 共 <strong>6 个 .cs</strong>（0→6），<code>Framework.Localization</code> 新增 <code>LocalizationService</code> <strong>1 个 .cs</strong>（0→1），全库 46→53 个 .cs，<strong>9 个 csproj 结构不变</strong>。延时块非阻塞、参数从 <code>Parameters</code> 读、不写死数值；<code>ILocalization</code> 实现不解析 B31 语言包格式。<code>CompositionRoot</code> 按依赖方向<strong>不注册</strong>这两层实现，装配归 3.3 启动五阶段（Q3 留后）。详见 <strong>11.13 节</strong>。</p>
+<h3>3.3 谁做宿主、Main 在哪</h3>
+<p>设备 exe 项目是宿主进程，<code>Program.Main</code> 在项目侧但只有几行：建组合根、读配置、注册流程与页面、调框架的 <code>Host.Run()</code>。框架提供运行引擎，不提供 exe。启动五阶段（配置 → 驱动逐卡降级 → 注册流程 → 各流程 OnInit → 就绪检查）与停止 / 复位协调仍由 FlowManager 统一负责，项目不写 tick、线程、按钮事件。</p>
+
+<h3>3.4 插件发现机制</h3>
+<p>清单勾选不依赖外部 DLL（B49 ①）。破坏 EnC 的是 <code>Assembly.LoadFrom</code>（加载文件），不是 <code>Activator.CreateInstance</code>（从已加载程序集建类型）。流程步与页面共用一套 <code>ModuleCatalog</code>：从编译期已引用的程序集里扫描实现接口的类型，按 <code>PluginManifest</code> 决定实例化哪些，接口扫描 + 配置登记双保险（B21）。第三方外部 DLL 例外通道留二期。</p>
+<p class="note">2026-12-28 BB3 落地：<code>ModuleCatalog</code> 已落 <code>Framework.Core</code>，<code>Find&lt;T&gt;()</code> 用 <code>AppDomain.CurrentDomain.GetAssemblies()</code> + <code>GetTypes()</code> 筛「可赋值、非抽象、非接口」的类型，<strong>不调 <code>Assembly.LoadFrom</code></strong>；实例化仍按 <code>PluginManifest.Enabled</code> 决定（B21 双保险）；B36 只保留 <code>Version</code> 字段比对、<strong>不臆造框架版本号</strong>。4.4 表「扫描指定目录下的程序集」为 v1.2 历史措辞，按本节与 B49① 取「从已引用程序集发现」，已在 4.4 表同步。</p>
+
+<h3>3.5 调试形态与编译边界（改写 v1.3 第 1 节）</h3>
+<ul>
+<li>C# 是编译型语言，改源码最终必须编译才能固化到磁盘；EnC 只是把改动临时灌进正在跑的进程，<strong>磁盘 DLL 仍是旧的</strong>，停止调试后要正式 Build 才落地。</li>
+<li>.NET Framework 4.8 上 EnC 支持「修改方法体内的语句」；改方法签名、增删字段 / 方法、动泛型 / lambda / async 会要求重启。</li>
+<li>编译期引用下所有模块在编译期就确定，CLR 按依赖图加载、PDB 齐全，调试器从会话起认识所有模块 → F10 源码单步与 EnC 都可用。</li>
+<li><strong>不能确定</strong>：EnC 的确切行为受 VS 版本、加载方式、是否跨 AppDomain 影响，没有能覆盖所有组合的官方硬性结论。开项目后建议做一次十分钟最小验证（一个 exe + 一个类库 + 断点改一行，看是否必须重启）。</li>
+<li>B47 已放弃热替换：影子复制、<code>Assembly.Load(byte[])</code>、新 AppDomain、热插拔整块不再设计。</li>
+</ul>
+
+<h2>4. 表现层</h2>
+<figure>
+<figcaption>图 3 · 单窗体主框架与页面地图</figcaption>
+<svg viewBox="0 0 680 446" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>表现层页面地图</title>
+<desc>单窗体主框架承载全局操作区、导航栏、内嵌页面容器与底部状态条</desc>
+<g class="c-blue">
+<rect x="40" y="46" width="600" height="380" rx="20" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="60" y="72" dominant-baseline="central" fill="var(--node-text)">主框架 Shell · 单窗体容器</text>
+<text class="ts" x="60" y="92" dominant-baseline="central" fill="var(--node-text-sub)">所有页面以内嵌 UserControl 形式叠加显示，不弹独立窗体</text>
+<rect x="60" y="106" width="560" height="42" rx="8" fill="var(--card)" stroke="var(--border)" stroke-width="0.5"/>
+<text class="t" x="76" y="127" dominant-baseline="central" fill="var(--foreground)">全局操作区：启动 · 停止 · 复位 · 急停 · 手/自动 · 模式 · 登录</text>
+<rect x="60" y="160" width="112" height="226" rx="8" fill="var(--card)" stroke="var(--border)" stroke-width="0.5"/>
+<text class="th" x="76" y="180" dominant-baseline="central" fill="var(--foreground)">导航栏</text>
+<text class="ts" x="76" y="212" dominant-baseline="central" fill="var(--muted-foreground)">运行</text>
+<text class="ts" x="76" y="246" dominant-baseline="central" fill="var(--muted-foreground)">调试</text>
+<text class="ts" x="76" y="280" dominant-baseline="central" fill="var(--muted-foreground)">配置</text>
+<text class="ts" x="76" y="314" dominant-baseline="central" fill="var(--muted-foreground)">监控</text>
+<text class="ts" x="76" y="348" dominant-baseline="central" fill="var(--muted-foreground)">数据</text>
+<rect x="184" y="160" width="436" height="226" rx="8" fill="var(--card)" stroke="var(--border)" stroke-width="0.5"/>
+<text class="ts" x="196" y="176" dominant-baseline="central" fill="var(--muted-foreground)">页面容器（同一时刻只激活一个）</text>
+<rect class="box" x="196" y="190" width="200" height="44" rx="6"/>
+<text class="th" x="208" y="206" dominant-baseline="central" fill="var(--foreground)">主界面</text>
+<text class="ts" x="208" y="224" dominant-baseline="central" fill="var(--muted-foreground)">设备状态总览</text>
+<rect class="box" x="408" y="190" width="200" height="44" rx="6"/>
+<text class="th" x="420" y="206" dominant-baseline="central" fill="var(--foreground)">状态监控</text>
+<text class="ts" x="420" y="224" dominant-baseline="central" fill="var(--muted-foreground)">当前步 · 节拍 · CT</text>
+<rect class="box" x="196" y="238" width="200" height="44" rx="6"/>
+<text class="th" x="208" y="254" dominant-baseline="central" fill="var(--foreground)">调试示教</text>
+<text class="ts" x="208" y="272" dominant-baseline="central" fill="var(--muted-foreground)">伺服 JOG · 示教 · 单轴</text>
+<rect class="box" x="408" y="238" width="200" height="44" rx="6"/>
+<text class="th" x="420" y="254" dominant-baseline="central" fill="var(--foreground)">IO 监控</text>
+<text class="ts" x="420" y="272" dominant-baseline="central" fill="var(--muted-foreground)">DI/DO · 强制 · 仿真</text>
+<rect class="box" x="196" y="286" width="200" height="44" rx="6"/>
+<text class="th" x="208" y="302" dominant-baseline="central" fill="var(--foreground)">点位与配方</text>
+<text class="ts" x="208" y="320" dominant-baseline="central" fill="var(--muted-foreground)">运动 / 工艺 / 伺服点位</text>
+<rect class="box" x="408" y="286" width="200" height="44" rx="6"/>
+<text class="th" x="420" y="302" dominant-baseline="central" fill="var(--foreground)">日志报警</text>
+<text class="ts" x="420" y="320" dominant-baseline="central" fill="var(--muted-foreground)">运行日志 · 报警历史</text>
+<rect class="box" x="196" y="334" width="200" height="44" rx="6"/>
+<text class="th" x="208" y="350" dominant-baseline="central" fill="var(--foreground)">通讯监控</text>
+<text class="ts" x="208" y="368" dominant-baseline="central" fill="var(--muted-foreground)">连接状态 · 报文收发</text>
+<rect class="box" x="408" y="334" width="200" height="44" rx="6"/>
+<text class="th" x="420" y="350" dominant-baseline="central" fill="var(--foreground)">系统设置</text>
+<text class="ts" x="420" y="368" dominant-baseline="central" fill="var(--muted-foreground)">权限 · 参数 · MES 配置</text>
+<rect x="60" y="392" width="560" height="28" rx="6" fill="var(--card)" stroke="var(--border)" stroke-width="0.5"/>
+<text class="ts" x="76" y="406" dominant-baseline="central" fill="var(--muted-foreground)">底部状态条：当前用户 · 手/自动 · 通讯状态 · 报警计数 · 当前步 · 时间</text>
+</g>
+</svg>
+</figure>
+<h3>4.1 页面清单</h3>
+<table>
+<tr><th>编号</th><th>页面</th><th>来源</th><th>主要控件与数据源</th><th>建议权限</th></tr>
+<tr><td>P01</td><td>主框架 Shell</td><td>Fly 输入</td><td>页面容器、导航栏、全局按钮区、底部状态条、报警横幅</td><td>全部</td></tr>
+<tr><td>P02</td><td>主界面</td><td>Fly 输入</td><td>设备总览、各工位状态、产量 / 良率 / 节拍、通讯指示灯</td><td>全部</td></tr>
+<tr><td>P03</td><td>调试示教</td><td>Fly 输入</td><td>单轴使能 / 回零 / JOG / 定长 / 定位、示教取点、当前坐标</td><td>工程师以上</td></tr>
+<tr><td>P04</td><td>点位 / 配方表单</td><td>Fly 输入</td><td>运动参数、工艺参数、伺服点位、配方新建 / 复制 / 导入导出、修改日志</td><td>配方开放，点位受控</td></tr>
+<tr><td>P05</td><td>状态监控</td><td>Fly 输入</td><td>当前步号、步名、运行状态、循环时间、步超时倒计时</td><td>全部</td></tr>
+<tr><td>P06</td><td>日志报警</td><td>Fly 输入</td><td>运行日志、报警历史、按等级 / 时间 / 码筛选、导出</td><td>全部（导出受限）</td></tr>
+<tr><td>P07</td><td>IO 监控</td><td>Fly 输入</td><td>DI/DO 实时状态、强制 / 解除强制、仿真开关、点位名称与极性</td><td>工程师以上</td></tr>
+<tr><td>P08</td><td>通讯交互监控</td><td>Fly 输入</td><td>各通道连接状态、心跳、原始收发帧、错误计数、手动发测试帧</td><td>工程师以上</td></tr>
+<tr><td>P09</td><td>系统设置与权限</td><td>补充</td><td>用户与角色、参数、驱动选择、日志级别、路径、开机自启</td><td>管理员</td></tr>
+<tr><td>P10</td><td>生产统计与追溯</td><td>补充</td><td>按 SN / 时间查过程数据、每步判定、原始值、报表导出</td><td>工程师以上</td></tr>
+<tr><td>P11</td><td>报警实时弹窗 / 横幅</td><td>补充</td><td>常驻顶部，显示当前最高级报警、处理指引、确认按钮</td><td>全部</td></tr>
+<tr><td>P12</td><td>MES 配置与补传</td><td>补充</td><td>接口地址、字段映射、上传失败队列、手动补传</td><td>管理员</td></tr>
+<tr><td>P13</td><td>关于 / 版本 / 授权</td><td>补充</td><td>程序版本、流程定义版本、配方版本、驱动版本、授权信息</td><td>全部</td></tr>
+<tr><td>P14</td><td>登录与锁屏</td><td>补充</td><td>用户切换、离岗锁屏、操作审计关联</td><td>全部</td></tr>
+</table>
+<h3>4.2 全局按钮语义</h3>
+<table>
+<tr><th>按钮</th><th>前置条件</th><th>动作</th><th>禁止 / 落痕</th></tr>
+<tr><td>启动</td><td>空闲态、无活动报警、各驱动就绪、有有效配方、权限足够</td><td>投「启动」命令 → 流程层进入自动运行</td><td>异常态禁止启动；记操作人与时间</td></tr>
+<tr><td>停止</td><td>自动运行 / 暂停</td><td>当前工步走完安全收尾后回空闲</td><td>与急停区分，不停硬件回路</td></tr>
+<tr><td>复位</td><td>异常态或空闲态</td><td>清报警 → 回零 / 归位 → 清上下文 → 回空闲</td><td>自动运行中禁止复位；复位过程全程留痕</td></tr>
+<tr><td>急停</td><td>任何时刻</td><td>硬件回路断电为主，软件只置位状态字 + 记日志</td><td>软件不得替代硬件急停 <span class="tbd">待确认 B9</span></td></tr>
+<tr><td>手 / 自动</td><td>空闲态才允许切换</td><td>切到手动时流程层挂起，调试页获得设备控制权</td><td>运行中切换必须拒绝并提示</td></tr>
+<tr><td>模式</td><td>空闲态</td><td>选择生产 / 空跑 / 单步 / 仿真</td><td>模式变更记日志</td></tr>
+<tr><td>登录 / 锁屏</td><td>随时</td><td>切换用户，页面按权限重新显隐</td><td>关键操作关联当前用户</td></tr>
+</table>
+<h3>4.3 UI 插件三层模型（风格一致、实际不完全相同）</h3>
+<figure>
+<figcaption>图 4 · UI 三层模型：主题规范锁死一致性、标准插件库提供复用、项目私有页允许差异；PluginManifest 决定挂哪些。</figcaption>
+<svg width="100%" viewBox="0 0 680 404" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>UI 插件三层模型与清单装配</title>
+<desc>第一层主题与布局规范由框架统一，保证风格一致；第二层标准插件库由框架提供、项目按需勾选；第三层项目私有页由项目编写但遵循同一主题与页面契约。PluginManifest 决定启用哪些页面、顺序、停靠与参数，宿主 Shell 的插件容器按清单挂载。</desc>
+<defs>
+<marker id="mk_v12_f3_arrowhead3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</marker>
+</defs>
+<text class="th" x="40" y="30" fill="var(--foreground)">风格一致 = 框架定规矩；不完全相同 = 项目选插件 + 写私有页</text>
+<g class="c-teal">
+<rect x="40" y="48" width="424" height="72" rx="10" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="70" dominant-baseline="central" fill="var(--node-text)">① 主题与布局规范（框架统一，不可拖选）</text>
+<text class="ts" x="56" y="92" dominant-baseline="central" fill="var(--node-text-sub)">Theme / 控件库 / 配色 / 字体 / 栅格 / 页面基类 / 全局按钮语义</text>
+<text class="ts" x="56" y="110" dominant-baseline="central" fill="var(--node-text-sub)">这一层锁死，所有项目与所有插件共用 → 风格一致</text>
+</g>
+<g class="c-blue">
+<rect x="40" y="132" width="424" height="102" rx="10" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="154" dominant-baseline="central" fill="var(--node-text)">② 标准插件库（框架提供，项目按需勾选）</text>
+<rect class="box" x="56" y="168" width="94" height="26" rx="6" stroke-width="0.5"/>
+<text class="ts" x="103" y="181" text-anchor="middle" dominant-baseline="central" fill="var(--foreground)">P02 主界面</text>
+<rect class="box" x="158" y="168" width="94" height="26" rx="6" stroke-width="0.5"/>
+<text class="ts" x="205" y="181" text-anchor="middle" dominant-baseline="central" fill="var(--foreground)">P03 轴控点动</text>
+<rect class="box" x="260" y="168" width="94" height="26" rx="6" stroke-width="0.5"/>
+<text class="ts" x="307" y="181" text-anchor="middle" dominant-baseline="central" fill="var(--foreground)">P07 IO 监控</text>
+<rect class="box" x="362" y="168" width="88" height="26" rx="6" stroke-width="0.5"/>
+<text class="ts" x="406" y="181" text-anchor="middle" dominant-baseline="central" fill="var(--foreground)">P08 通讯监控</text>
+<rect class="box" x="56" y="200" width="94" height="26" rx="6" stroke-width="0.5"/>
+<text class="ts" x="103" y="213" text-anchor="middle" dominant-baseline="central" fill="var(--foreground)">P04 配方点位</text>
+<rect class="box" x="158" y="200" width="94" height="26" rx="6" stroke-width="0.5"/>
+<text class="ts" x="205" y="213" text-anchor="middle" dominant-baseline="central" fill="var(--foreground)">P05 状态监控</text>
+<rect class="box" x="260" y="200" width="94" height="26" rx="6" stroke-width="0.5"/>
+<text class="ts" x="307" y="213" text-anchor="middle" dominant-baseline="central" fill="var(--foreground)">P06 日志报警</text>
+<rect class="box" x="362" y="200" width="88" height="26" rx="6" stroke-width="0.5"/>
+<text class="ts" x="406" y="213" text-anchor="middle" dominant-baseline="central" fill="var(--foreground)">P09–P14 …</text>
+</g>
+<g class="c-teal">
+<rect x="40" y="246" width="424" height="72" rx="10" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="268" dominant-baseline="central" fill="var(--node-text)">③ 项目私有页（项目写，内容各不同）</text>
+<text class="ts" x="56" y="290" dominant-baseline="central" fill="var(--node-text-sub)">实现 IPluginView + 用 IHostContext + 遵循①的主题与布局</text>
+<text class="ts" x="56" y="308" dominant-baseline="central" fill="var(--node-text-sub)">例：三坐标测量画面、视觉画面、专属工艺参数页</text>
+</g>
+<g class="c-blue">
+<rect x="486" y="48" width="154" height="270" rx="10" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="500" y="70" dominant-baseline="central" fill="var(--node-text)">PluginManifest</text>
+<text class="ts" x="500" y="96" dominant-baseline="central" fill="var(--node-text-sub)">启用清单（勾选）</text>
+<text class="ts" x="500" y="120" dominant-baseline="central" fill="var(--node-text-sub)">顺序 / 停靠位置</text>
+<text class="ts" x="500" y="144" dominant-baseline="central" fill="var(--node-text-sub)">页面参数</text>
+<text class="ts" x="500" y="168" dominant-baseline="central" fill="var(--node-text-sub)">权限与可见性</text>
+<text class="ts" x="500" y="192" dominant-baseline="central" fill="var(--node-text-sub)">插件版本校验</text>
+<text class="ts" x="500" y="216" dominant-baseline="central" fill="var(--node-text-sub)">默认页 / 别名</text>
+<line x1="500" y1="234" x2="626" y2="234" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="ts" x="500" y="254" dominant-baseline="central" fill="var(--node-text-sub)">「拖哪些」的落点</text>
+<text class="ts" x="500" y="278" dominant-baseline="central" fill="var(--node-text-sub)">配置清单 or 设计器</text>
+<text class="ts" x="500" y="300" dominant-baseline="central" fill="var(--node-text-sub)">待确认 B29</text>
+</g>
+<line x1="464" y1="84" x2="486" y2="84" stroke="var(--border)" stroke-width="0.5" stroke-dasharray="3 3" fill="none"/>
+<line x1="464" y1="183" x2="486" y2="183" stroke="var(--border)" stroke-width="0.5" stroke-dasharray="3 3" fill="none"/>
+<line x1="464" y1="282" x2="486" y2="282" stroke="var(--border)" stroke-width="0.5" stroke-dasharray="3 3" fill="none"/>
+<line class="arr" x1="563" y1="318" x2="563" y2="336" marker-end="url(#mk_v12_f3_arrowhead3)"/>
+<rect class="box" x="40" y="336" width="600" height="48" rx="8" stroke-width="0.5"/>
+<text class="th" x="56" y="356" dominant-baseline="central" fill="var(--foreground)">宿主 Shell 插件容器（Tab / 导航 / 停靠区）</text>
+<text class="ts" x="56" y="374" dominant-baseline="central" fill="var(--muted-foreground)">P01 主框架与全局按钮区固定常驻，不参与勾选；其余页面按 Manifest 装配</text>
+</svg>
+</figure>
+<table>
+<tr><th>层</th><th>谁提供</th><th>能否拖选</th><th>作用</th></tr>
+<tr><td>① 主题与布局规范</td><td>框架</td><td><strong>否</strong></td><td>Theme、控件库、配色、字体、栅格、页面基类、全局按钮语义、报警横幅样式。锁死这一层，所有项目才「风格一致」。</td></tr>
+<tr><td>② 标准插件库</td><td>框架</td><td>是</td><td>P02–P14 的通用实现，项目按需勾选，不用每个项目重写。</td></tr>
+<tr><td>③ 项目私有页</td><td>项目</td><td>是（登记到 Manifest）</td><td>各项目不同的画面，但必须实现 IPluginView、用 IHostContext、遵循 ① 的主题与布局。</td></tr>
+</table>
+<table>
+<tr><th>编号</th><th>页面</th><th>归属</th><th>可勾选</th><th>说明</th></tr>
+<tr><td>P01</td><td>主框架 Shell</td><td>宿主固定</td><td>否</td><td>它是容器本身，勾掉就没地方挂页面；全局按钮区、状态条、导航都在这</td></tr>
+<tr><td>P02</td><td>主界面</td><td>标准插件</td><td>是</td><td>Fly 明确点名「主界面也做插件」，按你的来</td></tr>
+<tr><td>P03</td><td>调试示教（轴控点动）</td><td>标准插件</td><td>是</td><td>Fly 点名；JOG / 回零 / 示教取点</td></tr>
+<tr><td>P04</td><td>点位 / 配方表单</td><td>标准插件</td><td>是</td><td>与 Recipes/ 配合，流程定义与配方分离继续有效</td></tr>
+<tr><td>P05</td><td>状态监控</td><td>标准插件</td><td>是</td><td>当前步 / 运行状态 / 循环时间</td></tr>
+<tr><td>P06</td><td>日志报警</td><td>标准插件</td><td>是</td><td>运行日志 + 报警历史</td></tr>
+<tr><td>P07</td><td>IO 监控</td><td>标准插件</td><td>是</td><td>Fly 点名；DI/DO 状态、强制、仿真；与 SignalMap 联动</td></tr>
+<tr><td>P08</td><td>通讯交互监控</td><td>标准插件</td><td>是</td><td>通道状态、原始帧、错误计数；解析器可插拔（v1.0 B16）</td></tr>
+<tr><td>P09</td><td>系统设置与权限</td><td>标准插件</td><td>是</td><td><strong>多语言切换入口放这里</strong>，状态栏加快捷入口（B38）；BB7 定选择结果写入配置、<strong>重启后生效</strong>，不做运行时热重载</td></tr>
+<tr><td>P10</td><td>生产统计与追溯</td><td>标准插件</td><td>是</td><td>按 SN 查过程数据</td></tr>
+<tr><td>P11</td><td>报警弹窗 / 横幅</td><td>宿主固定</td><td>否</td><td>v1.0 定义为常驻顶部，不能勾掉</td></tr>
+<tr><td>P12</td><td>MES 配置与补传</td><td>可选插件</td><td>是</td><td>v1.0 B15 已定「可选插件」，现在归入可选类</td></tr>
+<tr><td>P13</td><td>关于 / 版本 / 授权</td><td>标准插件</td><td>是</td><td>显示框架版本、流程版本、插件版本</td></tr>
+<tr><td>P14</td><td>登录与锁屏</td><td>宿主固定</td><td>否</td><td>启动前置，权限与审计的入口，不能勾掉</td></tr>
+</table>
+<table>
+<tr><th>字段</th><th>含义</th><th>说明</th></tr>
+<tr><td>PluginId</td><td>插件唯一标识</td><td>如 <code>FW.P03.JogTeach</code> / <code>PRJ.MeasureView</code></td></tr>
+<tr><td>Source</td><td>框架 / 项目</td><td>决定去哪个程序集找实现</td></tr>
+<tr><td>Enabled</td><td>是否启用</td><td>「需要哪些拖哪些」的实际开关</td></tr>
+<tr><td>Order</td><td>导航顺序</td><td>数值由项目定，本稿不给</td></tr>
+<tr><td>DockRegion</td><td>主区 / 侧栏 / 弹窗 / 常驻条</td><td>布局位置；真要拖「位置大小」见 B29</td></tr>
+<tr><td>DisplayNameKey</td><td>显示名的词条 Key</td><td><strong>不写死中文标题</strong>，导航文字才能跟着切语言</td></tr>
+<tr><td>Params</td><td>页面私有参数</td><td>如默认显示哪几个轴、是否显示强制按钮</td></tr>
+<tr><td>RequiredRole / Visible</td><td>权限与可见性</td><td>沿用 v1.0 权限分级（B12 待确认）</td></tr>
+<tr><td>Version</td><td>插件版本</td><td>用于与框架版本做兼容性校验（B36）</td></tr>
+<tr><td>DefaultPage</td><td>是否启动默认页</td><td>只能有一个</td></tr>
+</table>
+<table>
+<tr><th>手段</th><th>约束</th></tr>
+<tr><td>统一主题资源</td><td>颜色、字体、间距、圆角、控件样式由框架提供，插件与私有页只引用不自定义</td></tr>
+<tr><td>统一页面基类</td><td>标题栏、按钮区、状态条、加载态、空态由基类生成，插件只填内容区</td></tr>
+<tr><td>统一控件库</td><td>按钮、表格、指示灯、报警条用同一套；具体选型定为 <strong>SunnyUI</strong>（B5 由 2026-12-28 AA 轮 Fly 确认可用，许可自行搞定）；本阶段只落契约、不引入控件库（11.10 节 AA5 / AA6）</td></tr>
+<tr><td>布局栅格与停靠区</td><td>宿主只开放有限几个 DockRegion，防止私有页把界面撑乱</td></tr>
+<tr><td>全局按钮语义表</td><td>启动 / 停止 / 复位 / 急停 / 手自动的前置条件与优先级，v1.0 已定义，插件不得另起一套</td></tr>
+<tr><td>词条 Key 前缀</td><td>框架 <code>F_</code> / 项目 <code>P_&lt;项目号&gt;_</code>，避免多语言词条冲突（第 5 节）</td></tr>
+<tr><td>挂载自检</td><td>PluginManager 在校验阶段检查插件是否实现了 IPluginView、是否引用了主题资源；不合格跳过并报警</td></tr>
+</table>
+<h3>4.4 插件实现机制与通信边界</h3>
+<figure>
+<figcaption>图 5 · 插件生命周期与唯一通道：插件只能经 IHostContext 取接口、订阅事件、投命令。</figcaption>
+<svg width="100%" viewBox="0 0 680 374" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>插件生命周期与通信边界</title>
+<desc>PluginManager 统一管理插件生命周期：发现、校验、实例化并注入上下文、挂载激活、停用卸载。插件页面与框架之间只有 IHostContext 一条通道，禁止直接访问驱动、读卡、发裸指令或访问全局单例。流程模块与 UI 插件共用同一套模块目录机制。</desc>
+<defs>
+<marker id="mk_v12_f4_arrowhead4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</marker>
+</defs>
+<text class="th" x="40" y="28" fill="var(--foreground)">插件生命周期：由 PluginManager 统一管，项目页不自己管运行</text>
+<g class="c-blue">
+<rect x="40" y="46" width="96" height="48" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="88" y="62" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">发现</text>
+<text class="ts" x="88" y="80" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">扫描程序集</text>
+<rect x="160" y="46" width="96" height="48" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="208" y="62" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">校验</text>
+<text class="ts" x="208" y="80" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">接口·版本·依赖</text>
+<rect x="280" y="46" width="96" height="48" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="328" y="62" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">实例化</text>
+<text class="ts" x="328" y="80" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">注入上下文</text>
+<rect x="400" y="46" width="96" height="48" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="448" y="62" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">挂载激活</text>
+<text class="ts" x="448" y="80" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">订阅事件</text>
+<rect x="520" y="46" width="96" height="48" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="568" y="62" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">停用卸载</text>
+<text class="ts" x="568" y="80" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">释放资源</text>
+</g>
+<line class="arr" x1="136" y1="70" x2="160" y2="70" marker-end="url(#mk_v12_f4_arrowhead4)"/>
+<line class="arr" x1="256" y1="70" x2="280" y2="70" marker-end="url(#mk_v12_f4_arrowhead4)"/>
+<line class="arr" x1="376" y1="70" x2="400" y2="70" marker-end="url(#mk_v12_f4_arrowhead4)"/>
+<line class="arr" x1="496" y1="70" x2="520" y2="70" marker-end="url(#mk_v12_f4_arrowhead4)"/>
+<line x1="40" y1="112" x2="640" y2="112" stroke="var(--border)" stroke-width="0.5"/>
+<text class="th" x="40" y="134" fill="var(--foreground)">通信边界：插件与框架之间只有一条通道</text>
+<g class="c-blue">
+<rect x="40" y="148" width="172" height="84" rx="10" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="170" dominant-baseline="central" fill="var(--node-text)">UI 插件页</text>
+<text class="ts" x="56" y="194" dominant-baseline="central" fill="var(--node-text-sub)">标准插件 / 项目私有页</text>
+<text class="ts" x="56" y="214" dominant-baseline="central" fill="var(--node-text-sub)">只读镜像 + 投命令</text>
+<rect x="468" y="148" width="172" height="84" rx="10" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="484" y="170" dominant-baseline="central" fill="var(--node-text)">框架服务</text>
+<text class="ts" x="484" y="194" dominant-baseline="central" fill="var(--node-text-sub)">事件总线 / 命令队列</text>
+<text class="ts" x="484" y="214" dominant-baseline="central" fill="var(--node-text-sub)">配置 / 日志 / 本地化</text>
+</g>
+<rect class="box" x="252" y="148" width="176" height="84" rx="10" stroke-width="0.5"/>
+<text class="th" x="268" y="170" dominant-baseline="central" fill="var(--foreground)">IHostContext</text>
+<text class="ts" x="268" y="194" dominant-baseline="central" fill="var(--muted-foreground)">取接口 / 订阅事件</text>
+<text class="ts" x="268" y="214" dominant-baseline="central" fill="var(--muted-foreground)">投命令 / 取词条</text>
+<line class="arr" x1="212" y1="190" x2="252" y2="190" marker-end="url(#mk_v12_f4_arrowhead4)"/>
+<line class="arr" x1="428" y1="190" x2="468" y2="190" marker-end="url(#mk_v12_f4_arrowhead4)"/>
+<g class="c-red">
+<rect x="40" y="246" width="600" height="48" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="266" dominant-baseline="central" fill="var(--node-text)">禁止：插件直接 new 驱动、读卡、发裸指令、访问全局单例</text>
+<text class="ts" x="56" y="286" dominant-baseline="central" fill="var(--node-text-sub)">延续 v1.0：UI 不读卡不发指令，操作投命令队列，数据靠事件订阅</text>
+</g>
+<rect class="box" x="40" y="306" width="600" height="48" rx="8" stroke-width="0.5"/>
+<text class="th" x="56" y="326" dominant-baseline="central" fill="var(--foreground)">流程与 UI 插件共用 ModuleCatalog：同一套发现 / 校验 / 生命周期</text>
+<text class="ts" x="56" y="346" dominant-baseline="central" fill="var(--muted-foreground)">呼应 v1.1：Flows.dll 与 Views.dll 都是「模块」，只是实现不同接口</text>
+</svg>
+</figure>
+<table>
+<tr><th>成员</th><th>职责</th><th>谁实现</th></tr>
+<tr><td>PluginId / DisplayNameKey</td><td>标识与多语言显示名</td><td>框架标准插件 / 项目私有页</td></tr>
+<tr><td>OnInit(IHostContext)</td><td>拿上下文、订阅框架事件、初始化控件</td><td>同上</td></tr>
+<tr><td>OnActivate() / OnDeactivate()</td><td>页面显示 / 隐藏时由 Manager 调用</td><td>同上</td></tr>
+<tr><td>ApplyLanguage()</td><td>重刷本页面全部文本；BB7 定<strong>启动时 / 挂载时调用一次</strong>，不做运行时热切换（<code>ILocalization</code> 契约签名不变，<code>LanguageChanged</code> 事件能力保留但不主动广播）</td><td>同上（第 5 节）</td></tr>
+<tr><td>OnStateChanged(RuntimeState)</td><td>接收汇总状态，刷新页面；复用 Y5 五态枚举，<strong>不新造</strong> GlobalStateWord（AA4，该类型全文无定义）</td><td>同上</td></tr>
+<tr><td>Dispose()</td><td>退订事件、释放资源</td><td>同上</td></tr>
+</table>
+<table>
+<tr><th>能力</th><th>用途</th></tr>
+<tr><td>GetService&lt;T&gt;()</td><td>按<strong>接口</strong>取框架服务，拿不到具体实现类型</td></tr>
+<tr><td>Subscribe&lt;TEvent&gt;() / Unsubscribe</td><td>订阅事件总线（状态变化、报警、语言切换）</td></tr>
+<tr><td>EnqueueCommand()</td><td>所有会改设备行为的操作：JOG、回零、IO 强制、启动 / 停止 / 复位、配方下发</td></tr>
+<tr><td>ReadMirror()</td><td>只读过程映像区（DI/DO 状态、轴状态、当前步、产品上下文）</td></tr>
+<tr><td>Localize(key)</td><td>取词条，不直接读资源文件</td></tr>
+<tr><td>Config / Logger / CurrentUser</td><td>配置读取、日志、当前用户与权限</td></tr>
+</table>
+<table>
+<tr><th>阶段</th><th>Manager 做什么</th><th>失败处理</th></tr>
+<tr><td>发现</td><td>从编译期<strong>已引用程序集</strong>发现实现接口的类型（3.4 / B49①，BB3 落地）；不加载外部文件</td><td>类型枚举失败记日志并跳过</td></tr>
+<tr><td>校验</td><td>接口完整性、Manifest 登记、版本兼容、依赖、权限</td><td>单个模块失败 <strong>跳过 + 报警 + 记录</strong>，不阻断宿主启动</td></tr>
+<tr><td>实例化 + 注入</td><td>反射创建，注入 IHostContext</td><td>构造异常同上</td></tr>
+<tr><td>挂载激活</td><td>加入插件容器、调用 OnActivate、订阅事件；<strong>「注册到 FlowManager」的 FlowManager 类型已由 CC 轮落地（11.12 节），接线归 3.3 启动五阶段、按 Q3 放最后</strong>（BB6 阻塞解除，CC9）</td><td>同上</td></tr>
+<tr><td>停用卸载</td><td>OnDeactivate、退订、Dispose，释放资源</td><td>退订失败要记日志，避免事件泄漏</td></tr>
+</table>
+<p>插件只有 <code>IHostContext</code> 一条通道：禁止直接 new 驱动、读卡、发裸指令、访问全局单例。JOG 点动与 IO 强制也必须投命令队列，由流程层校验后执行。</p>
+<h3>4.5 UI 装配定稿（B29）</h3>
+<figure>
+<figcaption>图 6 · 标准页清单勾选、私有页 VS 设计器拖拽，两条挂载路径，不做拖拽编辑器。</figcaption>
+<svg width="100%" viewBox="0 0 680 364" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>UI 装配最终形态：标准页清单勾选与私有页 VS 拖拽</title>
+<desc>标准插件由 PluginManifest 清单勾选后挂到宿主 Shell 的 Tab 导航；项目私有页用 VS 设计器拖成 UserControl，编译进 Views.dll，可走独立 Tab 页或注入标准页命名插槽两条路径。不做可视化拖拽设计器，私有页布局改动同样需要重新编译。</desc>
+<defs>
+<marker id="mk_v13_f3_arrowhead3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</marker>
+</defs>
+<text class="th" x="40" y="28" fill="var(--foreground)">B29 已定：标准页清单勾选；私有页 VS 设计器拖拽；不做拖拽编辑器</text>
+<g class="c-teal">
+<rect x="40" y="48" width="280" height="52" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="68" dominant-baseline="central" fill="var(--node-text)">框架标准插件 P02–P14</text>
+<text class="ts" x="56" y="88" dominant-baseline="central" fill="var(--node-text-sub)">通用界面，框架提供标准实现</text>
+<rect x="40" y="122" width="280" height="52" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="142" dominant-baseline="central" fill="var(--node-text)">PluginManifest 勾选</text>
+<text class="ts" x="56" y="162" dominant-baseline="central" fill="var(--node-text-sub)">Enabled / Order / DockRegion</text>
+<rect x="40" y="196" width="280" height="52" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="216" dominant-baseline="central" fill="var(--node-text)">宿主 Shell · Tab / 导航页</text>
+<text class="ts" x="56" y="236" dominant-baseline="central" fill="var(--node-text-sub)">按清单装配，改配置即可</text>
+</g>
+<g class="c-blue">
+<rect x="360" y="48" width="280" height="52" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="376" y="68" dominant-baseline="central" fill="var(--node-text)">项目私有 UserControl</text>
+<text class="ts" x="376" y="88" dominant-baseline="central" fill="var(--node-text-sub)">VS 设计器直接拖拽 + .resx</text>
+<rect x="360" y="122" width="280" height="52" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="376" y="142" dominant-baseline="central" fill="var(--node-text)">实现 IPluginView</text>
+<text class="ts" x="376" y="162" dominant-baseline="central" fill="var(--node-text-sub)">编译进 Views.dll，由宿主反射创建</text>
+<rect x="360" y="196" width="132" height="52" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="ts" x="426" y="216" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">① 独立 Tab 页</text>
+<text class="ts" x="426" y="236" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">与标准插件同级</text>
+<rect x="508" y="196" width="132" height="52" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="ts" x="574" y="216" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">② 注入 Slot</text>
+<text class="ts" x="574" y="236" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">塞进已有页面内</text>
+</g>
+<line class="arr" x1="180" y1="100" x2="180" y2="122" marker-end="url(#mk_v13_f3_arrowhead3)"/>
+<line class="arr" x1="180" y1="174" x2="180" y2="196" marker-end="url(#mk_v13_f3_arrowhead3)"/>
+<line class="arr" x1="500" y1="100" x2="500" y2="122" marker-end="url(#mk_v13_f3_arrowhead3)"/>
+<line class="arr" x1="470" y1="174" x2="426" y2="196" marker-end="url(#mk_v13_f3_arrowhead3)"/>
+<line class="arr" x1="530" y1="174" x2="574" y2="196" marker-end="url(#mk_v13_f3_arrowhead3)"/>
+<rect class="box" x="40" y="268" width="600" height="76" rx="8" stroke-width="0.5"/>
+<text class="th" x="56" y="290" dominant-baseline="central" fill="var(--foreground)">不做可视化拖拽设计器（B29 已定）</text>
+<text class="ts" x="56" y="312" dominant-baseline="central" fill="var(--muted-foreground)">私有页改布局同样要重新编译（呼应图 1）；挂载目标按 Manifest 字段分派（B43 已定 ③，见 11.10 节）</text>
+<text class="ts" x="56" y="332" dominant-baseline="central" fill="var(--muted-foreground)">VS 设计器写死的 Text 由 ApplyLanguage 覆盖（B44 已定 ①+②，见 11.10 节）</text>
+</svg>
+</figure>
+<table>
+<tr><th>对象</th><th>装配方式</th><th>是否要重编译</th></tr>
+<tr><td>框架标准页 P02–P14</td><td>PluginManifest 清单勾选（Enabled / Order / DockRegion）</td><td>否，改配置</td></tr>
+<tr><td>项目私有页</td><td>VS 设计器直接编辑拖拽 UserControl，实现 IPluginView，编译进 Views.dll</td><td><strong>是</strong>：控件布局、InitializeComponent、.resx 都要编译</td></tr>
+<tr><td>拖拽设计器</td><td><strong>不做</strong>（B29 已定），v1.2 第 3.4 节的「方案 B 二期」作废</td><td>—</td></tr>
+</table>
+<table>
+<tr><th>步</th><th>动作</th></tr>
+<tr><td>1</td><td>项目里新建 UserControl，用 VS 设计器拖控件、摆布局（原生 WinForm 体验，4.8 完全支持）</td></tr>
+<tr><td>2</td><td>实现 IPluginView：OnInit / OnActivate / ApplyLanguage / OnStateChanged / Dispose</td></tr>
+<tr><td>3</td><td>在 PluginManifest 登记 PluginId、DisplayNameKey、挂载目标（独立页或 SlotId）</td></tr>
+<tr><td>4</td><td>编译成 Views.dll，宿主启动时反射创建并挂到目标容器</td></tr>
+<tr><td>5</td><td>改布局 → 重新编译 Views.dll → 停宿主 → 重启（同第 1 节的加载边界）</td></tr>
+</table>
+<table>
+<tr><th>读法</th><th>做法</th><th>框架要加什么</th></tr>
+<tr><td>① 独立 Tab 页</td><td>私有页与 P02–P14 并列，挂进导航</td><td>几乎不用加，Manifest 登记即可</td></tr>
+<tr><td>② 注入已有页面内部</td><td>标准页预留命名插槽，私有控件 Dock=Fill 塞进去（第 4 节）</td><td>要加 IViewSlot 契约、SlotId 配置、尺寸自适应</td></tr>
+<tr><td>③ 两者都要</td><td>Manifest 里用「挂载目标」字段区分</td><td>两条路径并存，宿主按字段分派</td></tr>
+</table>
+<h3>4.6 命名插槽与私有页契约</h3>
+<figure>
+<figcaption>图 7 · 标准页预留命名插槽，私有 UserControl 注入；三条契约：挂载、多语言、边界。</figcaption>
+<svg width="100%" viewBox="0 0 680 402" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>命名插槽注入机制与项目私有页契约</title>
+<desc>标准页内部预留命名插槽，项目私有 UserControl 由宿主反射创建后以 Dock=Fill 注入。Manifest 通过 SlotId 指定挂载目标。私有页需实现 IPluginView 生命周期、ApplyLanguage 覆盖设计器写死的文本，并只经 IHostContext 访问框架服务。</desc>
+<defs>
+<marker id="mk_v13_f4_arrowhead4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</marker>
+</defs>
+<text class="th" x="40" y="28" fill="var(--foreground)">命名插槽：标准页留位，私有 UserControl 注入</text>
+<rect class="box" x="40" y="48" width="300" height="210" rx="10" stroke-width="0.5"/>
+<rect class="box" x="40" y="48" width="300" height="26" rx="8" stroke-width="0.5"/>
+<text class="ts" x="56" y="61" dominant-baseline="central" fill="var(--foreground)">标准页 P02 · 主界面（框架提供）</text>
+<rect class="box" x="56" y="82" width="268" height="40" rx="6" stroke-width="0.5"/>
+<text class="ts" x="70" y="102" dominant-baseline="central" fill="var(--muted-foreground)">通用区：设备状态 / 产量 / 节拍 / 通讯灯</text>
+<g class="c-amber">
+<rect x="56" y="132" width="268" height="88" rx="6" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5" stroke-dasharray="4 3"/>
+<text class="th" x="70" y="154" dominant-baseline="central" fill="var(--node-text)">Slot: P02_MainContent</text>
+<text class="ts" x="70" y="176" dominant-baseline="central" fill="var(--node-text-sub)">命名插槽，项目私有控件在此 Dock=Fill</text>
+<text class="ts" x="70" y="196" dominant-baseline="central" fill="var(--node-text-sub)">尺寸自适应 / 一槽一控件 / 可配置</text>
+</g>
+<rect class="box" x="56" y="228" width="268" height="22" rx="6" stroke-width="0.5"/>
+<text class="ts" x="70" y="239" dominant-baseline="central" fill="var(--muted-foreground)">状态条与报警横幅（框架统一，不开放）</text>
+<g class="c-teal">
+<rect x="390" y="102" width="250" height="86" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="406" y="124" dominant-baseline="central" fill="var(--node-text)">项目私有 UserControl</text>
+<text class="ts" x="406" y="146" dominant-baseline="central" fill="var(--node-text-sub)">VS 设计器拖拽，编译进 Views.dll</text>
+<text class="ts" x="406" y="166" dominant-baseline="central" fill="var(--node-text-sub)">宿主反射创建，注入 IHostContext</text>
+</g>
+<line class="arr" x1="390" y1="160" x2="324" y2="176" marker-end="url(#mk_v13_f4_arrowhead4)"/>
+<rect class="box" x="390" y="204" width="250" height="42" rx="8" stroke-width="0.5"/>
+<text class="ts" x="406" y="225" dominant-baseline="central" fill="var(--muted-foreground)">Manifest: SlotId = P02_MainContent</text>
+<g class="c-gray">
+<rect x="40" y="274" width="190" height="64" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="54" y="294" dominant-baseline="central" fill="var(--node-text)">① 挂载</text>
+<text class="ts" x="54" y="314" dominant-baseline="central" fill="var(--node-text-sub)">反射创建 + Dock=Fill</text>
+<text class="ts" x="54" y="330" dominant-baseline="central" fill="var(--node-text-sub)">IPluginView 生命周期钩子</text>
+<rect x="245" y="274" width="190" height="64" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="259" y="294" dominant-baseline="central" fill="var(--node-text)">② 多语言</text>
+<text class="ts" x="259" y="314" dominant-baseline="central" fill="var(--node-text-sub)">ApplyLanguage 覆盖设计器 Text</text>
+<text class="ts" x="259" y="330" dominant-baseline="central" fill="var(--node-text-sub)">B44 已定 ①+②</text>
+<rect x="450" y="274" width="190" height="64" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="464" y="294" dominant-baseline="central" fill="var(--node-text)">③ 边界</text>
+<text class="ts" x="464" y="314" dominant-baseline="central" fill="var(--node-text-sub)">只经 IHostContext</text>
+<text class="ts" x="464" y="330" dominant-baseline="central" fill="var(--node-text-sub)">禁止直接碰驱动 / 单例</text>
+</g>
+<rect class="box" x="40" y="350" width="600" height="32" rx="8" stroke-width="0.5"/>
+<text class="ts" x="56" y="366" dominant-baseline="central" fill="var(--foreground)">B43 已定 ③：两者都支持，按 Manifest 字段分派（见 11.10 节）</text>
+</svg>
+</figure>
+<table>
+<tr><th>成员</th><th>说明</th></tr>
+<tr><td>SlotId</td><td>命名插槽标识，如 <code>P02_MainContent</code>；框架标准页声明自己开放哪些 Slot</td></tr>
+<tr><td>Container</td><td>宿主提供的容器控件（Panel 等），私有 UserControl 以 Dock=Fill 加入</td></tr>
+<tr><td>一槽一控件</td><td>同一 Slot 同一时刻只挂一个控件，重复登记在启动校验阶段报错</td></tr>
+<tr><td>状态条 / 报警横幅不开放</td><td>框架统一区域不允许私有页覆盖，保证风格一致（v1.2 第 3.5 节）</td></tr>
+<tr><td>尺寸自适应</td><td>容器尺寸变化时私有控件跟随；是否允许私有页指定最小尺寸 → 归 B43 一并确认</td></tr>
+</table>
+<table>
+<tr><th>字段</th><th>含义</th></tr>
+<tr><td>MountTarget</td><td>Tab（独立页）/ Slot（注入）</td></tr>
+<tr><td>SlotId</td><td>MountTarget = Slot 时填目标插槽名</td></tr>
+<tr><td>TargetPluginId</td><td>目标标准页的 PluginId，用于校验 Slot 是否存在</td></tr>
+</table>
+<table>
+<tr><th>方式</th><th>做法</th><th>代价</th></tr>
+<tr><td>① 项目自己实现</td><td>私有页在 ApplyLanguage() 里手动给每个控件赋 Localize(key)</td><td>简单直接，但控件多时繁琐、容易漏</td></tr>
+<tr><td>② 框架按控件名自动套词条</td><td>约定「控件名 = 词条 Key 后缀」，宿主递归遍历控件树自动赋值</td><td>省事，但要定命名约定，且动态生成的控件处理麻烦</td></tr>
+<tr><td>③ 私有页不参与多语言</td><td>项目私有页固定一种语言</td><td>最省事，但和「UI 多语言」整体目标不一致</td></tr>
+</table>
+<h3>4.7 多语言切换（B31 混合 + 启动时选定、重启生效；BB7 修订）</h3>
+<figure>
+<figcaption>图 8 · 多语言：框架内置词条 + 项目外挂语言包，统一取词、事件广播、运行时刷新。</figcaption>
+<svg width="100%" viewBox="0 0 680 350" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>多语言词条分层与启动时选定机制</title>
+<desc>语言包分框架内置资源与项目外挂按 Culture 目录两层，统一由 ILocalization 取词并处理缺失回退与格式。BB7 修订：启动时按配置选定一次语言，页面挂载时调用 ApplyLanguage；不做运行时热重载，换语言改配置后重启生效。工程数据默认不翻译，词条 Key 用前缀隔离框架与项目。</desc>
+<defs>
+<marker id="mk_v12_f5_arrowhead5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</marker>
+</defs>
+<text class="th" x="40" y="28" fill="var(--foreground)">多语言：词条分层 + 启动时选定，换语言重启生效</text>
+<g class="c-teal">
+<rect x="40" y="48" width="180" height="96" rx="10" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="70" dominant-baseline="central" fill="var(--node-text)">语言包来源</text>
+<text class="ts" x="56" y="94" dominant-baseline="central" fill="var(--node-text-sub)">框架内置：资源 / resx</text>
+<text class="ts" x="56" y="114" dominant-baseline="central" fill="var(--node-text-sub)">项目外挂：Lang/zh-CN</text>
+<text class="ts" x="56" y="134" dominant-baseline="central" fill="var(--node-text-sub)">按 Culture 目录挂载</text>
+<rect x="468" y="48" width="172" height="96" rx="10" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="484" y="70" dominant-baseline="central" fill="var(--node-text)">切换与刷新</text>
+<text class="ts" x="484" y="94" dominant-baseline="central" fill="var(--node-text-sub)">系统设置选语言</text>
+<text class="ts" x="484" y="114" dominant-baseline="central" fill="var(--node-text-sub)">LanguageChanged 事件</text>
+<text class="ts" x="484" y="134" dominant-baseline="central" fill="var(--node-text-sub)">已开页 ApplyLanguage()</text>
+</g>
+<rect class="box" x="252" y="48" width="176" height="96" rx="10" stroke-width="0.5"/>
+<text class="th" x="268" y="70" dominant-baseline="central" fill="var(--foreground)">ILocalization</text>
+<text class="ts" x="268" y="94" dominant-baseline="central" fill="var(--muted-foreground)">统一取词 / Key 规范</text>
+<text class="ts" x="268" y="114" dominant-baseline="central" fill="var(--muted-foreground)">缺失回退默认语</text>
+<text class="ts" x="268" y="134" dominant-baseline="central" fill="var(--muted-foreground)">Culture 与单位分离</text>
+<line class="arr" x1="220" y1="96" x2="252" y2="96" marker-end="url(#mk_v12_f5_arrowhead5)"/>
+<line class="arr" x1="428" y1="96" x2="468" y2="96" marker-end="url(#mk_v12_f5_arrowhead5)"/>
+<text class="th" x="40" y="166" fill="var(--foreground)">覆盖范围</text>
+<g class="c-gray">
+<rect x="40" y="178" width="96" height="32" rx="6" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="ts" x="88" y="194" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">控件与菜单</text>
+<rect x="140" y="178" width="96" height="32" rx="6" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="ts" x="188" y="194" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">按钮与提示</text>
+<rect x="240" y="178" width="96" height="32" rx="6" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="ts" x="288" y="194" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">报警与日志</text>
+<rect x="340" y="178" width="96" height="32" rx="6" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="ts" x="388" y="194" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">状态与枚举</text>
+<rect x="440" y="178" width="96" height="32" rx="6" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="ts" x="488" y="194" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">单位与日期</text>
+<rect x="540" y="178" width="96" height="32" rx="6" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="ts" x="588" y="194" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">弹窗与指引</text>
+</g>
+<g class="c-amber">
+<rect x="40" y="222" width="600" height="48" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="242" dominant-baseline="central" fill="var(--node-text)">工程数据默认不翻译：点位名 / 配方参数名 / SN / 报警码</text>
+<text class="ts" x="56" y="262" dominant-baseline="central" fill="var(--node-text-sub)">只翻译 UI 外壳；报警文本建议纳入，具体边界待确认 B32</text>
+</g>
+<rect class="box" x="40" y="282" width="600" height="48" rx="8" stroke-width="0.5"/>
+<text class="th" x="56" y="302" dominant-baseline="central" fill="var(--foreground)">新增语言按目录挂载即生效，不重编框架；切换语言重启后生效（BB7）</text>
+<text class="ts" x="56" y="322" dominant-baseline="central" fill="var(--muted-foreground)">词条 Key 统一前缀：框架 F_ / 项目 P_&lt;项目号&gt;_，避免冲突</text>
+</svg>
+</figure>
+<table>
+<tr><th>层</th><th>放什么</th><th>形态</th></tr>
+<tr><td>框架内置</td><td>主框架、通用页面、全局按钮语义、报警等级、状态字、通用提示</td><td>随框架发布的资源 / resx</td></tr>
+<tr><td>项目外挂</td><td>项目私有页、项目专有报警与工艺提示、导航显示名</td><td><code>Lang/&lt;Culture&gt;/</code> 目录，格式 <span class="tbd">B31</span></td></tr>
+</table>
+<table>
+<tr><th>成员</th><th>职责</th></tr>
+<tr><td>Get(key) / Get(key, culture)</td><td>统一取词；插件与私有页都只调这个，不直接读资源文件</td></tr>
+<tr><td>CurrentCulture / SetCulture()</td><td>查询与切换当前语言</td></tr>
+<tr><td>AvailableCultures</td><td>列出已挂载的语言（框架内置 + 项目外挂合并结果），供 P09 下拉使用</td></tr>
+<tr><td>FormatNumber / FormatDate</td><td>数值与日期格式随 Culture；<strong>语言与格式分离</strong>，避免把单位换算混进翻译</td></tr>
+<tr><td>MissingKeyFallback</td><td>缺词条回退默认语言并记日志，<strong>不把 Key 显示给操作员</strong></td></tr>
+<tr><td>LanguageChanged 事件</td><td>契约能力保留；BB7 定本版<strong>不主动广播</strong>（语言在启动时选定一次），供二期运行时切换使用</td></tr>
+</table>
+<p class="note">2026-12-28 AA2 落地：<code>ILocalization</code> 接口已放 <code>Framework.Abstraction</code>（成员按上表）；实现与框架内置词条仍归 <code>Framework.Localization</code>，本阶段<strong>不写实现</strong>。项目外挂语言包格式仍标 <span class="tbd">B31</span>，<strong>不能确定</strong>，未臆造。<strong>2026-12-28 BB7</strong>：Fly 确认「不需要热重载，强制要求客户重启后切换也是能接受的」，本节步骤与图 8 同步为「启动时选定、重启生效」；<code>ILocalization</code> 契约签名<strong>一个成员都不改</strong>。</p>
+<table>
+<tr><th>步</th><th>动作</th></tr>
+<tr><td>1</td><td>用户在 P09 系统设置（或状态栏快捷入口）选择语言</td></tr>
+<tr><td>2</td><td>ILocalization.SetCulture()：校验语言包、合并框架 + 项目词条</td></tr>
+<tr><td>3</td><td>校验通过后才切换；不通过保持原语言并提示</td></tr>
+<tr><td>4</td><td>BB7 修订：<strong>不广播 LanguageChanged</strong>，选择结果写入配置（IConfigStore），提示「重启后生效」</td></tr>
+<tr><td>5</td><td>BB7 修订：重启后<strong>启动时</strong>按新配置选语言，页面挂载时执行 ApplyLanguage()（含导航项、状态栏、报警横幅）</td></tr>
+<tr><td>6</td><td>持久化用户偏好；<strong>流程层完全无感，运行态、当前步、产品上下文不变</strong>；原「运行时热切换」路径留二期</td></tr>
+</table>
+<table>
+<tr><th>类别</th><th>是否纳入</th><th>说明</th></tr>
+<tr><td>控件文本、菜单、导航</td><td>是</td><td>含 Tab 名、按钮名</td></tr>
+<tr><td>按钮提示、Toast、确认框</td><td>是</td><td>含启停复位的操作提示</td></tr>
+<tr><td>报警与日志文本</td><td>建议是</td><td>报警码不翻译、<strong>报警描述</strong>翻译，见 B32</td></tr>
+<tr><td>状态字与枚举显示名</td><td>是</td><td>空闲 / 自动 / 暂停 / 异常 / 复位中（v1.0 五态）</td></tr>
+<tr><td>单位与日期格式</td><td>格式随 Culture</td><td>数值本身不变，不做单位换算</td></tr>
+<tr><td>弹窗与处理指引</td><td>是</td><td>报警处理指引尤其要本地化</td></tr>
+<tr><td>点位名 / 配方参数名 / SN / 报警码 / MES 字段</td><td><strong>默认否</strong></td><td>属工程数据，不是 UI 外壳，见 B32</td></tr>
+</table>
+
+<h2>5. 流程层</h2>
+<figure>
+<figcaption>图 9 · 五态状态机与单扫描流程</figcaption>
+<svg viewBox="0 0 680 320" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>流程层五态状态机</title>
+<desc>空闲、自动运行、暂停、异常、复位中五个状态的转换关系，手动为旁路</desc>
+<defs><marker id="mk_v10_f3_arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text class="ts" x="40" y="28" fill="var(--muted-foreground)">单线程扫描（类比 PLC OB1）· 每轮只推进一个工步 · 等 IO 用条件 + 超时</text>
+<g class="c-teal">
+<rect x="40" y="52" width="160" height="60" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="120" y="74" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">空闲 Idle</text>
+<text class="ts" x="120" y="94" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">等待启动条件</text>
+<rect x="480" y="52" width="160" height="60" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="560" y="74" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">暂停 Pause</text>
+<text class="ts" x="560" y="94" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">保持点位与上下文</text>
+<rect x="40" y="176" width="160" height="60" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="120" y="198" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">异常 Fault</text>
+<text class="ts" x="120" y="218" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">报警 · 联锁置位</text>
+<rect x="260" y="176" width="160" height="60" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="340" y="198" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">复位中 Resetting</text>
+<text class="ts" x="340" y="218" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">回零 · 清报警 · 归位</text>
+</g>
+<g class="c-blue">
+<rect x="260" y="52" width="160" height="60" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="340" y="74" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">自动运行 Auto</text>
+<text class="ts" x="340" y="94" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">工步顺序推进</text>
+</g>
+<rect class="box" x="480" y="176" width="160" height="60" rx="8"/>
+<text class="th" x="560" y="198" text-anchor="middle" dominant-baseline="central" fill="var(--foreground)">手动 Manual</text>
+<text class="ts" x="560" y="218" text-anchor="middle" dominant-baseline="central" fill="var(--muted-foreground)">旁路 · 调试页专用</text>
+<line class="arr" marker-end="url(#mk_v10_f3_arrowhead)" x1="200" y1="82" x2="258" y2="82"/>
+<text class="ts" x="229" y="70" text-anchor="middle" fill="var(--muted-foreground)">启动</text>
+<line class="arr" marker-end="url(#mk_v10_f3_arrowhead)" x1="420" y1="82" x2="478" y2="82" marker-start="url(#mk_v10_f3_arrowhead)"/>
+<text class="ts" x="449" y="70" text-anchor="middle" fill="var(--muted-foreground)">暂停 / 恢复</text>
+<line class="arr" marker-end="url(#mk_v10_f3_arrowhead)" x1="200" y1="206" x2="258" y2="206"/>
+<text class="ts" x="229" y="194" text-anchor="middle" fill="var(--muted-foreground)">复位</text>
+<path class="arr" marker-end="url(#mk_v10_f3_arrowhead)" d="M340 112 L340 144 L120 144 L120 174"/>
+<text class="ts" x="230" y="137" text-anchor="middle" fill="var(--muted-foreground)">急停 / 报警</text>
+<rect class="box" x="40" y="252" width="600" height="48" rx="8"/>
+<text class="ts" x="56" y="270" dominant-baseline="central" fill="var(--foreground)">复位完成 → 空闲 · 手动为旁路不进主链 · 暂停保持点位与产品上下文 · 急停硬件回路为主，软件只置位与留痕</text>
+<text class="ts" x="56" y="290" dominant-baseline="central" fill="var(--muted-foreground)">流程定义与型号配方走两条独立配置通道；步骤内不开裸线程，不用阻塞延时</text>
+</svg>
+</figure>
+<h3>5.1 状态与工步契约</h3>
+<table>
+<tr><th>状态</th><th>进入条件</th><th>允许动作</th><th>退出条件</th></tr>
+<tr><td>空闲 Idle</td><td>启动完成 / 复位完成 / 停止完成</td><td>启动、切手动、改配方、改设置</td><td>启动命令且前置条件满足</td></tr>
+<tr><td>自动运行 Auto</td><td>启动命令通过校验</td><td>工步推进、读点表、发轴控与通讯命令</td><td>流程走完 / 暂停 / 停止 / 报警 / 急停</td></tr>
+<tr><td>暂停 Pause</td><td>暂停命令</td><td>查看状态、恢复、停止</td><td>恢复 → 自动运行；停止 → 空闲</td></tr>
+<tr><td>异常 Fault</td><td>报警、步超时、驱动断线、急停</td><td>查看报警、复位</td><td>复位命令 → 复位中</td></tr>
+<tr><td>复位中 Resetting</td><td>复位命令且异常已确认</td><td>清报警、回零、归位、清上下文</td><td>全部完成 → 空闲；再失败 → 回异常</td></tr>
+<tr><td>手动 Manual（旁路）</td><td>空闲态切换手/自动</td><td>调试页单轴动作、IO 强制、示教</td><td>切回自动且回到空闲</td></tr>
+</table>
+<table>
+<tr><th>契约</th><th>成员 / 签名</th><th>说明</th></tr>
+<tr><td>IStep</td><td>StepNo、Name、Timeout、Enter()、Execute()、Exit()、OnFault()</td><td>每个工步一个实例；Execute 返回 StepResult，不阻塞</td></tr>
+<tr><td>StepResult</td><td>Done / Waiting / Retry / Abort</td><td>Waiting 表示等条件，下一轮扫描再判；不占线程</td></tr>
+<tr><td>WaitFor</td><td>WaitFor(condition, timeout, onTimeout)</td><td>等 IO / 等到位 / 等视觉结果统一走它，禁止 Thread.Sleep</td></tr>
+<tr><td>IStepContext</td><td>Devices、Recipe、ProductContext、Logger、Alarm、CancelToken</td><td>工步能碰到的全部东西，由框架注入，不自己 new</td></tr>
+<tr><td>IFlow</td><td>Load(definition)、Run()、Pause()、Resume()、Reset()、EStop()、CurrentStep</td><td>流程层对外的唯一门面</td></tr>
+</table>
+<table>
+<tr><th>通道</th><th>内容</th><th>谁能改</th><th>保护</th></tr>
+<tr><td>流程定义</td><td>步骤顺序、跳转条件、超时、联锁、报警路由</td><td>开发方受控</td><td>版本号 + 校验（是否做签名 <span class="tbd">待确认 B7</span>）；程序启动时校验，不匹配拒绝启动</td></tr>
+<tr><td>型号配方</td><td>运动参数、工艺参数、伺服点位、判定阈值</td><td>客户可编辑</td><td>修改日志（谁 / 何时 / 改了哪个字段 / 旧值新值）、导入导出、版本回溯</td></tr>
+</table>
+<h3>5.2 多工位 FlowManager</h3>
+<figure>
+<figcaption>图 10 · FlowManager 与多个 StationFlow 实例</figcaption>
+<svg viewBox="0 0 680 382" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>多工位流程管理器调度模型</title>
+<desc>FlowManager 统一调度多个工位流程实例，每个流程自带状态机、流程步、状态与物料上下文</desc>
+<defs><marker id="mk_v11_f3_arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text class="ts" x="40" y="28" fill="var(--muted-foreground)">一个工位 = 一个 StationFlow 实例 · 各自带状态机 · Manager 统一 tick</text>
+<g class="c-blue">
+<rect x="40" y="50" width="600" height="64" rx="10" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="72" dominant-baseline="central" fill="var(--node-text)">FlowManager（框架内，唯一调度者）</text>
+<text class="ts" x="56" y="94" dominant-baseline="central" fill="var(--node-text-sub)">注册 / 启停初始化 / 统一 tick / 单步 / 状态汇总 / 物料路由 / 报警联锁</text>
+</g>
+<line class="arr" marker-end="url(#mk_v11_f3_arrowhead)" x1="135" y1="114" x2="135" y2="138"/>
+<line class="arr" marker-end="url(#mk_v11_f3_arrowhead)" x1="340" y1="114" x2="340" y2="138"/>
+<line class="arr" marker-end="url(#mk_v11_f3_arrowhead)" x1="545" y1="114" x2="545" y2="138"/>
+<g class="c-teal">
+<rect x="40" y="140" width="190" height="150" rx="10" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="162" dominant-baseline="central" fill="var(--node-text)">工位 1 · 上料</text>
+<text class="ts" x="56" y="190" dominant-baseline="central" fill="var(--node-text-sub)">状态机 Idle / Auto / …</text>
+<text class="ts" x="56" y="214" dominant-baseline="central" fill="var(--node-text-sub)">流程步 Step01 …</text>
+<text class="ts" x="56" y="238" dominant-baseline="central" fill="var(--node-text-sub)">本工位状态字</text>
+<text class="ts" x="56" y="262" dominant-baseline="central" fill="var(--node-text-sub)">物料上下文</text>
+<text class="ts" x="56" y="286" dominant-baseline="central" fill="var(--node-text-sub)">独立实例，不共享</text>
+<rect x="245" y="140" width="190" height="150" rx="10" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="261" y="162" dominant-baseline="central" fill="var(--node-text)">工位 2 · 测量</text>
+<text class="ts" x="261" y="190" dominant-baseline="central" fill="var(--node-text-sub)">状态机 Idle / Auto / …</text>
+<text class="ts" x="261" y="214" dominant-baseline="central" fill="var(--node-text-sub)">流程步 Step01 …</text>
+<text class="ts" x="261" y="238" dominant-baseline="central" fill="var(--node-text-sub)">本工位状态字</text>
+<text class="ts" x="261" y="262" dominant-baseline="central" fill="var(--node-text-sub)">物料上下文</text>
+<text class="ts" x="261" y="286" dominant-baseline="central" fill="var(--node-text-sub)">独立实例，不共享</text>
+<rect x="450" y="140" width="190" height="150" rx="10" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="466" y="162" dominant-baseline="central" fill="var(--node-text)">工位 3 · 下料</text>
+<text class="ts" x="466" y="190" dominant-baseline="central" fill="var(--node-text-sub)">状态机 Idle / Auto / …</text>
+<text class="ts" x="466" y="214" dominant-baseline="central" fill="var(--node-text-sub)">流程步 Step01 …</text>
+<text class="ts" x="466" y="238" dominant-baseline="central" fill="var(--node-text-sub)">本工位状态字</text>
+<text class="ts" x="466" y="262" dominant-baseline="central" fill="var(--node-text-sub)">物料上下文</text>
+<text class="ts" x="466" y="286" dominant-baseline="central" fill="var(--node-text-sub)">独立实例，不共享</text>
+</g>
+<rect class="box" x="40" y="310" width="600" height="52" rx="8"/>
+<text class="ts" x="56" y="328" dominant-baseline="central" fill="var(--foreground)">每轮 tick 依次推每个流程一步；流程之间禁止直接互调或共享对象</text>
+<text class="ts" x="56" y="348" dominant-baseline="central" fill="var(--muted-foreground)">流程内单线程推进，Waiting 不占线程；物料经交接区传递，不走成员变量直传</text>
+</svg>
+</figure>
+<table>
+<tr><th>概念</th><th>含义</th><th>归属</th></tr>
+<tr><td>流程定义</td><td>某个工位的流程长什么样：有哪些步、顺序、跳转条件、超时</td><td>项目写（代码或脚本）</td></tr>
+<tr><td>流程实例 StationFlow</td><td>运行时被创建出来的一个工位流程对象，带自己的状态机、当前步、状态字、物料上下文</td><td>框架创建，项目实现</td></tr>
+<tr><td>FlowManager</td><td>唯一调度者，管所有实例的注册、启停、tick、单步、状态汇总、物料路由</td><td>框架</td></tr>
+</table>
+<table>
+<tr><th>职责</th><th>内容</th><th>对应你提的哪一条</th></tr>
+<tr><td>注册 / 发现</td><td>按项目配置的流程清单创建实例，校验工位号不重复、依赖顺序无环</td><td>流程管理</td></tr>
+<tr><td>启停初始化</td><td>载入配置 → 驱动初始化 → 注册流程 → 各流程 OnInit → 就绪检查</td><td>启停初始化控制</td></tr>
+<tr><td>统一 tick</td><td>每轮依次推每个流程一步；Waiting 状态跳过不占线程</td><td>不用管运行</td></tr>
+<tr><td>单步控制</td><td>单步模式下每收到一次 Step 命令才推进</td><td>单步控制</td></tr>
+<tr><td>状态汇总</td><td>各流程状态 → 工位状态 → 全局设备状态字 → 事件总线</td><td>状态传递</td></tr>
+<tr><td>物料路由</td><td>交接区管理、SN 绑定、上下游握手、防重防丢</td><td>物料信息传递</td></tr>
+<tr><td>报警与联锁</td><td>某流程 Fault 时按联锁策略决定影响范围，急停抢占全部流程</td><td>流程管理</td></tr>
+<tr><td>暂停 / 复位</td><td>统一挂起、统一复位顺序（含交接区清空）</td><td>启停初始化控制</td></tr>
+</table>
+<table>
+<tr><th>成员</th><th>谁提供</th><th>说明</th></tr>
+<tr><td>StationNo / Name</td><td>项目配置 + 特性标记</td><td>工位号，Manager 按它排序和路由</td></tr>
+<tr><td>StateMachine（Idle/Auto/Pause/Fault/Resetting）</td><td><strong>框架</strong></td><td>项目不自己写状态机主循环，只配状态和转换条件</td></tr>
+<tr><td>Steps（流程步序列）</td><td><strong>项目</strong></td><td>每步实现 Execute，返回 Done / Waiting / Retry / Abort</td></tr>
+<tr><td>LocalState</td><td>框架结构，项目读写</td><td>本工位状态字、当前步号、循环计数、本工位过程数据</td></tr>
+<tr><td>MaterialContext</td><td>框架结构，项目读写</td><td>当前物料；一片一份，从交接区拿、完工交出去</td></tr>
+<tr><td>OnInit / OnStart / OnTick / OnPause / OnReset / OnFault</td><td>框架定义钩子，项目按需覆写</td><td>项目在钩子里写业务，不写调度</td></tr>
+<tr><td>WaitFor(condition, timeout, onTimeout)</td><td><strong>框架</strong></td><td>等 IO / 等到位 / 等视觉结果统一走它，禁止阻塞延时</td></tr>
+</table>
+<h3>5.3 启停初始化与单步控制</h3>
+<figure>
+<figcaption>图 11 · 初始化五阶段、启停复位顺序、单步语义</figcaption>
+<svg viewBox="0 0 680 376" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>启停初始化与单步控制</title>
+<desc>框架负责启动初始化五阶段、启动停止复位顺序与单步推进，项目流程只响应钩子</desc>
+<defs><marker id="mk_v11_f4_arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text class="ts" x="40" y="28" fill="var(--muted-foreground)">启停初始化与单步控制由框架统一负责 · 项目流程只响应钩子</text>
+<g class="c-blue">
+<rect x="40" y="56" width="105" height="56" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="92" y="76" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">载入配置</text>
+<text class="ts" x="92" y="96" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">项目私有</text>
+<rect x="163" y="56" width="105" height="56" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="215" y="76" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">驱动初始化</text>
+<text class="ts" x="215" y="96" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">逐卡降级</text>
+<rect x="286" y="56" width="105" height="56" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="338" y="76" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">注册流程</text>
+<text class="ts" x="338" y="96" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">扫描发现</text>
+<rect x="409" y="56" width="105" height="56" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="461" y="76" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">各流程 Init</text>
+<text class="ts" x="461" y="96" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">OnInit 钩子</text>
+<rect x="532" y="56" width="105" height="56" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="584" y="76" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">就绪</text>
+<text class="ts" x="584" y="96" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">允许启动</text>
+</g>
+<line class="arr" marker-end="url(#mk_v11_f4_arrowhead)" x1="145" y1="84" x2="161" y2="84"/>
+<line class="arr" marker-end="url(#mk_v11_f4_arrowhead)" x1="268" y1="84" x2="284" y2="84"/>
+<line class="arr" marker-end="url(#mk_v11_f4_arrowhead)" x1="391" y1="84" x2="407" y2="84"/>
+<line class="arr" marker-end="url(#mk_v11_f4_arrowhead)" x1="514" y1="84" x2="530" y2="84"/>
+<rect class="box" x="40" y="140" width="600" height="48" rx="8"/>
+<text class="th" x="56" y="158" dominant-baseline="central" fill="var(--foreground)">启动 · 按流程依赖顺序进入 Auto，Manager 开始统一 tick</text>
+<text class="ts" x="56" y="178" dominant-baseline="central" fill="var(--muted-foreground)">就绪检查不过则拒绝启动，并说明缺哪个流程或驱动</text>
+<rect class="box" x="40" y="196" width="600" height="48" rx="8"/>
+<text class="th" x="56" y="214" dominant-baseline="central" fill="var(--foreground)">停止 · 当前步安全收尾 → 各流程挂起 → 回 Idle</text>
+<text class="ts" x="56" y="234" dominant-baseline="central" fill="var(--muted-foreground)">物料上下文按策略保留或归档，交接区状态一并记录</text>
+<rect class="box" x="40" y="252" width="600" height="48" rx="8"/>
+<text class="th" x="56" y="270" dominant-baseline="central" fill="var(--foreground)">复位 · 清报警 → 回零归位 → 清各流程上下文 → 交接区清空 → 回 Idle</text>
+<text class="ts" x="56" y="290" dominant-baseline="central" fill="var(--muted-foreground)">急停后必须走完整复位，不允许断点续跑（沿用 v1.0 待确认 B10）</text>
+<g class="c-teal">
+<rect x="40" y="308" width="600" height="48" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="326" dominant-baseline="central" fill="var(--node-text)">单步 · 每收到一次 Step 命令才推进一步</text>
+<text class="ts" x="56" y="346" dominant-baseline="central" fill="var(--node-text-sub)">Waiting 不自动推进；上下文与物料保持，可随时切回自动</text>
+</g>
+</svg>
+</figure>
+<table>
+<tr><th>动作</th><th>顺序</th><th>物料处理</th></tr>
+<tr><td>停止</td><td>当前步安全收尾 → 各流程挂起 → 回 Idle</td><td>按策略保留或归档；交接区状态一并记录</td></tr>
+<tr><td>复位</td><td>清报警 → 回零归位 → 清各流程 LocalState 与 MaterialContext → 交接区清空 → 回 Idle</td><td>全部清空，避免半成品被当新品继续跑</td></tr>
+<tr><td>急停后</td><td>必须走完整复位，不允许断点续跑</td><td>同上；急停时各流程当前步全部留痕</td></tr>
+</table>
+<h3>5.4 状态传递</h3>
+<table>
+<tr><th>层级</th><th>内容</th><th>给谁看</th></tr>
+<tr><td>流程内状态</td><td>状态机状态、当前步号、步超时倒计时、本步结果</td><td>流程自己、调试页</td></tr>
+<tr><td>工位状态</td><td>本工位就绪 / 运行 / 暂停 / 故障、LocalState 摘要、当前物料 SN</td><td>Manager、主界面各工位卡片</td></tr>
+<tr><td>全局设备状态字</td><td>整机状态、最高级报警、产量 / 节拍、各工位汇总</td><td>状态监控页、底部状态条、MES</td></tr>
+</table>
+<h3>5.5 物料信息传递</h3>
+<figure>
+<figcaption>图 12 · 交接区握手与状态汇总</figcaption>
+<svg viewBox="0 0 680 362" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>物料交接与状态传递</title>
+<desc>工位间通过交接区握手传递物料上下文，状态逐层汇总后由事件总线推送到界面</desc>
+<defs><marker id="mk_v11_f5_arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text class="ts" x="40" y="28" fill="var(--muted-foreground)">物料随流转，不走成员变量直传 · 流程之间只认交接区</text>
+<g class="c-blue">
+<rect x="40" y="56" width="100" height="64" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="90" y="78" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">工位 1</text>
+<text class="ts" x="90" y="98" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">上料</text>
+<rect x="280" y="56" width="100" height="64" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="330" y="78" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">工位 2</text>
+<text class="ts" x="330" y="98" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">测量</text>
+<rect x="520" y="56" width="120" height="64" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="580" y="78" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">工位 3</text>
+<text class="ts" x="580" y="98" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">下料</text>
+</g>
+<g class="c-teal">
+<rect x="165" y="56" width="90" height="64" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="210" y="78" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">交接区</text>
+<text class="ts" x="210" y="98" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">Req / Ack</text>
+<rect x="405" y="56" width="90" height="64" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="450" y="78" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">交接区</text>
+<text class="ts" x="450" y="98" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">Req / Ack</text>
+<rect x="40" y="150" width="600" height="56" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="170" dominant-baseline="central" fill="var(--node-text)">物料上下文 MaterialContext · 一片一份，随流转</text>
+<text class="ts" x="56" y="190" dominant-baseline="central" fill="var(--node-text-sub)">SN · 来源工位 · 去向工位 · 当前步 · 判定结果 · 过程数据 · 时间戳 · 交接留痕</text>
+</g>
+<line class="arr" marker-end="url(#mk_v11_f5_arrowhead)" x1="140" y1="88" x2="163" y2="88"/>
+<line class="arr" marker-end="url(#mk_v11_f5_arrowhead)" x1="255" y1="88" x2="278" y2="88"/>
+<line class="arr" marker-end="url(#mk_v11_f5_arrowhead)" x1="380" y1="88" x2="403" y2="88"/>
+<line class="arr" marker-end="url(#mk_v11_f5_arrowhead)" x1="495" y1="88" x2="518" y2="88"/>
+<line class="arr" marker-end="url(#mk_v11_f5_arrowhead)" x1="340" y1="120" x2="340" y2="148"/>
+<line class="arr" marker-end="url(#mk_v11_f5_arrowhead)" x1="340" y1="206" x2="340" y2="224"/>
+<g class="c-blue">
+<rect x="40" y="226" width="600" height="56" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="246" dominant-baseline="central" fill="var(--node-text)">状态传递：流程内状态 → 工位状态 → Manager 全局状态字 → 事件总线 → UI</text>
+<text class="ts" x="56" y="266" dominant-baseline="central" fill="var(--node-text-sub)">状态监控页只看汇总，不直接读各流程内部字段</text>
+</g>
+<rect class="box" x="40" y="298" width="600" height="44" rx="8"/>
+<text class="ts" x="56" y="320" dominant-baseline="central" fill="var(--foreground)">流程间禁止直接互调或共享对象 · SN 全程绑定 · 交接必须留痕 · 异常时物料归属要明确</text>
+</svg>
+</figure>
+<table>
+<tr><th>字段</th><th>说明</th></tr>
+<tr><td>SN</td><td>唯一标识，从入料到出料全程绑定，一片一上下文</td></tr>
+<tr><td>来源工位 / 去向工位</td><td>路由用，Manager 据此决定下一步交给谁</td></tr>
+<tr><td>当前步</td><td>记录物料走到哪个流程的哪一步，异常时用于定位</td></tr>
+<tr><td>判定结果 / 过程数据</td><td>每工位追加，不覆盖；MES 要的字段从这里取</td></tr>
+<tr><td>时间戳 / 交接留痕</td><td>每次交接记时间、来源、去向、双方状态</td></tr>
+<tr><td>状态</td><td>在制 / 已完成 / 异常 / 待判定</td></tr>
+</table>
+<h3>5.6 项目侧到底要写什么</h3>
+<table>
+<tr><th>项目要写的</th><th>框架替它做的</th></tr>
+<tr><td>每个工位流程的 Step 实现：这一步做什么、什么条件算完成</td><td>什么时候调用、一轮推几步、超时怎么处理</td></tr>
+<tr><td>判定条件与阈值（读配方）</td><td>状态机、暂停 / 恢复 / 复位 / 急停响应</td></tr>
+<tr><td>点位表、型号配方、报警字典</td><td>驱动初始化、换卡、错误码映射、仿真</td></tr>
+<tr><td>项目私有配置（轴数、IO 模块、Socket 地址、ButtonMap）</td><td>配置校验、就绪检查、拒绝启动的原因提示</td></tr>
+<tr><td>必要的报文解析插件</td><td>通讯收发、心跳、断线重连、报文日志</td></tr>
+<tr><td>—</td><td>UI 主框架与全部页面、日志、报警、权限、追溯、MES</td></tr>
+<tr><td>—</td><td>物料路由、交接区握手、状态汇总、事件推送</td></tr>
+</table>
+
+<h2>6. 功能块层 Blocks/</h2>
+<figure>
+<figcaption>图 13 · 功能块层定位：流程层与抽象层之间，纯逻辑、参数化、可复用；延时块必须非阻塞。</figcaption>
+<svg width="100%" viewBox="0 0 680 426" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>功能块层在框架中的定位与分类</title>
+<desc>功能块层位于流程层与抽象层之间，是框架内置、项目可直接调用的可复用构件，分时间类、数据转换类、逻辑类、流程辅助类。功能块是纯逻辑、参数化、可单测，不直接访问驱动；需要设备动作由流程步通过 IAxis / IIO 接口组合。延时块必须非阻塞，禁止 Thread.Sleep。</desc>
+<defs>
+<marker id="mk_v13_f2_arrowhead2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</marker>
+</defs>
+<text class="th" x="40" y="28" fill="var(--foreground)">新增一层：Blocks/ 功能块层（类比 PLC 的 FB / FC 标准库）</text>
+<g class="c-blue">
+<rect x="40" y="46" width="600" height="52" rx="10" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="66" dominant-baseline="central" fill="var(--node-text)">流程层 Step：编排「功能块 + 设备动作」</text>
+<text class="ts" x="56" y="86" dominant-baseline="central" fill="var(--node-text-sub)">流程步只声明用哪个块、传什么参数 → 参数化越彻底，现场重编译越少</text>
+</g>
+<line class="arr" x1="340" y1="98" x2="340" y2="120" marker-end="url(#mk_v13_f2_arrowhead2)"/>
+<g class="c-teal">
+<rect x="40" y="120" width="600" height="168" rx="12" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="144" dominant-baseline="central" fill="var(--node-text)">功能块层 Blocks/（框架内置，项目可直接调用）</text>
+<text class="ts" x="56" y="164" dominant-baseline="central" fill="var(--node-text-sub)">统一契约 IFunctionBlock：纯函数无状态；延时 / 边沿 / 计数有状态，需 Reset</text>
+<rect x="56" y="180" width="270" height="44" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="ts" x="70" y="196" dominant-baseline="central" fill="var(--node-text)">时间类</text>
+<text class="ts" x="70" y="214" dominant-baseline="central" fill="var(--node-text-sub)">延时 / 等待超时 / 节拍计时 / 循环间隔</text>
+<rect x="350" y="180" width="270" height="44" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="ts" x="364" y="196" dominant-baseline="central" fill="var(--node-text)">数据转换类</text>
+<text class="ts" x="364" y="214" dominant-baseline="central" fill="var(--node-text-sub)">字节序 / 位操作 / 编码 / 校验 / 缩放</text>
+<rect x="56" y="232" width="270" height="44" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="ts" x="70" y="248" dominant-baseline="central" fill="var(--node-text)">逻辑类</text>
+<text class="ts" x="70" y="266" dominant-baseline="central" fill="var(--node-text-sub)">比较 / 置位复位 / 边沿 / 计数 / 去抖</text>
+<rect x="350" y="232" width="270" height="44" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="ts" x="364" y="248" dominant-baseline="central" fill="var(--node-text)">流程辅助类</text>
+<text class="ts" x="364" y="266" dominant-baseline="central" fill="var(--node-text-sub)">重试 / 轮询等待 / 公差判定 / 简单滤波</text>
+</g>
+<line class="arr" x1="340" y1="288" x2="340" y2="308" marker-end="url(#mk_v13_f2_arrowhead2)"/>
+<rect class="box" x="40" y="308" width="600" height="48" rx="8" stroke-width="0.5"/>
+<text class="th" x="56" y="328" dominant-baseline="central" fill="var(--foreground)">抽象层 IAxis / IIO / IComm → 驱动层</text>
+<text class="ts" x="56" y="346" dominant-baseline="central" fill="var(--muted-foreground)">功能块是纯逻辑，不直接碰硬件；设备动作由流程步通过接口组合</text>
+<g class="c-red">
+<rect x="40" y="366" width="600" height="40" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="386" dominant-baseline="central" fill="var(--node-text)">延时块必须非阻塞：记起始时刻 + 每扫描判定，禁止 Thread.Sleep（会卡死单扫描 OB1）</text>
+</g>
+</svg>
+</figure>
+<table>
+<tr><th>属性</th><th>约定</th></tr>
+<tr><td>归属</td><td>框架内置、跨项目复用；项目也可写自定义块，但要遵守同一契约</td></tr>
+<tr><td>依赖</td><td>只依赖框架 Core 的类型，<strong>不引用任何驱动、不访问任何页面</strong></td></tr>
+<tr><td>硬件</td><td>纯逻辑，不直接碰硬件。需要设备动作时，由流程步通过 IAxis / IIO 接口组合，功能块只提供判定与数据加工</td></tr>
+<tr><td>可测</td><td>纯函数块可脱离硬件单测；有状态块可用虚拟时钟单测（便于仿真驱动下跑通）</td></tr>
+</table>
+<table>
+<tr><th>成员</th><th>说明</th></tr>
+<tr><td>BlockId / Parameters</td><td>唯一标识 + 参数集合（延时毫秒、字节序、上下限等），<strong>参数从配置读，不写死在代码里</strong></td></tr>
+<tr><td>Execute(BlockContext) → BlockResult</td><td>每次扫描调用一次，返回「未完成 / 完成 / 超时 / 异常」；<strong>不阻塞</strong></td></tr>
+<tr><td>Reset()</td><td>有状态块必须支持，流程复位 / 重新进入工步时清空内部状态</td></tr>
+<tr><td>IsStateless</td><td>区分两类：纯函数（字节转换、比较）无状态；延时、边沿、计数、去抖有状态</td></tr>
+</table>
+<table>
+<tr><th>类</th><th>块</th><th>状态</th><th>进初版</th></tr>
+<tr><td>时间类</td><td>延时 Delay（TON 语义）、等待条件超时 WaitUntil、节拍计时 CycleTimer、循环间隔 Interval</td><td>有状态</td><td>建议 Delay / WaitUntil 先进</td></tr>
+<tr><td>数据转换类</td><td>字节 ↔ 整数 / 浮点、大小端互换、位取置 / 位组合、字节数组拆拼、字符编码（ASCII / UTF-8 / GBK）、校验（和校验 / LRC / CRC）、线性缩放</td><td>无状态</td><td>建议全进，最常用</td></tr>
+<tr><td>逻辑类</td><td>数值比较 / 范围判定、置位复位锁存、上升沿下降沿检测、计数器、信号去抖、报警锁存</td><td>多数有状态</td><td>建议比较 / 边沿 / 去抖先进</td></tr>
+<tr><td>流程辅助类</td><td>重试（次数 + 间隔）、轮询等待、公差判定（上下限 / OK-NG）、简单滤波（移动平均）</td><td>混合</td><td>建议重试 / 公差先进</td></tr>
+<tr><td>通讯辅助类</td><td>报文组包 / 解包模板、帧头帧尾查找、长度字段提取</td><td>无状态</td><td>可选；<strong>不写具体协议</strong>，只给字节操作基础（沿用 v1.0 B16 可插拔解析器思路）</td></tr>
+</table>
+<p><strong>硬约束</strong>：延时块必须非阻塞（记起始时刻 + 每扫描判定），禁止 <code>Thread.Sleep</code>；复位时连带 Reset 所有在用块。功能块参数化是「少编译」的钥匙：块参数化后流程步可写成配置（B42），改延时、改阈值不用编译（B39 ③ 混合）。</p>
+
+<p class="note">2026-12-29 DD 轮落地状态：本层 6 个 .cs 已按本节契约与「进初版」栏实现（<code>IFunctionBlock</code> / <code>FunctionBlockBase</code> / 时间类 / 逻辑类 / 流程辅助类 / <code>DataConvert</code>）。<strong>本节契约表与分类表原文不改</strong>；具体签名（<code>BlockContext</code> 成员、<code>BlockResult.Value</code>）属工程推断，参数名与数值留白见 11.13 节 DD4 / DD6 / DD10。</p>
+
+<h2>7. 抽象层</h2>
+<figure>
+<figcaption>图 14 · 组合根、对象注册表与生命周期</figcaption>
+<svg viewBox="0 0 680 372" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>抽象层组合根与对象生命周期</title>
+<desc>启动期由组合根集中构建单例对象，运行期各层通过 Devices 门面按接口取用，初始化失败降级为仿真</desc>
+<defs><marker id="mk_v10_f4_arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text class="ts" x="40" y="28" fill="var(--muted-foreground)">只在启动一处构建 · 运行期按接口取 · 不每个类各写 static Instance</text>
+<g class="c-blue">
+<rect x="40" y="46" width="180" height="56" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="130" y="66" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">载入配置</text>
+<text class="ts" x="130" y="86" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">驱动类型 · 轴数 · 点表</text>
+<rect x="250" y="46" width="180" height="56" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="340" y="66" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">组合根</text>
+<text class="ts" x="340" y="86" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">唯一集中 new 的地方</text>
+<rect x="460" y="46" width="180" height="56" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="550" y="66" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">对象注册表</text>
+<text class="ts" x="550" y="86" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">Singleton 生命周期</text>
+<rect x="40" y="146" width="600" height="48" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="340" y="162" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">Devices 门面 · IAxis / IIO / ICamera / IScanner / IMesClient / IStation</text>
+<text class="ts" x="340" y="182" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">业务代码只认接口，不认具体卡号与地址</text>
+</g>
+<line class="arr" marker-end="url(#mk_v10_f4_arrowhead)" x1="220" y1="74" x2="248" y2="74"/>
+<line class="arr" marker-end="url(#mk_v10_f4_arrowhead)" x1="430" y1="74" x2="458" y2="74"/>
+<line class="arr" marker-end="url(#mk_v10_f4_arrowhead)" x1="550" y1="102" x2="550" y2="144"/>
+<line class="arr" marker-end="url(#mk_v10_f4_arrowhead)" x1="135" y1="194" x2="135" y2="220"/>
+<line class="arr" marker-end="url(#mk_v10_f4_arrowhead)" x1="340" y1="194" x2="340" y2="220"/>
+<line class="arr" marker-end="url(#mk_v10_f4_arrowhead)" x1="545" y1="194" x2="545" y2="220"/>
+<rect class="box" x="40" y="222" width="190" height="52" rx="8"/>
+<text class="th" x="135" y="240" text-anchor="middle" dominant-baseline="central" fill="var(--foreground)">表现层</text>
+<text class="ts" x="135" y="260" text-anchor="middle" dominant-baseline="central" fill="var(--muted-foreground)">只订阅事件刷新画面</text>
+<rect class="box" x="245" y="222" width="190" height="52" rx="8"/>
+<text class="th" x="340" y="240" text-anchor="middle" dominant-baseline="central" fill="var(--foreground)">流程层</text>
+<text class="ts" x="340" y="260" text-anchor="middle" dominant-baseline="central" fill="var(--muted-foreground)">发命令 · 查状态</text>
+<rect class="box" x="450" y="222" width="190" height="52" rx="8"/>
+<text class="th" x="545" y="240" text-anchor="middle" dominant-baseline="central" fill="var(--foreground)">驱动层</text>
+<text class="ts" x="545" y="260" text-anchor="middle" dominant-baseline="central" fill="var(--muted-foreground)">由工厂创建并注入</text>
+<g class="c-teal">
+<rect x="40" y="296" width="600" height="56" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="314" dominant-baseline="central" fill="var(--node-text)">补充规则 · 初始化失败不阻断启动：该设备标记不可用 + 自动挂仿真驱动 + 报警</text>
+<text class="ts" x="56" y="336" dominant-baseline="central" fill="var(--node-text-sub)">单例：设备对象 / 点位表 / 报警服务　·　瞬态：工步 / 报文 / 任务　·　实时数据区用快照或读写锁保证线程安全</text>
+</g>
+</svg>
+</figure>
+<table>
+<tr><th>点</th><th>原方案：每类 static Instance</th><th>折中：组合根 + 单例生命周期</th></tr>
+<tr><td>建对象的地方</td><td>分散在各类内部</td><td>只在启动一处集中 new，注册进对象表</td></tr>
+<tr><td>别的线程怎么拿</td><td><code>XXX.Instance</code></td><td><code>Devices.Axis(n)</code> / 按接口从容器取，效果一样</td></tr>
+<tr><td>一张卡打开失败</td><td>静态构造抛异常，容易整个程序起不来</td><td>该设备标记不可用、挂仿真、报警，UI 照常起来看日志</td></tr>
+<tr><td>换成仿真 / 换卡</td><td>要改每个类的 Instance 实现</td><td>改配置 + 换一个适配器，其他不动</td></tr>
+<tr><td>单元测试</td><td>全局状态难隔离</td><td>可以注入替身</td></tr>
+<tr><td>代价</td><td>简单、直观、上手快</td><td>多一层容器概念，启动代码稍长</td></tr>
+</table>
+<table>
+<tr><th>接口</th><th>成员 / 签名</th><th>说明</th></tr>
+<tr><td>IAxis</td><td>Enable / Disable、Home、Jog、MoveAbs、MoveRel、Stop、GetPos、GetState、SetSpeed、ResetAlarm；<strong>A1 增补</strong>：SetSdo / GetSdo、力矩限制、402 状态机释义</td><td>你列的四项都在；状态查询与报警清除必须补上，否则流程层没法判到位和异常。<strong>2026-12-19 A1 定稿</strong>：CiA402 专有能力接入本接口、属基本功能实现，不另立扩展接口；厂商裸地址与偏移换算仍只在驱动层（第 8 节）</td></tr>
+<tr><td>IIO</td><td>ReadDI、ReadDO、WriteDO、Force、ReleaseForce、ReadAll</td><td>点表按「编号 / 名称 / 极性 / 是否可强制 / 仿真值」统一；强制必须留痕</td></tr>
+<tr><td>ICommChannel</td><td>Open、Close、Send、Receive、IsConnected、Heartbeat、LastError</td><td>所有 TCP / 串口 / Modbus 通道统一形状，报文钩子喂通讯监控页</td></tr>
+<tr><td>ICamera</td><td>Trigger、GetResult、SetParam、IsReady</td><td>视觉软件多为 TCP/IP，异步取结果，不要阻塞扫描线程</td></tr>
+<tr><td>IScanner / IMeter</td><td>Read、ReadValue</td><td>扫码枪、RS-485 仪表；仪表走 Modbus RTU</td></tr>
+<tr><td>IMesClient</td><td>Upload、Query、Reupload、PendingCount</td><td>上传失败进队列，支持补传</td></tr>
+<tr><td>IDevice</td><td>Open、Close、IsReady、LastError、Name</td><td>所有驱动基类共有，供组合根统一初始化与健康检查</td></tr>
+<tr><td>IStation</td><td>Run、Pause、Resume、Reset、EStop、CurrentState</td><td>流程层对表现层的门面</td></tr>
+</table>
+<table>
+<tr><th>分类</th><th>对象</th><th>理由</th></tr>
+<tr><td>单例</td><td>设备对象、点位表、报警字典、配置、日志服务、事件总线、Devices 门面</td><td>全局唯一、创建成本高、状态要共享</td></tr>
+<tr><td>瞬态</td><td>工步、报文、一次任务、产品上下文（每片一个）</td><td>每次都新，不能复用，复用会串数据</td></tr>
+<tr><td>单例但线程独占</td><td>流程扫描线程、命令队列</td><td>只允许一个线程推进，避免并发改状态</td></tr>
+</table>
+
+<p class="note">2026-12-24 落地：上表接口契约已按 W1–W6 一次定型为 <code>Framework.Abstraction</code> 下的 .cs 文件；契约表本身为权威约定，原文保留不改。成员映射与新增文件清单见 <strong>11.6 节</strong>。</p>
+<p class="note">2026-12-28 收口（Fly「直接完成全部抽象层」）：契约表 8 行接口全部有对应 .cs；<code>IAxis</code> 补齐 MoveRel，GetState 由 W3 已定的 <code>GetDriveState</code> 承担不造同义成员；<code>AxisConfig</code> 上移本层；<code>IStation</code> 保留工位流程钩子，契约表「表现层门面」与第 5 节 <code>IFlow</code> 重复，不复刻（X3）；图 14 的 Devices 门面由第 7 节表「按接口从容器取，效果一样」对应的 <code>Framework.Core/CompositionRoot.Get(Type)</code> 承担，不新增类型（X4，ponytail）。详见 <strong>11.7 节</strong>。</p>
+
+<h2>8. 驱动层</h2>
+<figure>
+<figcaption>图 15 · 接口 → 工厂 → 适配器，换卡只改配置</figcaption>
+<svg viewBox="0 0 680 332" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>驱动层适配器与换卡机制</title>
+<desc>抽象层接口经驱动工厂按配置创建具体运控卡适配器，换卡只改配置并新增适配器</desc>
+<defs><marker id="mk_v10_f5_arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text class="ts" x="40" y="28" fill="var(--muted-foreground)">业务只认接口 · 换卡 = 改配置 + 新增一个适配器，上层零改动</text>
+<g class="c-blue">
+<rect x="40" y="46" width="600" height="52" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="64" dominant-baseline="central" fill="var(--node-text)">抽象层接口（稳定不变）· IAxis / IIO / IComm / ICamera</text>
+<text class="ts" x="56" y="84" dominant-baseline="central" fill="var(--node-text-sub)">使能失能 · 回零 · 点动 · 定位 · 读 DI / 写 DO · 报文收发 · 状态查询</text>
+<rect x="40" y="118" width="600" height="52" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="136" dominant-baseline="central" fill="var(--node-text)">驱动工厂 DriverFactory · 读 DriverConfig（驱动类型 / 程序集 / 参数）</text>
+<text class="ts" x="56" y="156" dominant-baseline="central" fill="var(--node-text-sub)">统一基类：连接 / 断开 / 心跳 / 报文日志钩子 / 仿真钩子 / 错误码映射</text>
+</g>
+<line class="arr" marker-end="url(#mk_v10_f5_arrowhead)" x1="340" y1="98" x2="340" y2="116"/>
+<line class="arr" marker-end="url(#mk_v10_f5_arrowhead)" x1="107" y1="170" x2="107" y2="190"/>
+<line class="arr" marker-end="url(#mk_v10_f5_arrowhead)" x1="262" y1="170" x2="262" y2="190"/>
+<line class="arr" marker-end="url(#mk_v10_f5_arrowhead)" x1="417" y1="170" x2="417" y2="190"/>
+<line class="arr" marker-end="url(#mk_v10_f5_arrowhead)" x1="572" y1="170" x2="572" y2="190"/>
+<g class="c-teal">
+<rect x="40" y="192" width="135" height="60" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="107" y="212" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">雷赛 DMC</text>
+<text class="ts" x="107" y="232" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">EtherCAT 主站</text>
+<rect x="195" y="192" width="135" height="60" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="262" y="212" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">固高 GTS</text>
+<text class="ts" x="262" y="232" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">GTS / GTC 系列</text>
+<rect x="350" y="192" width="135" height="60" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="417" y="212" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">正运动 ZMC</text>
+<text class="ts" x="417" y="232" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">ZMC / ECI 系列</text>
+<rect x="505" y="192" width="135" height="60" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="572" y="212" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">仿真 Virtual</text>
+<text class="ts" x="572" y="232" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">无硬件调试</text>
+</g>
+<rect class="box" x="40" y="268" width="600" height="44" rx="8"/>
+<text class="ts" x="56" y="290" dominant-baseline="central" fill="var(--muted-foreground)">研华 / 三菱 / 倍福 / ACS 等按同一模板扩展；卡指令与错误码只出现在这一层，绝不外泄到流程或页面</text>
+</svg>
+</figure>
+<table>
+<tr><th>类别</th><th>典型对象</th><th>实现要点</th><th>来源</th></tr>
+<tr><td>运控卡</td><td>雷赛 DMC、固高 GTS / GTC、正运动 ZMC / ECI、研华、ACS、倍福</td><td>每个厂商一个适配器，实现 IAxis；轴号映射走配置</td><td>Fly 输入（后期换卡） + 补充</td></tr>
+<tr><td>IO 卡 / 远程 IO</td><td>板载 DI/DO、EtherCAT 远程 IO、研华 PCI 系列</td><td>点位表统一编号，强制与仿真在抽象层控制</td><td>补充</td></tr>
+<tr><td>通讯</td><td>TCP/IP Socket、串口、Modbus RTU/TCP、S7、CAN FD</td><td>统一 ICommChannel；断线重连、心跳、报文钩子</td><td>补充（对齐你熟悉的仪表 / 视觉范式）</td></tr>
+<tr><td>视觉</td><td>视觉软件 TCP/IP 接口、相机 SDK</td><td>异步触发 + 取结果，不阻塞扫描线程</td><td>补充</td></tr>
+<tr><td>外设</td><td>扫码枪、RS-485 仪表、三坐标 / 测量仪</td><td>IScanner / IMeter；结果写产品上下文</td><td>补充</td></tr>
+<tr><td>MES</td><td>HTTP / WebAPI / 数据库中间表</td><td>上传 + 失败队列 + 补传</td><td>补充</td></tr>
+<tr><td>仿真</td><td>VirtualAxis / VirtualIO / VirtualComm</td><td>无硬件跑通全流程</td><td>补充 <span class="tbd">待确认 B13</span></td></tr>
+</table>
+<table>
+<tr><th>档位</th><th>含义</th><th>用途</th></tr>
+<tr><td>全仿真</td><td>所有轴、IO、通讯都是虚拟</td><td>出差改程序、新人培训、流程逻辑自测</td></tr>
+<tr><td>部分仿真</td><td>真实轴 + 虚拟视觉 / 虚拟 MES</td><td>现场单件调试，避免污染 MES 数据</td></tr>
+<tr><td>真实</td><td>全部接硬件</td><td>量产</td></tr>
+</table>
+
+<p class="note">2026-12-19 追加（Fly 输入：轴控可参考 <code>D:\Angus\GitHub\DhProductCtrlDemo\DH_Control_Demo\AxisControl\DH_AxisCtrl\ParentAxisMontion.cs</code>）：
+<strong>部分功能在实例化时明确，部分功能实时调用。</strong>下表为对照归档，<strong>只借鉴职责划分，不搬语法</strong>；参考项目为 C# 9+ / .NET 新语法风格，与本项目 4.8 + 规则 2 不兼容。</p>
+<table>
+<tr><th>类别</th><th>参考项目做法（含出处）</th><th>本项目对应落点</th></tr>
+<tr><td>实例化时明确（一次性、只读）</td><td><code>ParentAxisMontion(AxisInitConfigStruct)</code> 构造注入：CardID / SlaveID / AxisID / Name / ServoDriveType；<code>_Equiv = Pluse / Unit</code> 为减速比；<code>adr = new DriveCtrlAdr(...)</code>（ParentAxisMontion.cs 14–24 行，结构体 849–887 行）。子类再加卡专属配置，如 <code>LtdmcConfigStruct.torqueTxPdoAddress</code>，并在构造时下发 <code>dmc_set_equiv</code>（LtdmcMontion.cs 19–29、304–310 行）。</td><td><code>Device.Template/Config/</code> 增 <code>AxisConfig</code>（Name / CardId / SlaveId / AxisId / Pluse / Unit / DriveType），与 SignalMap、DriverConfig 同级、项目私有；卡专属配置由适配器持有，经 <code>DriverFactory</code> 构造传入，只读。<strong>IAxis 不出现这些厂商细节</strong>。</td></tr>
+<tr><td>实时调用</td><td><code>GetAxisAct()</code> 读 402 状态机 / ErrorCode / Velocity / Position / IsStopping / Torque（LtdmcMontion.cs 60–90 行）；<code>SetSdo&lt;T&gt;</code> / <code>GetSdo</code>（ParentAxisMontion.cs 521、531 行）；<code>TorqueLimitSet</code> → SDO 写（356–361 行）；<code>AxisStateMachine</code> 释义（539–567 行）；<code>AxisActStruct</code>（795–844 行）；<code>AxisStateActionEvent</code>（103 行）；<code>AxisActTaskMethod()</code> 轮询（118–122 行）。</td><td><code>AxisActStruct</code> → <code>Framework.Core</code> 运行时数据区的轴状态快照（第 10 / 11 节）；事件 → 事件总线；<code>short</code> 错误码 + <code>ErrorMsg</code> / <code>ErrCodeSearch</code> → 适配器内翻译成 <code>OperationResult</code>；SDO 读写 / 力矩限制 / 402 释义属 <strong>CiA402 专有能力</strong>，是否进 IAxis 待定。</td></tr>
+<tr><td>厂商偏移换算</td><td>父类统一从 0 开始；雷赛卡号 <code>+1</code>、从站 <code>+1001</code> 在子类换算（LtdmcMontion.cs 39–51 行）。</td><td>印证第 8 节「卡指令 / 裸地址只准出现在驱动层」：抽象层只认统一编号，换算放适配器。</td></tr>
+<tr><td>全局对象持有</td><td><code>GVL.AxisMontions</code> 静态数组 + <code>GVL.AxisActTask</code>（GVL.cs 12–13 行），实例化见 FrmLoadCard.cs 99–102、171–174 行。</td><td>本版 B2 / B3 为组合根 + 对象注册表（第 7 节），不采用全局静态数组。</td></tr>
+</table>
+<p class="note"><strong>三处硬冲突，不能照搬：</strong>
+① <code>WaitMoveDone</code> / <code>WaitHomeDone</code> / <code>Delay</code> / <code>Wait</code> 用 <code>while + Thread.Sleep + Application.DoEvents()</code> 阻塞轮询，另有 <code>async Task.Factory.StartNew</code>（ParentAxisMontion.cs 180–216、288–345、576–661 行），与第 6 节「延时块必须非阻塞、记起始时刻 + 每扫描判定」及第 11 节「UI 线程不读卡、不发指令」冲突，须改为 <strong>WaitFor（条件 + 超时）</strong>；
+② <code>DriveCtrlAdr</code> 用 switch 表达式按驱动器类型硬编码 SDO 地址（665–789 行），本项目应由<strong>配置 + 适配器</strong>承担；
+③ 参考项目依赖 WinForms <code>Application.DoEvents</code> 与 C# 9+ 语法（switch 表达式、<code>new()</code>、可空引用、<code>private protected</code>），与 4.8 + 规则 2 不符。</p>
+<p class="note"><strong>不能确定：</strong>本项目实际运控卡型号与卡专属配置项、SDO 地址表、402 状态机是否适用；参考 Demo 中的数值与地址（错误码 30010 等、0x6098 / 0x60E0、力矩上限 3000、从站 +1001、卡号 +1）<strong>均为该 Demo 的厂商专属值，不得照抄</strong>；轮询周期与超时数值仍属第 14 节 B17 / B27 留白。</p>
+<h2>9. 信号映射与急停安全</h2>
+<figure>
+<figcaption>图 16 · 急停安全回路与 DI/DO 双向映射：红色为不经过软件的安全硬回路，蓝色为软件信号通道。</figcaption>
+<svg width="100%" viewBox="0 0 680 444" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>急停安全回路与 DI/DO 双向逻辑信号映射</title>
+<desc>上半为不经过软件的安全硬回路：急停按钮经安全继电器直接切伺服与机器人 STO，辅助触点反馈到 DI。下半为软件信号通道：DI 输入与 DO 输出统一经 SignalMap 逻辑名映射，软件只做联锁、记录、指示。</desc>
+<defs>
+<marker id="mk_v12_f1_arrowhead1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</marker>
+</defs>
+<text class="th" x="40" y="30" fill="var(--foreground)">① 安全硬回路：急停不经软件</text>
+<text class="ts" x="40" y="48" fill="var(--muted-foreground)">按下即切断驱动使能，软件卡死 / 扫描延迟不影响</text>
+<g class="c-red">
+<rect x="40" y="64" width="104" height="48" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="92" y="88" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">急停按钮</text>
+</g>
+<g class="c-red">
+<rect x="190" y="58" width="140" height="60" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="204" y="80" dominant-baseline="central" fill="var(--node-text)">安全继电器</text>
+<text class="ts" x="204" y="100" dominant-baseline="central" fill="var(--node-text-sub)">双通道 + 辅助触点</text>
+</g>
+<g class="c-red">
+<rect x="386" y="52" width="190" height="44" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="481" y="74" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">伺服驱动器 STO</text>
+</g>
+<g class="c-red">
+<rect x="386" y="106" width="190" height="44" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="481" y="128" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">机器人 STO</text>
+</g>
+<line x1="144" y1="88" x2="190" y2="88" stroke="var(--viz-series-8)" stroke-width="1.5" fill="none" marker-end="url(#mk_v12_f1_arrowhead1)"/>
+<line x1="330" y1="80" x2="386" y2="74" stroke="var(--viz-series-8)" stroke-width="1.5" fill="none" marker-end="url(#mk_v12_f1_arrowhead1)"/>
+<line x1="330" y1="98" x2="386" y2="128" stroke="var(--viz-series-8)" stroke-width="1.5" fill="none" marker-end="url(#mk_v12_f1_arrowhead1)"/>
+<text class="ts" x="336" y="42" fill="var(--muted-foreground)">直接切 STO</text>
+<line x1="260" y1="118" x2="260" y2="192" stroke="var(--border)" stroke-width="0.5" stroke-dasharray="3 3" fill="none"/>
+<text class="ts" x="270" y="160" fill="var(--muted-foreground)">辅助触点 → DI?（状态反馈）</text>
+<line x1="40" y1="204" x2="640" y2="204" stroke="var(--border)" stroke-width="0.5"/>
+<text class="th" x="40" y="228" fill="var(--foreground)">② 软件信号通道：只做联锁 / 记录 / 指示</text>
+<g class="c-blue">
+<rect x="40" y="244" width="172" height="116" rx="10" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="268" dominant-baseline="central" fill="var(--node-text)">DI 输入 · 读状态</text>
+<text class="ts" x="56" y="290" dominant-baseline="central" fill="var(--node-text-sub)">急停状态反馈   DI?</text>
+<text class="ts" x="56" y="310" dominant-baseline="central" fill="var(--node-text-sub)">启动/停止/复位  DI?</text>
+<text class="ts" x="56" y="330" dominant-baseline="central" fill="var(--node-text-sub)">安全门 / 光栅   DI?</text>
+<text class="ts" x="56" y="350" dominant-baseline="central" fill="var(--node-text-sub)">去抖 · 极性 · 边沿</text>
+</g>
+<g class="c-blue">
+<rect x="468" y="244" width="172" height="116" rx="10" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="484" y="268" dominant-baseline="central" fill="var(--node-text)">DO 输出 · 写指令</text>
+<text class="ts" x="484" y="290" dominant-baseline="central" fill="var(--node-text-sub)">软件急停       DO?</text>
+<text class="ts" x="484" y="310" dominant-baseline="central" fill="var(--node-text-sub)">三色灯 红黄绿  DO?</text>
+<text class="ts" x="484" y="330" dominant-baseline="central" fill="var(--node-text-sub)">按钮灯 / 指示  DO?</text>
+<text class="ts" x="484" y="350" dominant-baseline="central" fill="var(--node-text-sub)">由状态字 / 流程驱动</text>
+</g>
+<rect class="box" x="252" y="244" width="176" height="116" rx="10" stroke-width="0.5"/>
+<text class="th" x="268" y="268" dominant-baseline="central" fill="var(--foreground)">SignalMap · 框架</text>
+<text class="ts" x="268" y="290" dominant-baseline="central" fill="var(--muted-foreground)">逻辑名 → 物理点</text>
+<text class="ts" x="268" y="310" dominant-baseline="central" fill="var(--muted-foreground)">方向 / 极性 / 电平</text>
+<text class="ts" x="268" y="330" dominant-baseline="central" fill="var(--muted-foreground)">优先级 / 去抖</text>
+<text class="ts" x="268" y="350" dominant-baseline="central" fill="var(--muted-foreground)">框架只认逻辑名</text>
+<line class="arr" x1="212" y1="302" x2="252" y2="302" marker-end="url(#mk_v12_f1_arrowhead1)"/>
+<line class="arr" x1="428" y1="302" x2="468" y2="302" marker-end="url(#mk_v12_f1_arrowhead1)"/>
+<rect class="box" x="40" y="372" width="600" height="52" rx="8" stroke-width="0.5"/>
+<text class="th" x="56" y="394" dominant-baseline="central" fill="var(--foreground)">软件不执行急停：DI 反馈用于联锁与报警，DO 用于指示 / 通知</text>
+<text class="ts" x="56" y="414" dominant-baseline="central" fill="var(--muted-foreground)">软件急停 DO 的电气含义待确认 B34；所有点号 DI? / DO? 占位，不给具体数值</text>
+</svg>
+</figure>
+<table>
+<tr><th>逻辑名</th><th>方向</th><th>物理占位</th><th>来源 / 去向</th><th>优先级</th><th>框架行为</th><th>备注</th></tr>
+<tr><td>EstopFeedback</td><td>DI</td><td>DI?</td><td>安全继电器辅助触点</td><td>最高（抢占）</td><td>状态记录 + 流程联锁 + 报警 + 状态栏</td><td><strong>不产生停机指令</strong>，急停由硬件执行</td></tr>
+<tr><td>EstopSoftwareCmd</td><td>DO</td><td>DO?</td><td>软件 → 外部</td><td>最高</td><td>由急停逻辑 / 流程联锁置位</td><td>电气含义 <span class="tbd">B34</span>，涉及安全</td></tr>
+<tr><td>Start</td><td>DI</td><td>DI?</td><td>启动按钮</td><td>高</td><td>仅空闲态有效，投命令队列</td><td>B9 延续</td></tr>
+<tr><td>Stop</td><td>DI</td><td>DI?</td><td>停止按钮</td><td>高</td><td>仅运行 / 暂停态有效</td><td>B9 延续</td></tr>
+<tr><td>Reset</td><td>DI</td><td>DI?</td><td>复位按钮</td><td>高</td><td>仅异常态有效</td><td>B9 延续；急停释放后是否需二次确认见 <span class="tbd">B37</span></td></tr>
+<tr><td>SafetyDoor / LightCurtain</td><td>DI</td><td>DI?</td><td>预留</td><td>高</td><td>联锁（按项目配置启用）</td><td>是否有该硬件<strong>不能确定</strong></td></tr>
+<tr><td>StackLight_Red</td><td>DO</td><td>DO?</td><td>三色灯红</td><td>中</td><td>由全局状态字驱动</td><td>控制归属 <span class="tbd">B33</span></td></tr>
+<tr><td>StackLight_Yellow</td><td>DO</td><td>DO?</td><td>三色灯黄</td><td>中</td><td>由全局状态字驱动</td><td>同上</td></tr>
+<tr><td>StackLight_Green</td><td>DO</td><td>DO?</td><td>三色灯绿</td><td>中</td><td>由全局状态字驱动</td><td>同上</td></tr>
+<tr><td>ButtonLamp_*</td><td>DO</td><td>DO?</td><td>按钮灯 / 指示（若带灯）</td><td>低</td><td>状态回显</td><td>「启停复的 DO」具体所指 <span class="tbd">B28</span></td></tr>
+<tr><td>Buzzer</td><td>DO</td><td>DO?</td><td>蜂鸣器（预留）</td><td>中</td><td>报警联动</td><td>可选，按项目配置</td></tr>
+</table>
+<table>
+<tr><th>字段</th><th>含义</th><th>说明</th></tr>
+<tr><td>LogicalName</td><td>逻辑信号名</td><td>框架与流程只认这个，如 <code>EstopFeedback</code> / <code>Start</code></td></tr>
+<tr><td>Direction</td><td>DI / DO</td><td>本轮新增，B9 只有 DI</td></tr>
+<tr><td>PhysicalPoint</td><td>物理点号</td><td>项目配置填，本稿 <code>DI?</code> / <code>DO?</code> 占位</td></tr>
+<tr><td>Polarity</td><td>常开 / 常闭</td><td>急停按工程惯例建议常闭（断线即触发），但具体接法<strong>不能确定</strong></td></tr>
+<tr><td>ActiveLevel</td><td>有效电平</td><td>由硬件定，不给数值</td></tr>
+<tr><td>DebounceMs</td><td>去抖时间</td><td>数值留白，沿袭 <span class="tbd">B27</span></td></tr>
+<tr><td>TriggerEdge</td><td>上升沿 / 下降沿 / 电平</td><td>急停用电平保持更稳（建议，非定论）</td></tr>
+<tr><td>Priority</td><td>优先级</td><td>急停最高，任何状态抢占；启停复只在对应状态生效</td></tr>
+<tr><td>Enabled / Description</td><td>启用开关 / 注释</td><td>预留信号不启用时不参与扫描</td></tr>
+</table>
+<table>
+<tr><th>原约定</th><th>本轮</th></tr>
+<tr><td>B9：<code>ButtonMap</code> 只管「逻辑按钮名 → DI 点」</td><td>扩为 <code>SignalMap</code>，管 DI + DO 双向；新增急停反馈、软件急停 DO、三色灯、按钮灯</td></tr>
+<tr><td>v1.1 第 1.4 节：接法 A / B 二选一，倾向 B</td><td>已定为 <strong>B</strong>，A 作废</td></tr>
+<tr><td>v1.0 B10：急停后必须复位重来</td><td>继续有效；是否需要「手动复位确认」才允许重新上使能，见 <span class="tbd">B37</span></td></tr>
+</table>
+<figure>
+<figcaption>图 17 · 按钮 DI 映射链路（点号留 DI?，由各项目配置决定，不编造）</figcaption>
+<svg viewBox="0 0 680 390" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>逻辑按钮到 DI 点位的配置映射链路</title>
+<desc>急停启动停止复位四个按钮经 DI 模块与 ButtonMap 配置解析为命令，交给流程层</desc>
+<defs><marker id="mk_v11_f1_arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text class="ts" x="40" y="28" fill="var(--muted-foreground)">逻辑按钮名 → DI 点位全部走配置 · 急停优先级最高，任何状态都响应</text>
+<g class="c-teal">
+<rect x="40" y="52" width="130" height="48" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="105" y="70" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">急停 Estop</text>
+<text class="ts" x="105" y="88" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">最高优先级</text>
+</g>
+<g class="c-blue">
+<rect x="190" y="52" width="130" height="48" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="255" y="76" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">启动 Start</text>
+<rect x="340" y="52" width="130" height="48" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="405" y="76" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">停止 Stop</text>
+<rect x="490" y="52" width="130" height="48" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="555" y="76" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">复位 Reset</text>
+<rect x="40" y="122" width="600" height="48" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="140" dominant-baseline="central" fill="var(--node-text)">DI 模块 / 点位镜像（框架采集线程刷新）</text>
+<text class="ts" x="56" y="158" dominant-baseline="central" fill="var(--node-text-sub)">编号 · 名称 · 极性（常开 / 常闭）· 有效电平 · 去抖时间</text>
+<rect x="40" y="262" width="600" height="48" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="280" dominant-baseline="central" fill="var(--node-text)">边沿检测 → 去抖 → 生成命令 → 命令队列 → FlowManager / 流程层</text>
+<text class="ts" x="56" y="298" dominant-baseline="central" fill="var(--node-text-sub)">按钮只在空闲态生效；急停在任何状态直接抢占，不受状态机门限限制</text>
+</g>
+<line class="arr" marker-end="url(#mk_v11_f1_arrowhead)" x1="105" y1="100" x2="105" y2="120"/>
+<line class="arr" marker-end="url(#mk_v11_f1_arrowhead)" x1="255" y1="100" x2="255" y2="120"/>
+<line class="arr" marker-end="url(#mk_v11_f1_arrowhead)" x1="405" y1="100" x2="405" y2="120"/>
+<line class="arr" marker-end="url(#mk_v11_f1_arrowhead)" x1="555" y1="100" x2="555" y2="120"/>
+<line class="arr" marker-end="url(#mk_v11_f1_arrowhead)" x1="340" y1="170" x2="340" y2="188"/>
+<line class="arr" marker-end="url(#mk_v11_f1_arrowhead)" x1="340" y1="242" x2="340" y2="260"/>
+<g class="c-teal">
+<rect x="40" y="190" width="600" height="52" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="208" dominant-baseline="central" fill="var(--node-text)">ButtonMap（项目私有配置）· Estop→DI? / Start→DI? / Stop→DI? / Reset→DI?</text>
+<text class="ts" x="56" y="228" dominant-baseline="central" fill="var(--node-text-sub)">点号、极性、去抖由各项目配置文件决定；框架只认逻辑名，不写死地址</text>
+</g>
+<rect class="box" x="40" y="326" width="600" height="44" rx="8"/>
+<text class="ts" x="56" y="348" dominant-baseline="central" fill="var(--foreground)">安全边界待确认：DI 是急停的唯一路径，还是硬件回路并联的状态反馈？见第 1.4 节</text>
+</svg>
+</figure>
+<table>
+<tr><th>字段</th><th>含义</th><th>说明</th></tr>
+<tr><td>LogicalName</td><td>逻辑按钮名</td><td>Estop / Start / Stop / Reset，框架枚举固定</td></tr>
+<tr><td>DiPoint</td><td>映射到的 DI 编号</td><td>项目填，不同设备不同</td></tr>
+<tr><td>Polarity</td><td>常开 / 常闭</td><td>常闭更安全，断线也能触发急停</td></tr>
+<tr><td>ActiveLevel</td><td>有效电平</td><td>高 / 低</td></tr>
+<tr><td>DebounceMs</td><td>去抖时间</td><td>数值由现场硬件定，<strong>本稿不给数值</strong> <span class="tbd">待确认 B27</span></td></tr>
+<tr><td>Edge</td><td>触发边沿</td><td>上升沿 / 下降沿 / 电平保持</td></tr>
+<tr><td>Priority</td><td>优先级</td><td>急停最高，可抢占任何状态</td></tr>
+</table>
+<table>
+<tr><th>按钮</th><th>生效状态</th><th>框架动作</th><th>落痕</th></tr>
+<tr><td>Estop 急停</td><td>任何状态，抢占</td><td>置全局急停标志 → 所有 StationFlow 进 Fault → 输出安全态 → 记报警</td><td>必记，含触发前后各流程当前步</td></tr>
+<tr><td>Start 启动</td><td>仅 Idle</td><td>转命令队列，就绪检查通过才进 Auto</td><td>记操作人 / 时间 / 被拒原因</td></tr>
+<tr><td>Stop 停止</td><td>Auto / Pause</td><td>当前步安全收尾后回 Idle</td><td>记停止时各流程停在第几步</td></tr>
+<tr><td>Reset 复位</td><td>Fault / Idle</td><td>清报警 → 回零归位 → 清上下文 → 交接区清空 → 回 Idle</td><td>复位全过程留痕</td></tr>
+</table>
+<table>
+<tr><th>接法</th><th>链路</th><th>软件卡死时</th><th>适用</th></tr>
+<tr><td>A · DI 唯一路径</td><td>按钮 → DI 模块 → 软件读到 → 发停机指令</td><td><strong>急停失效</strong>。软件卡死、扫描线程阻塞、通信中断时按下去没用</td><td>风险较高，一般只用于低风险或已有更高层安全回路的场合</td></tr>
+<tr><td>B · 硬件回路 + DI 并联反馈</td><td>按钮 → 硬件回路直接切伺服使能 / 接触器电源；<strong>同时</strong>并一路 DI 给软件做状态记录、流程联锁、报警</td><td>硬件照常断电，软件只是没收到反馈</td><td>常规做法，安全等级由硬件回路保证</td></tr>
+</table>
+<p><strong>三条硬规矩</strong>：① 急停由安全继电器硬切 STO 保证，<strong>软件不执行急停</strong>；② DI 反馈只做联锁、记录、报警；③ 软件急停 DO 按 B34 保守默认仅作通知 / 联锁，三色灯与启停复 DO 全部只做指示。所有点号一律 <code>DI? / DO?</code> 占位，由项目 SignalMap 配置，框架不写死。</p>
+
+<h2>10. 数据与基础设施（横切）</h2>
+<table>
+<tr><th>能力</th><th>内容</th><th>关键约定</th></tr>
+<tr><td>运行时数据区</td><td>点位镜像、轴状态、设备状态字、当前步、报警表、产品上下文</td><td>单一真相源；UI 只读；跨线程用快照 / 读写锁</td></tr>
+<tr><td>配置与持久化</td><td>点位表、配方、报警字典、用户权限、系统参数、DriverConfig</td><td>介质<strong>已固化</strong>：配置 JSON 文件、过程数据 CSV 文件；SQLite / MySQL 暂不启用（2026-12-28 Z 轮，见 11.9 节）。改配方必须留修改日志</td></tr>
+<tr><td>日志与报警</td><td>运行日志、操作日志、报警历史、报文日志</td><td>分级、按天滚动、保留周期可配；报警字典带码 / 等级 / 文案 / 处理指引 / 触发与恢复</td></tr>
+<tr><td>事件总线 / 命令队列</td><td>状态变更、报警、IO 变化、当前步、报文</td><td>下层发事件，上层订阅；页面退订要彻底；命令队列串行消费</td></tr>
+<tr><td>权限与审计</td><td>操作员 / 工程师 / 管理员</td><td>按钮可用性按角色；强制 IO、改点位、复位、补传全部记人记时</td></tr>
+<tr><td>数据追溯</td><td>每片产品的 SN、每步判定、原始值、报警、MES 回执</td><td>按 SN 可查全过程；这是验收争议时唯一能自证的数据</td></tr>
+<tr><td>MES 对接</td><td>上传、查询、失败队列、补传</td><td>可选插件（B15），接口留在抽象层；<strong>2026-12-28 Z 轮：本轮不实现</strong>。补传介质留空</td></tr>
+<tr><td>异常与联锁</td><td>驱动断线、步超时、安全信号</td><td>统一在流程层判定，路由到「报当前步 / 停整机 / 通知上下游」</td></tr>
+</table>
+
+<h2>11. 线程模型与数据流</h2>
+<p class="note">2026-12-28 落地（Y1–Y6）：第 10 节「运行时数据区 / 事件总线 / 命令队列」三行已由 <code>Framework.Core</code> 的 <code>RuntimeData</code> / <code>EventBus</code> / <code>CommandQueue</code> 落地；<code>RuntimeState</code> 只定义状态字取值，五态状态机主循环仍归 <code>Framework.FlowEngine</code>（5.2 表 / 3.2）。并发策略按 11.5 V5「复用 <code>ObjectRegistry</code> 现有 lock 写法、不新建并发框架」。详见 11.8 节。</p>
+<p class="note">2026-12-28 Z 轮（Fly 五问答复）：第 10 节「配置与持久化 / 日志与报警 / 权限与审计 / 数据追溯」四行按「接口契约 + 最小实现」落地——<code>Framework.Abstraction</code> 新增 <code>IConfigStore</code> / <code>ILogService</code> / <code>IAuthService</code> / <code>ITraceStore</code> 四个接口，<code>Framework.Core</code> 新增对应四个最小实现并由 <code>CompositionRoot</code> 注册单例。<strong>介质固化为 JSON 配置 + CSV 过程数据，数据库（SQLite / MySQL）暂不启用</strong>；MES 本轮不做；异常与联锁仍归流程层。B11 冲突检测见 <strong>11.9 节</strong>。</p>
+<figure>
+<figcaption>图 18 · 线程边界与实时数据区</figcaption>
+<svg viewBox="0 0 680 348" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>线程模型与数据流</title>
+<desc>流程扫描、IO 采集、通讯三类线程写入实时数据区，UI 线程只通过事件订阅刷新</desc>
+<defs><marker id="mk_v10_f6_arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text class="ts" x="40" y="28" fill="var(--muted-foreground)">UI 线程不读卡 · 不发指令 · 只订阅事件刷新画面</text>
+<g class="c-blue">
+<rect x="40" y="56" width="180" height="56" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="130" y="76" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">流程扫描线程</text>
+<text class="ts" x="130" y="96" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">单线程 · 类比 OB1</text>
+<rect x="40" y="124" width="180" height="56" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="130" y="144" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">IO 采集线程</text>
+<text class="ts" x="130" y="164" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">轮询 · 刷新点位镜像</text>
+<rect x="40" y="192" width="180" height="56" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="130" y="212" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">通讯线程池</text>
+<text class="ts" x="130" y="232" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">Socket · MES · 视觉 · 仪表</text>
+<rect x="460" y="56" width="180" height="192" rx="12" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="550" y="80" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">UI 线程</text>
+<text class="ts" x="550" y="112" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">只订阅事件刷新</text>
+<text class="ts" x="550" y="140" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">不读卡 · 不发指令</text>
+<text class="ts" x="550" y="168" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">操作走命令队列</text>
+<text class="ts" x="550" y="196" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">跨线程用 Invoke 封送</text>
+<text class="ts" x="550" y="224" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">页面按权限显隐</text>
+</g>
+<g class="c-teal">
+<rect x="250" y="56" width="180" height="192" rx="12" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="340" y="80" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">实时数据区</text>
+<text class="ts" x="340" y="112" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">DI/DO 点位镜像</text>
+<text class="ts" x="340" y="140" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">轴状态 · 位置 · 速度</text>
+<text class="ts" x="340" y="168" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">设备状态字 · 当前步</text>
+<text class="ts" x="340" y="196" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">报警表 · 联锁状态</text>
+<text class="ts" x="340" y="224" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">产品上下文（SN 全程）</text>
+</g>
+<line class="arr" marker-end="url(#mk_v10_f6_arrowhead)" x1="220" y1="84" x2="248" y2="84"/>
+<line class="arr" marker-end="url(#mk_v10_f6_arrowhead)" x1="220" y1="152" x2="248" y2="152"/>
+<line class="arr" marker-end="url(#mk_v10_f6_arrowhead)" x1="220" y1="220" x2="248" y2="220"/>
+<line class="arr" marker-end="url(#mk_v10_f6_arrowhead)" x1="430" y1="152" x2="458" y2="152"/>
+<text class="ts" x="444" y="138" text-anchor="middle" fill="var(--muted-foreground)">推送</text>
+<rect class="box" x="40" y="272" width="600" height="56" rx="8"/>
+<text class="ts" x="56" y="292" dominant-baseline="central" fill="var(--foreground)">反向通道：UI 操作 → 命令队列 → 流程层校验后执行（禁止 UI 直接调用驱动）</text>
+<text class="ts" x="56" y="312" dominant-baseline="central" fill="var(--muted-foreground)">点位镜像 = 过程映像区 · 扫描线程 = OB1 · 产品上下文 = DB 块 · 数据区用快照或读写锁</text>
+</svg>
+</figure>
+<table>
+<tr><th>线程</th><th>职责</th><th>周期 / 触发</th><th>禁止事项</th></tr>
+<tr><td>UI 线程</td><td>页面刷新、接收操作</td><td>事件驱动，高频数据节流合并</td><td>读卡、发指令、阻塞等待、写实时数据区</td></tr>
+<tr><td>流程扫描线程（1 条）</td><td>推进工步、判定条件、发命令</td><td>固定扫描周期 <span class="tbd">待确认：周期值</span></td><td>开子线程、阻塞延时、直接改控件</td></tr>
+<tr><td>IO 采集线程</td><td>轮询 DI/DO、轴状态、位置</td><td>固定周期，写点位镜像</td><td>做业务判定（判定归流程层）</td></tr>
+<tr><td>通讯线程 / 线程池</td><td>Socket、MES、视觉、仪表收发</td><td>事件 / 心跳驱动</td><td>直接改流程状态，一律回事件或结果队列</td></tr>
+<tr><td>日志与追溯</td><td>异步落盘</td><td>队列消费</td><td>同步写盘阻塞扫描线程</td></tr>
+</table>
+
+<h3>11.1 A1–A6 轴控确认落点（2026-12-19，Fly 已定）</h3>
+<table>
+<tr><th>编号</th><th>Fly 答复</th><th>本项目落点</th><th>影响 / 待复核</th></tr>
+<tr><td>A1</td><td>接入接口，属于基本功能实现</td><td><code>IAxis</code> 增 CiA402 能力：SetSdo / GetSdo、力矩限制、402 状态机释义，作为基本成员；厂商地址与偏移换算仍只在驱动层</td><td>作废 v2.0 与 <code>Framework.Abstraction.md</code> 中「IAxis 保持纯功能语义、402 是否另立扩展接口待确认」的表述；最小模型 <code>IAxis.cs</code> 尚未含这批成员，属待实现</td></tr>
+<tr><td>A2</td><td>1（单个配置类含全部字段）</td><td><code>Device.Template/Config/AxisConfig</code> 单个类含全部字段，不拆通用 / 卡专属两层</td><td>决定 DriverFactory 构造签名与配置表结构；参考项目「通用 + 卡专属」做法不采用</td></tr>
+<tr><td>A4</td><td>可以根据项目配置，构造时就写入；配置轴的名称、位置、减速比、驱动器类型等</td><td>构造时一次性写入、只读；字段 Name / Position / Ratio(Pluse·Unit) / DriveType / CardId / SlaveId / AxisId</td><td><strong>T6 已定</strong>：Position = 轴安装位置标识（描述性字段，不是数值位置 / 初始位置 / 位置初值）；A2 单配置类据此定型</td></tr>
+<tr><td>A5</td><td>归功能块</td><td><code>SoftLand_ServoExternal</code> 等多段流程落 <code>Framework.Blocks</code>，按 WaitFor（条件 + 超时）非阻塞重写</td><td>与第 6 节「延时块必须非阻塞」一致；禁止 Thread.Sleep / Application.DoEvents</td></tr>
+<tr><td>A6</td><td>位置、速度、电流属常用项，需显示到 UI 层电机 JOG 页面；其他作为备选，需要时专门去读取</td><td>运行时数据区轴状态快照常用三项 = Position / Velocity / <strong>Torque</strong>（T5 统一力矩反馈）；其余字段按需读取，不进周期刷新</td><td><strong>T5 已定</strong>：统一使用力矩反馈，与参考 Demo 的 <code>AxisActStruct</code> 一致；上一版「电流 / Current」表述作废，JOG 页显示力矩</td></tr>
+<tr><td>A3</td><td>见 11.2（含问句，属征询）；T1–T6 已定稿</td><td>线程模型增补：DC 同步域、独立线程组、ThreadManager 统一启停与优先级</td><td>形态已定：受控专用 Thread 集合、DC 档位只作优先级参考、主站保证同步；进入实现前仍按规则 3 先问 3+ 问题</td></tr>
+</table>
+<h3>11.2 线程模型定稿（A3 + T1–T6，2026-12-19）</h3>
+<table>
+<tr><th>线程 / 域</th><th>周期 / 触发</th><th>归属</th><th>依据</th></tr>
+<tr><td>轴控循环 + EtherCAT 远程 IO</td><td>DC 同步 1 / 2 / 4 ms 档位<strong>仅作线程优先级参考</strong>，上位机不强制对齐几毫秒</td><td>同一线程（同步域）</td><td>A3 原文 + T1 / T2</td></tr>
+<tr><td>485 远程 IO</td><td>固定周期，值留白</td><td>另起独立线程；<strong>配置管具体实现及实例化，调用由 ThreadManager 统一管</strong></td><td>A3 原文 + T4</td></tr>
+<tr><td>流程扫描（1 条，OB1）</td><td>固定扫描周期，B17 留白</td><td>独立线程</td><td>第 5 / 11 节</td></tr>
+<tr><td>通讯交互</td><td>事件 / 心跳驱动</td><td>独立线程</td><td>第 11 节</td></tr>
+<tr><td>UI 刷新</td><td>事件驱动、高频数据节流合并</td><td>STA 消息循环，<strong>不进池</strong></td><td>Application.Run（通用 WinForms 常识）</td></tr>
+<tr><td>日志与追溯</td><td>队列消费</td><td>独立线程</td><td>第 11 节</td></tr>
+</table>
+<div class="note">
+<strong>T1 / T2 定稿</strong>：采用「<strong>受控专用 Thread 集合 + ThreadManager</strong>」（.NET <code>ThreadPool</code> 适合短任务，不采用）。ThreadManager 统一 <code>StartAll</code> / <code>StopAll</code> 与<strong>线程优先级</strong>；<strong>不强制上位机线程达到 1 / 2 / 4 ms</strong>，DC 同步档位只在优先级上体现（优先级具体取值留白，属 B17 / B27 数值范畴）。<strong>DC 同步由 EtherCAT 主站 / 驱动保证，上位机不强制对齐几毫秒</strong>，只做读取与快照写入。启动顺序接 v1.1 启动五阶段之后，正常停止按逆序；UI 刷新、流程步执行、通讯交互频率各由专门循环承担，但 <strong>UI 线程由 Application.Run 建立的 STA 消息循环持有，不能被池化启停</strong>，跨线程控件访问走 Invoke / 事件订阅。<strong>实现形态见 11.5 节</strong>：U4 曾把本节的「受控专用 Thread 集合」细化为「一条受控总线程遍历 IWorkerLoop 队列」，该差异在 11.3 节 warn 留痕后，由 Fly 2026-12-21 的 V1 拍板取<strong>形态 B（每个工作循环一条独立 Thread）</strong>收口，与本节 T1 字面一致。
+</div>
+<div class="warn">
+<strong>不能确定 / 硬实时边界</strong>：Windows + .NET Framework 4.8 <strong>不保证 1 ms 硬实时</strong>；按 T2，DC 同步周期由 EtherCAT 主站 / 驱动的实时线程保证，上位机 .NET 线程不追求与之对齐。<strong>具体主站型号、SDK 是否提供高精度定时回调或中断通知、DC 档位对应的线程优先级取值，均未核实，不能确定</strong>。1 / 2 / 4 ms 是 Fly 本轮给出的常见档位，本版只把它当优先级参考，不替其取具体周期或优先级数值。
+</div>
+<div class="note">
+<strong>T3 定稿 · 安全与禁区</strong>：急停时 <strong>只置联锁标志、由流程层收尾</strong>，ThreadManager <strong>不执行 StopAll</strong>；<code>StopAll</code> 仅用于正常停止 / 退出。急停 DI 反馈按第 9 节 B18 只做联锁 / 记录 / 报警，安全由安全继电器硬切 STO，软件停线程不当作急停执行手段。线程内禁止阻塞等待（第 6 节）、禁止直接改控件、禁止做业务判定（判定归流程层）；所有线程只写运行时数据区快照，UI 只读快照。
+</div>
+<p class="small">剩余留白（不能确定）：线程优先级具体取值、485 IO 与通讯心跳周期（B17 / B27）、主站型号与 SDK 回调机制、485 驱动实现与实例化的配置字段。依据：A3 原文 + T1–T6 答复；v2.0 第 6 节非阻塞、第 9 节 B18 安全边界、第 11 节线程模型、第 14 节数值留白。</p>
+
+<h3>11.3 U1–U6 实现定稿与 ThreadManager 首个落点（2026-12-19）</h3>
+<table>
+<tr><th>编号</th><th>Fly 答复</th><th>本项目落点 / 影响</th></tr>
+<tr><td>U1</td><td>首个落点先做 <code>Framework.Core/ThreadManager</code></td><td>已实现：<code>IWorkerLoop</code> / <code>ThreadManager</code> / <code>RuntimeFlags</code>；csproj 登记 3 个 Compile 项。这是第一个具体实现文件，<code>IAxis</code> 的 A1 成员与 <code>AxisConfig</code> 仍属下一落点</td></tr>
+<tr><td>U2</td><td>「不让写复杂」不是说不能用高级语法，只是整体架构尽量简洁；<strong>泛型、lambda 可以用</strong></td><td>细化规则 2 与 <code>文档同步规范.md</code> 第 5 节：禁止的是<strong>为炫技堆砌</strong>，不是禁止语言特性；最小模型「无泛型 / 无 lambda」是当时主动取简，不再当作硬约束</td></tr>
+<tr><td>U3</td><td><code>AxisConfig</code>：Position 用 <code>string</code>、DriveType 用<strong>枚举</strong>、CardId / SlaveId / AxisId 用 <code>int</code></td><td>配合 A2 单个配置类、A4 构造时写入只读、T6 Position = 轴安装位置标识；Ratio 与其余字段类型未给，<strong>不能确定</strong></td></tr>
+<tr><td>U4</td><td>线程继承接口，并手动加入对应的线程队列；由<strong>总线程在循环时遍历队列进行调用</strong></td><td>接口与手动 Add 队列两形态都保留；<strong>「一条受控总线程遍历快照」已由 V1 作废</strong>，改按形态 B 为每个工作循环起独立 Thread（见 11.5 节）。与 T1「受控专用 Thread 集合」的差异见下方 warn</td></tr>
+<tr><td>U5</td><td>联锁标志落点：<strong>一个全局变量</strong></td><td><code>Framework.Core/RuntimeFlags.EstopInterlock</code>（<code>public static volatile bool</code>）；急停 DI 反馈置位，流程层扫描中读取后按 T3 收尾</td></tr>
+<tr><td>U6</td><td><code>Torque</code> 用 <code>double</code></td><td>常用三项 Position / Velocity / <strong>Torque(double)</strong> → 运行时数据区快照 → UI 电机 JOG 页；<strong>单位与换算未给，不能确定</strong>，按驱动器反馈原值待复核</td></tr>
+</table>
+<div class="note"><strong>本表为 U4 形态 A 当时的落点（2026-12-19），供追溯保留；2026-12-21 V1 拍板取形态 B 后，构造参数、Add / SetPriority 签名与 Start / Stop 语义已由 <strong>11.5 节契约表</strong>取代。</strong></div>
+<table>
+<tr><th>ThreadManager 成员</th><th>签名 / 形态</th><th>约束与依据</th></tr>
+<tr><td>构造</td><td><code>ThreadManager(int intervalMs)</code></td><td>intervalMs 为总线程循环间隔，数值属 B17 / B27 留白，由配置传入，类内不臆造默认值</td></tr>
+<tr><td>接口</td><td><code>IWorkerLoop { string Name; void DoWork(); }</code></td><td>U4；DoWork 必须非阻塞、尽快返回，禁止 Sleep / 死等（第 6 节）</td></tr>
+<tr><td>队列</td><td><code>Add(IWorkerLoop)</code> / <code>Count</code> / 内部 <code>List&lt;IWorkerLoop&gt;</code> + lock</td><td>U4 手动加入；遍历前复制快照，避免遍历中 Add 触发集合修改异常</td></tr>
+<tr><td>启停</td><td><code>Start()</code> / <code>Stop()</code> / <code>IsRunning</code></td><td>T3：Stop 仅用于正常停止 / 退出；<strong>急停不调用 Stop</strong>，只置联锁标志由流程层收尾</td></tr>
+<tr><td>优先级</td><td><code>SetPriority(ThreadPriority)</code></td><td>T1：DC 1 / 2 / 4 ms 档位只体现在优先级上；具体优先级取值留白</td></tr>
+<tr><td>异常隔离</td><td>单个 DoWork 用 try / catch 包住，记录后继续下一个</td><td>避免一个工作循环抛异常导致总线程终止；日志接入后改走统一告警</td></tr>
+</table>
+<div class="note">
+<strong>U2 · 规则 2 的边界重写</strong>：全局硬规则 2 原文「不可以为了炫技使用过于复杂的语法」不变，其含义由 Fly 本轮明确为「<strong>整体架构尽量简洁</strong>」而非禁用语言特性。<strong>泛型、lambda 等高级语法可以使用</strong>，仍以同事能直接读懂、可维护为先；<code>文档同步规范.md</code> 第 5 节已同步改写。
+</div>
+<div class="warn">
+<strong>2026-12-21 重新打开（U4 形态不再定稿）</strong>：Fly 提出「所有工作循环都在一个线程内，会不会导致该线程特别庞大，一个循环就干到十几毫秒」，并明确<strong>更倾向于单独线程、受 ThreadManager 控</strong>。该担忧成立：单总线程串行遍历存在<strong>队头阻塞</strong>（最慢的一环顺延后续全部循环）且 <code>SetPriority</code> 作用于线程、对队列内调用无效，T1 的「DC 档位只作优先级」在单线程下无从体现。本版<strong>按 Fly 要求先讨论、不改动代码</strong>，U4 形态由「已定稿」改回「待拍板」，详见 11.4 节；11.2 节 T1–T6 定稿其余部分不受影响。 <strong>2026-12-21 拍板结论</strong>：Fly「全部按照推荐走」，V1 取形态 B，U4 的「一条总线程遍历队列」作废；代码已按 11.5 节改写，11.2 节 T1–T6 定稿其余部分不受影响。
+</div>
+<p class="small">其余不能确定：总线程循环间隔与线程优先级具体取值（B17 / B27）、485 IO 与通讯心跳周期、EtherCAT 主站型号与 SDK 定时回调机制、Torque 单位与换算、AxisConfig 中 Ratio 等未给字段的类型。依据：Fly U1–U6 答复；v2.0 第 6 节非阻塞、第 9 节 B18 安全边界、第 11.2 节 T1–T6 定稿、第 14 节数值留白。</p>
+
+<h3>11.4 全局硬规则 4 与线程形态再讨论（2026-12-21）</h3>
+<table>
+<tr><th>ponytail 约束要点</th><th>对本项目代码的落点</th><th>依据</th></tr>
+<tr><td>YAGNI：先问「这东西需不需要存在」</td><td>不写未被点名的成员、不做「以后可能用」的配置项与脚手架</td><td rowspan="6">Fly 2026-12-21 增补的全局硬规则 4；<code>@skill#ponytail:Ponytail</code>（<code>C:\Users\15472\.workbuddy\skills\ponytail__skillhub\SKILL.md</code>）</td></tr>
+<tr><td>先看本项目已有能力 / stdlib / 已装依赖，再考虑新写</td><td><code>ObjectRegistry</code> 已有字典 + lock，别再建一套容器；4.8 BCL 能做的用 BCL</td></tr>
+<tr><td>无未被要求的抽象：不为单一实现建接口 / 工厂 / 配置</td><td>与 Q3「具体实现放最后」一致；接口只在确实存在多实现时引入</td></tr>
+<tr><td>删除优先于增加、最少文件、最短可用 diff</td><td>改线程形态时以改 <code>ThreadManager.cs</code> 为主，不新开文件；与规则 2「整体架构尽量简洁」同向</td></tr>
+<tr><td>刻意简化用 <code>ponytail:</code> 注释标明上限与升级路径</td><td>注释仍用中文，说明「为什么这样简」（规则 2 与 U2 不受影响）</td></tr>
+<tr><td>非平凡逻辑留一个最小可运行自检；不简化输入校验 / 错误处理 / 安全</td><td>不改变 B18 安全边界、T3 联锁收尾、第 6 节非阻塞约束</td></tr>
+</table>
+<table>
+<tr><th>对比项</th><th>形态 A：一条总线程遍历队列（U4 字面，当前代码）</th><th>形态 B：每个工作循环一条独立 Thread，ThreadManager 托管（Fly 倾向）</th></tr>
+<tr><td>慢循环十几毫秒的影响</td><td><strong>队头阻塞</strong>：后续全部循环与下一轮一起顺延</td><td>只拖自己那条线程，其余线程按各自优先级继续</td></tr>
+<tr><td>DC 档位 / 线程优先级</td><td><code>SetPriority</code> 对队列内调用无意义，T1 落空</td><td>OS 优先级真正生效，轴控线程可高于 485 / 通讯</td></tr>
+<tr><td>线程「庞大」风险</td><td>一条线程承担全部调用，职责集中、栈与异常面都在一起</td><td>职责分散，但线程数随工作循环数增长，需要上限与清单</td></tr>
+<tr><td>并发写运行时数据区</td><td>天然串行，无竞态（现有 <code>ObjectRegistry</code> 的 lock 已够）</td><td><strong>必须</strong>快照 / 锁 / 单一真相源，UI 只读（第 10 / 11 节）；这是形态 B 的主要代价</td></tr>
+<tr><td>启停与异常隔离</td><td>Start / Stop 一条线程；单循环 try / catch 已实现</td><td>需 <code>StartAll</code> / <code>StopAll</code> 遍历线程集合、逐线程异常隔离、Join 超时</td></tr>
+<tr><td>急停（T3 / B18）</td><td colspan="2"><strong>两形态相同</strong>：只置 <code>RuntimeFlags.EstopInterlock</code>、由流程层收尾；<code>Stop</code> / <code>StopAll</code> 仅用于正常停止，不当急停执行手段</td></tr>
+<tr><td>IWorkerLoop / Add 队列</td><td colspan="2"><strong>两形态都保留</strong>：U4 的「继承接口 + 手动加入队列」不废弃，队列从「被遍历的调用列表」变为「待启动的线程集合」</td></tr>
+</table>
+<div class="note">
+<strong>本轮（2026-12-21 讨论轮）不动代码</strong>：Fly 明确「关于线程的需要再讨论」，故当时 <code>Framework.Core/ThreadManager.cs</code> 保持形态 A 现状，仅把 U4 定稿状态改回待拍板；<strong>后续 V1–V7 已按推荐拍板，见 11.5 节</strong>。<strong>当时的待拍板项</strong>：① 形态取 B 还是保留 A；② <code>IWorkerLoop</code> 是否自带周期 / 优先级字段，还是由 <code>Add</code> 时另传；③ 线程集合上限与命名清单；④ 各线程周期与优先级具体取值（B17 / B27 留白）；⑤ 运行时数据区并发写策略；⑥ 485 IO 是否仍按 T4「配置管实例化、ThreadManager 管调用」；⑦ <code>StopAll</code> 的 Join 超时与逆序停止。
+</div>
+<p class="small">不能确定：单个工作循环实际耗时（「十几毫秒」是 Fly 提出的量级假设，<strong>非实测</strong>）、线程数与优先级取值、EtherCAT 主站 SDK 是否另起实时线程、4.8 下线程数与上下文切换开销。依据：Fly 2026-12-21 输入；v2.0 第 6 / 9 / 10 / 11.2 / 14 节；U4 与 T1 定稿原文。</p>
+
+
+<h3>11.5 V1–V7 定稿与形态 B 的 ThreadManager（2026-12-21）</h3>
+<div class="note"><strong>拍板方式</strong>：Fly 对 V1–V7「全部按照推荐走」。本节是 U4 形态作废后的<strong>唯一有效实现契约</strong>；11.3 节契约表与 11.4 节 A/B 对比表保留供追溯。按硬规则 4，只改 <code>Framework.Core/ThreadManager.cs</code> 一个文件为主，<code>IWorkerLoop.cs</code> 仅同步中文注释，未新开文件。</div>
+<table>
+<tr><th>编号</th><th>拍板结论（按推荐）</th><th>落点 / 风险关联</th></tr>
+<tr><td>V1</td><td>取<strong>形态 B</strong>：每个工作循环一条独立 Thread，ThreadManager 统一托管；回到 T1「受控专用 Thread 集合」字面</td><td>解掉 11.4 表的两条硬伤（队头阻塞、SetPriority 对队列内调用无效）；代价是并发写数据区、线程集合清单、StartAll/StopAll 异常隔离，分别由 V5 / V3 / V7 承接</td></tr>
+<tr><td>V2</td><td><code>IWorkerLoop</code> 保持 <code>Name + DoWork()</code> 不变；周期 / 优先级在 <code>Add</code> 时另传</td><td>ThreadManager 内部用私有 <code>WorkerEntry</code> 持有 Thread + intervalMs + priority；属必要数据持有，不是新建抽象</td></tr>
+<tr><td>V3</td><td>5 个名字按 11.2 表定死：<code>AxisEcatIo</code> / <code>Rs485Io</code> / <code>FlowScan</code> / <code>Communication</code> / <code>LogTrace</code>；上限不设具体数值</td><td>UI 的 STA 消息循环不进池；<code>Add</code> 做白名单 + 重名校验（输入校验按 ponytail 不简化），超量由配置侧控制</td></tr>
+<tr><td>V4</td><td>周期与优先级数值<strong>继续留白</strong>（B17 / B27），由项目配置 / 组合根传入，类内不臆造默认值</td><td>形态 B 下每条线程仍需 intervalMs，留白不等于代码不需要参数；DC 1/2/4 ms 档位只经配置映射到优先级</td></tr>
+<tr><td>V5</td><td>沿用既有定论：各线程只写自己那块运行时数据区快照、UI 只读、跨线程复用 <code>ObjectRegistry</code> 现有 lock</td><td>第 10 节「单一真相源 / 跨线程用快照 / 读写锁」、第 2 节禁止「被多个线程无锁写」、11.2 的 T3 note 已定；不新建并发框架</td></tr>
+<tr><td>V6</td><td>T4 保持：配置管具体实现及实例化，ThreadManager 统一管调用</td><td>接缝明确为由组合根 / 配置加载器在 v1.1 启动五阶段的注册环节执行 <code>Add</code>，ThreadManager 不负责 new 适配器</td></tr>
+<tr><td>V7</td><td>正常停止按<strong>逆序</strong>（11.2 T1 note 既有定论）；Join 超时<strong>参数化</strong>由构造传入</td><td>逐线程 try/catch 异常隔离沿用 U4 已实现写法；<code>ponytail:</code> 注释标明单值超时的上限与升级路径；急停仍按 T3 只置联锁标志，不调用 Stop</td></tr>
+</table>
+<table>
+<tr><th>形态 B 成员</th><th>签名 / 形态</th><th>约束与依据</th></tr>
+<tr><td>构造</td><td><code>ThreadManager(int stopTimeoutMs)</code></td><td>V7；逐线程 Join 等待上限由配置传入，类内不臆造数值。原 <code>ThreadManager(int intervalMs)</code>（总线程循环间隔）作废</td></tr>
+<tr><td>接口</td><td><code>IWorkerLoop { string Name; void DoWork(); }</code></td><td>V2 接口不变；DoWork 非阻塞、尽快返回，禁止 Sleep / 死等（第 6 节）</td></tr>
+<tr><td>队列</td><td><code>List&lt;WorkerEntry&gt;</code> + lock；<code>bool Add(IWorkerLoop, int, ThreadPriority)</code> / <code>Count</code></td><td>V2 / V3；白名单 + 重名校验；WorkerEntry 为私有嵌套类，不新开文件</td></tr>
+<tr><td>启停</td><td><code>Start()</code>（遍历 entries 各起一条 Thread）/ <code>Stop()</code>（逆序逐条 Join）/ <code>IsRunning</code></td><td>V7 逆序；T3：Stop 仅用于正常停止 / 退出，急停不调用</td></tr>
+<tr><td>优先级</td><td><code>void SetPriority(string name, ThreadPriority value)</code></td><td>V1：OS 优先级真正生效；原 <code>SetPriority(ThreadPriority)</code>（作用于单一总线程）作废</td></tr>
+<tr><td>循环体</td><td>每条线程自身 <code>Loop(object state)</code>：DoWork → try/catch 隔离 → 按自身 intervalMs 节流</td><td>第 6 节非阻塞；异常只记录不拖死其他线程；Sleep 只用于本线程节流</td></tr>
+<tr><td>联锁标志</td><td><code>RuntimeFlags.EstopInterlock</code> 不变</td><td>U5 / T3 / B18：急停只置标志由流程层收尾，安全由安全继电器硬切 STO</td></tr>
+</table>
+<div class="warn"><strong>形态 A 作废说明</strong>：<code>Loop()</code> 中「一条总线程遍历 <code>IWorkerLoop[]</code> 快照逐个调用」的写法、<code>SetPriority(ThreadPriority)</code> 的单一总线程语义、构造参数 <code>intervalMs</code> 的「总线程循环间隔」含义，均已由本节取代。代码改动只落 <code>ThreadManager.cs</code>，符合 11.4 节 ponytail 落点表「改线程形态时以改 ThreadManager.cs 为主，不新开文件」。</div>
+<p class="small">不能确定：各线程周期与优先级具体取值（B17 / B27 留白）、485 IO 与通讯心跳周期、主站型号与 SDK 定时回调、stopTimeoutMs 的现场取值、单个工作循环实际耗时（「十几毫秒」为量级假设非实测）、4.8 下线程数与上下文切换开销。依据：Fly 2026-12-21「全部按照推荐走」；v2.0 第 2 / 6 / 9 / 10 / 11.2 / 11.4 / 14 节；U1–U6 与 T1–T6 定稿原文。</p>
+
+<h3>11.6 W1–W6 定稿与接口契约层落地（2026-12-24，Fly 已定）</h3>
+<p class="small">Fly 本轮指令「按照推荐做，一次可以多做一些再统一汇报」。W1–W6 的澄清已由上一轮 6 项「推荐 + 基础判断 + 风险关联」完成（满足全局硬规则 3），本轮执行已拍板项，并按 Q3「先写接口、UI 等强规则低耦合类」把第 7 节接口契约表<strong>一次定型</strong>；驱动适配器、流程步、页面等<strong>具体实现仍放最后</strong>。</p>
+<table>
+<tr><th>编号</th><th>推荐（Fly 按推荐拍板）</th><th>本版落点</th><th>影响 / 不能确定</th></tr>
+<tr><td>W1</td><td>只做 <code>IAxis</code> 增补 + <code>AxisConfig</code> + 必要的 <code>AxisFeedback</code> 小结构，其余接口等各自落点</td><td>按「一次可以多做一些」扩展为<strong>接口契约层一次定型</strong>：IAxis 增补 + AxisConfig + AxisFeedback / DriveState + 第 7 节其余 6 个接口 + IIO 增补</td><td>接口一旦定下其余 8 个项目跟着定，返工代价最大；本轮仍无任何驱动 / 流程 / 页面实现</td></tr>
+<tr><td>W2</td><td><code>SetSdo</code> / <code>GetSdo</code> 用逻辑项 + <code>OperationResult</code>，读回用 <code>out int</code>；地址映射放驱动层配置，不暴露裸 <code>ushort</code> 地址</td><td><code>OperationResult SetSdo(string itemName, int value)</code> / <code>OperationResult GetSdo(string itemName, out int value)</code></td><td>选「逻辑名字符串」而非另建 <code>SdoItem</code> 枚举，避免臆造枚举取值；SDO 地址表与 402 是否适用本项目<strong>不能确定</strong></td></tr>
+<tr><td>W3</td><td>402 状态释义返回枚举，状态码原值可选保留；文案交 Localization，<code>IAxis</code> 不带 language 参数</td><td><code>DriveState</code> 枚举 + <code>OperationResult GetDriveState(out DriveState state, out ushort rawCode)</code></td><td>枚举取值依据 CiA402 通用状态字（属通用工程常识），与本项目驱动器是否完全吻合<strong>不能确定</strong>，映射以驱动器手册为准</td></tr>
+<tr><td>W4</td><td>一个简单 <code>AxisFeedback</code> 结构（3 个 double）+ <code>GetFeedback(out)</code>；「其余按需」本轮不写</td><td><code>AxisFeedback</code>（Position / Velocity / Torque）+ <code>OperationResult GetFeedback(out AxisFeedback)</code></td><td>Torque 单位与换算<strong>不能确定</strong>（U6 只定 double）；其余字段按需读取、不进周期刷新（A6 / T5 / 第 10 节）</td></tr>
+<tr><td>W5</td><td><code>AxisConfig</code> 落 <code>Device.Template/Config</code>；Name=string、Ratio=double、DriveType=枚举只放占位值不臆造厂商型号、三个 Id=int、Position=string；构造注入 + private set 只读</td><td><code>Device.Template/Config/AxisConfig.cs</code>（同文件含 <code>AxisDriveType</code> 枚举）</td><td><strong>需复核</strong>：第 2 节依赖表限定 Device.Template 引用全部 8 个项目、反向禁止，<code>Framework.Drivers</code> 适配器无法直接引用该类型；本轮无驱动实现，编译不受影响，下一落点拍板</td></tr>
+<tr><td>W6</td><td>配置对象只读 + 轴适配器构造注入；下发卡指令放「驱动逐卡降级」阶段由适配器完成，<code>AxisConfig</code> 不碰 SDK</td><td><code>AxisConfig</code> 为纯数据类，无任何 SDK 调用</td><td>启动五阶段顺序与换卡重配；若本意是「构造即下发到卡」，A4 边界要放宽</td></tr>
+</table>
+<table>
+<tr><th>接口（第 7 节契约表）</th><th>本轮状态</th><th>成员落点</th></tr>
+<tr><td>IAxis</td><td>增补</td><td>原有 6 个 + Stop / SetSpeed / ResetAlarm / SetSdo / GetSdo / SetTorqueLimit / GetDriveState / GetFeedback；契约表 MoveAbs / GetPos 沿用现有 MoveTo / GetPosition 命名，不造同义成员</td></tr>
+<tr><td>IIO</td><td>增补</td><td>原有 Read / Write + Force / ReleaseForce / ReadAll；契约表 ReadDI / ReadDO / WriteDO 由按逻辑名的 Read / Write 统一承担（第 9 节 SignalMap），强制必须留痕</td></tr>
+<tr><td>ICommChannel</td><td>新增</td><td>Open / Close / Send / Receive / IsConnected / Heartbeat；不继承 IDevice，避免 Open / Close 签名冲突</td></tr>
+<tr><td>ICamera</td><td>新增</td><td>Trigger / GetResult / SetParam / IsReady；异步取结果不阻塞扫描线程</td></tr>
+<tr><td>IScanner / IMeter</td><td>新增</td><td>Read(out string) / ReadValue(out double)；仪表走 Modbus RTU</td></tr>
+<tr><td>IMesClient</td><td>新增</td><td>Upload / Query / Reupload / PendingCount；上传失败进队列支持补传</td></tr>
+<tr><td>IDevice</td><td>新增</td><td>Open / Close / IsReady / LastError / Name；供组合根统一初始化与健康检查</td></tr>
+<tr><td>IStation</td><td>本轮已拍板（X3）</td><td>第 7 节表写「流程层对表现层的门面」Run / Pause / Resume / Reset / EStop / CurrentState，与现有 <code>IStation.cs</code>「项目侧工位流程钩子」OnInit / OnTick / OnReset 语义冲突；2026-12-28 拍板<strong>不复刻门面</strong>：第 5 节 <code>IFlow</code> 已定义 Load / Run / Pause / Resume / Reset / EStop / CurrentStep 为「流程层对外的唯一门面」，门面归 <code>Framework.FlowEngine</code> 落点；<code>IStation.cs</code> 保留工位钩子并补中文注释说明分工。详见 11.7 节</td></tr>
+</table>
+<table>
+<tr><th>文件</th><th>所属项目</th><th>动作</th></tr>
+<tr><td>IAxis.cs / IIO.cs</td><td>Framework.Abstraction</td><td>增补成员，保留原有命名与中文注释风格</td></tr>
+<tr><td>AxisFeedback.cs / DriveState.cs</td><td>Framework.Abstraction</td><td>新增：常用反馈三项结构、402 状态枚举</td></tr>
+<tr><td>ICommChannel.cs / ICamera.cs / IScanner.cs / IMeter.cs / IMesClient.cs / IDevice.cs</td><td>Framework.Abstraction</td><td>新增：第 7 节契约表其余 6 个接口</td></tr>
+<tr><td>Config/AxisConfig.cs</td><td>Device.Template</td><td>新增：单个配置类（含 AxisDriveType 枚举），构造注入只读</td></tr>
+<tr><td>Framework.Abstraction.csproj / Device.Template.csproj</td><td>—</td><td>登记 Compile 项；修掉「当前为空项目占位：无 Compile 项、无 .cs 源码」过时注释</td></tr>
+</table>
+<div class="warn"><strong>依赖方向已拍板（2026-12-28，X2）</strong>：W5 让 <code>AxisConfig</code> 落在 Device.Template 项目私有目录，但第 2 节依赖表把 Device.Template 定为引用全部 8 个项目的 exe，反向引用被禁止，<code>Framework.Drivers</code> 适配器构造注入时类型不可见。现取 W5 复核时列出的第一方案「<strong>配置契约上移 Abstraction</strong>」：文件移到 <code>Framework.Abstraction/AxisConfig.cs</code>、命名空间改 <code>Framework.Abstraction</code>，字段与构造签名沿用 W5 定稿不变；驱动层引用抽象层为第 2 节所允许。放弃第二方案「以基本类型 / 接口传入」，因其会把 A2「单个 <code>AxisConfig</code> 含全部字段」拆成构造参数列表，反而更啰嗦。若后续要恢复「项目私有配置」，回退点为移动该文件并改 csproj 编译项。</div>
+<p class="small">不能确定：SDO 地址表与 CiA402 是否适用本项目、DriveState 枚举与本项目驱动器状态字的吻合度、AxisDriveType 具体厂商型号、Ratio 量纲 / 单位、Torque 单位与换算、厂商 SDK 对 4.8 的实际支持、B17 / B27 全部数值。本轮一个数值都没编。依据：Fly 2026-12-24「按照推荐做，一次可以多做一些再统一汇报」；上一轮 W1–W6 推荐与基础判断；v2.0 第 2 / 3.2 / 6 / 7 / 8 / 9 / 10 / 11.1 / 11.5 / 14 节；<code>D:\Angus\GitHub\DhProductCtrlDemo\...\ParentAxisMontion.cs</code>（521 / 531 / 539 行）；CiA402 状态字与 .NET 4.8 类型系统属通用工程常识，非本项目文件、非检索结果。</p>
+
+
+<h3>11.7 X1–X4 抽象层收口（2026-12-28，Fly「直接完成全部抽象层」）</h3>
+<p class="small">范围界定依据 v2.0 正式版 <strong>3.2 节</strong>（<code>Framework.Abstraction/</code> = 接口契约；组合根 / 对象注册表 / 事件总线 / 命令队列 / 状态字归 <code>Framework.Core</code>）与<strong>第 7 节</strong>（接口契约表 + 组合根与生命周期 + Devices 门面）。本轮只收口抽象层项目，<code>Framework.Core</code> 的运行时数据区、事件总线、命令队列与 8 个空项目仍按 Q3「具体实现放最后」不动。</p>
+<table>
+<tr><th>编号</th><th>本轮裁决（按推荐）</th><th>基础判断 / 风险关联</th></tr>
+<tr><td>X1</td><td><code>IAxis</code> 补 <code>OperationResult MoveRel(double distance)</code>（契约表 MoveRel 缺项）；契约表 GetState 由 W3 已定的 <code>GetDriveState(out DriveState, out ushort)</code> 承担，<strong>不造同义成员</strong></td><td>契约表 8 行接口逐行核对后唯一真正缺的成员；其余 MoveAbs / GetPos 已由 MoveTo / GetPosition 承担（W 轮 ponytail 结论不变）。新增一个方法不改变任何已定签名</td></tr>
+<tr><td>X2</td><td>依赖方向取「<strong>配置契约上移 Abstraction</strong>」：<code>AxisConfig.cs</code>（含 <code>AxisDriveType</code>）从 <code>Device.Template/Config/</code> 移到 <code>Framework.Abstraction/</code>，命名空间改 <code>Framework.Abstraction</code>；字段类型与构造签名沿用 W5 定稿不变</td><td>11.6 warn 已列两个候选方案。取第一方案使 W6「轴适配器构造注入」成立、驱动层引用抽象层符合第 2 节依赖表；放弃「以基本类型 / 接口传入」因其拆散 A2 单配置类。<strong>涉及 W5 落点变更</strong>，回退点明确（移回文件 + 改 2 个 csproj 编译项）</td></tr>
+<tr><td>X3</td><td><code>IStation</code> 语义冲突拍板为「<strong>不复刻门面</strong>」：保留现有 OnInit / OnTick / OnReset 工位流程钩子，补中文注释说明与第 5 节 <code>IFlow</code> 的分工；契约表原文不改</td><td>第 7 节契约表的 Run / Pause / Resume / Reset / EStop / CurrentState 与第 5 节 <code>IFlow</code> 契约表（Load / Run / Pause / Resume / Reset / EStop / CurrentStep，「流程层对外的唯一门面」）几乎重复；把两套语义塞进一个接口会违背规则 2 与 ponytail。门面实现归 <code>Framework.FlowEngine</code> 落点，本层不预建</td></tr>
+<tr><td>X4</td><td>图 14 的 <strong>Devices 门面不新增类型</strong>，由 <code>Framework.Core/CompositionRoot.Get(Type)</code> 承担</td><td>第 7 节折中表原文「<code>Devices.Axis(n)</code> / 按接口从容器取，效果一样」；3.2 把组合根与对象注册表归 Core。按硬规则 4「删除优先于增加」，不为同一能力再造第二个入口</td></tr>
+</table>
+<table>
+<tr><th>抽象层完成态（Framework.Abstraction，14 个 .cs）</th><th>对应第 7 节契约表</th></tr>
+<tr><td>IAxis / IIO / ICommChannel / ICamera / IScanner / IMeter / IMesClient / IDevice / IStation</td><td>8 行接口 + IHostContext 宿主上下文；<code>MoveRel</code> 补齐后契约表成员均有落点（同义命名按 W 轮 ponytail 承担）</td></tr>
+<tr><td>OperationResult / AxisFeedback / DriveState / AxisConfig（含 AxisDriveType）</td><td>统一结果、常用反馈三项、402 状态枚举、轴配置数据类；无厂商 SDK 调用、无裸地址</td></tr>
+</table>
+<p class="small"><strong>本轮未做</strong>：驱动适配器、流程步、页面、运行时数据区、事件总线、命令队列等具体实现（Q3）；<strong>真实编译未做</strong>，此前编译命令被执行环境 LOLBin 策略拦下，本轮未重试等价命令，故<strong>不能确定</strong>有无编译告警。<strong>不能确定</strong>：SDO 地址表与 CiA402 是否适用本项目、DriveState 与本项目驱动器状态字吻合度、AxisDriveType 具体厂商型号、Ratio 量纲、Torque 单位与换算、B17 / B27 全部数值——本轮一个数值都没编。<br><strong>依据 / 引用源</strong>：Fly 2026-12-28「直接完成全部抽象层」；v2.0 正式版第 2 / 3.2 / 5 / 7 / 10 / 11.5 / 11.6 / 14 节；11.6 warn 列出的两个候选方案；<code>Framework.Abstraction</code> 与 <code>Framework.Core</code> 现有源码（本项目文件）。CiA402 状态字与 .NET 4.8 类型系统属通用工程常识，非检索结果。</p>
+
+
+<h3>11.8 Y1–Y6 抽象层职责收口：Core 基础设施（2026-12-28，Fly「所有抽象层，继续完善」）</h3>
+<p class="small">上一轮 X1–X4 只收口 <code>Framework.Abstraction</code> 项目（14 个 .cs）。本轮按 <strong>第 2 节职责表</strong>「③ 抽象层 = 定义接口契约、设备对象门面、组合根与生命周期、实时数据区」与「运行时数据区 = 点位镜像、轴状态、产品上下文、报警表的单一真相源，禁止被 UI 直接写、被多个线程无锁写」，以及 <strong>3.2 节</strong>「<code>Framework.Core/</code> = 组合根、对象注册表、事件总线、命令队列、状态字」，补齐 Core 侧剩余职责。<code>Framework.Abstraction</code> 本轮<strong>未改任何 .cs</strong>。</p>
+<table>
+<tr><th>编号</th><th>本轮落点</th><th>基础判断 / 风险关联</th></tr>
+<tr><td>Y1 范围</td><td>只做 3.2 归 Core 的「事件总线 / 命令队列 / 状态字 / 运行时数据区」与组合根接线；<code>Framework.Abstraction</code> 保持 X 轮完成态不动</td><td>第 2 节依赖表限定「抽象层可以引用基础设施（日志、配置）、禁止驱动层 / 表现层 / 流程层」；Core 只依赖 <code>Framework.Abstraction</code>，不引入上层引用。Devices 门面维持 X4 结论（由 <code>CompositionRoot.Get(Type)</code> 承担），不新增类型</td></tr>
+<tr><td>Y2 运行时数据区</td><td><code>Framework.Core/RuntimeData.cs</code>：点位镜像 <code>Dictionary&lt;string,bool&gt;</code>、按轴号的 <code>AxisFeedback</code>、<code>RuntimeState State</code>、<code>CurrentStep</code>、<code>CurrentProductSn</code>、报警表；简单 <code>lock</code> + 快照方法，UI 只读</td><td>对应第 10 节「点位镜像、轴状态、设备状态字、当前步、报警表、产品上下文」与 11.2 T3 / 11.5 V5「各线程只写自己那块快照、UI 只读、复用 <code>ObjectRegistry</code> 现有 lock 写法、<strong>不新建并发框架</strong>」。<code>ponytail:</code> 用 BCL 的 <code>lock</code> 与字典副本，不上 <code>ReaderWriterLockSlim</code>；需要更细粒度读写锁时再升级这一类</td></tr>
+<tr><td>Y3 事件总线</td><td><code>Framework.Core/EventBus.cs</code>：<code>Subscribe(topic, handler)</code> / <code>Unsubscribe(topic, handler)</code> / <code>Publish(topic, data)</code>；发布前复制订阅者快照，避免回调内再订阅导致集合修改异常</td><td>第 10 节「状态变更、报警、IO 变化、当前步、报文；下层发事件上层订阅；<strong>页面退订要彻底</strong>」。<code>IHostContext.StateChanged</code> 是 X 轮已定型的插件契约，不改动；EventBus 承载按主题的横切通道，两者分工不重复。Publish 不吞异常，由发布线程（ThreadManager 的 try/catch）隔离</td></tr>
+<tr><td>Y4 命令队列</td><td><code>Framework.Core/CommandQueue.cs</code>：<code>Enqueue</code> / <code>TryDequeue</code> / <code>Count</code>，<code>lock</code> 串行消费；<code>CompositionRoot.Send()</code> 由占位改为投递，构造时把 EventBus / CommandQueue / RuntimeData 注册进对象表</td><td>第 10 节「命令队列串行消费」、第 7 节「组合根 + 单例生命周期」「只在启动一处集中 new」、3.3「<code>Main → 组合根 → Host.Run()</code>」。队列<strong>不自带消费线程</strong>（线程归 ThreadManager，11.5 V6），消费与校验由流程层落点执行</td></tr>
+<tr><td>Y5 状态字</td><td><code>Framework.Core/RuntimeState.cs</code>：<code>Idle / Auto / Pause / Fault / Resetting</code> 五态取值；<code>Manual</code> 为旁路不进状态字</td><td>取值来自第 5 节图 9 / 5.1 表、7 节多语言词条表「空闲 / 自动 / 暂停 / 异常 / 复位中」与 5.2 表 <code>StateMachine（Idle/Auto/Pause/Fault/Resetting）</code>，<strong>非臆造</strong>。本层只定义取值与存储；<strong>状态机主循环与转换条件归 <code>Framework.FlowEngine</code></strong>（5.2 表 / 3.2），本轮不实现</td></tr>
+<tr><td>Y6 不做边界</td><td>驱动适配器、流程步、页面、五态状态机主循环、启动五阶段（配置 → 驱动逐卡降级 → 注册流程 → OnInit → 就绪检查）、初始化失败挂仿真，全部仍按 Q3 放最后</td><td>「组合根与生命周期」中的降级仿真依赖驱动具体实现，提前写会违反 Q3 与第 2 节依赖方向；第 7 节图 14 的降级规则为约定，代码实现随驱动落点</td></tr>
+</table>
+<table>
+<tr><th>Core 完成态（10 个 .cs）</th><th>对应章节</th></tr>
+<tr><td>ObjectRegistry / CompositionRoot / Host / IWorkerLoop / ThreadManager / RuntimeFlags</td><td>3.2 组合根与对象注册表、3.3 宿主、11.5 形态 B 线程管理、11.3 U5 联锁标志（X1–X4 前已有）</td></tr>
+<tr><td>RuntimeData / EventBus / CommandQueue / RuntimeState</td><td>第 2 节职责表、第 7 节组合根与生命周期、第 10 节运行时数据区与事件总线 / 命令队列、11.5 V5 / V6（本轮 Y2–Y5 新增）</td></tr>
+</table>
+<p class="small"><strong>本轮仍未做</strong>：真实编译（此前编译命令被执行环境 LOLBin 策略拦下，本轮未重试等价命令），故<strong>不能确定</strong>有无编译告警；任何具体数值（扫描周期、去抖、点号、超时、线程优先级、stopTimeoutMs）仍属 B17 / B27 留白，一个都没编；<code>AxisFeedback</code> 的 Torque 单位与换算、Ratio 量纲、SDO 地址表与 CiA402 适用性、DriveState 与本项目状态字吻合度仍<strong>不能确定</strong>。<br><strong>依据 / 引用源</strong>：Fly 2026-12-28「所有抽象层，继续完善」；v2.0 正式版第 2 / 3.2 / 3.3 / 5 / 7 / 9 / 10 / 11.2 / 11.4 / 11.5 / 11.7 / 14 节；本项目 <code>Framework.Core</code> 与 <code>Framework.Abstraction</code> 现有源码。.NET Framework 4.8 BCL（<code>lock</code> / <code>Dictionary</code> / <code>Queue</code> / <code>Action&lt;T&gt;</code>）属通用工程常识，非检索结果。</p>
+
+<h3>11.9 Z1–Z8 基础设施横切服务：B11 冲突检测与接口契约 + 最小实现（2026-12-28，Fly 五问答复）</h3>
+<p class="small">上一轮给出「先做表现层还是基础设施」的判断与 5 个澄清问题，Fly 本轮答复：<strong>1、A（第 10 节剩余横切服务）；2、接口契约 + 最小实现；3、固化；4、MES 先不做，权限和日志要做，暂时不做数据库，本体 csv 文件保存即可，检测 B11 的冲突，数据库也可以先不做，暂时以 csv、json 文件为首要选择；5、先做接口契约</strong>。按全局硬规则 3，5 个问题已满足「功能实现前至少 3 个问题」；按硬规则 1，先同步三处文档再改代码。</p>
+<table>
+<tr><th>编号</th><th>冲突点</th><th>出处</th><th>Z 轮裁决</th></tr>
+<tr><td>K1</td><td>B11 定稿「配置用 JSON、<strong>过程数据用 SQLite，量大再上 MySQL</strong>」为「按倾向定」，与 Fly 本轮「暂时不做数据库、csv/json 为首要选择」直接冲突</td><td>第 13 节 B11 行；Fly 2026-12-28 五问答复第 3 / 4 条</td><td>介质<strong>固化</strong>为「配置 JSON 文件、过程数据 CSV 文件；SQLite / MySQL 暂不启用，量大再评估」；B11 转列 Fly 确认，原倾向值作废，决策状态表 4→5 / 39→38</td></tr>
+<tr><td>K2</td><td>第 10 节表仍标「介质 <code>待确认 B11</code>（JSON / SQLite / MySQL）」，与 13 节 B11 已定稿状态不一致（表未同步）</td><td>第 10 节「配置与持久化」行</td><td>第 10 节表改为固化后介质并去掉待确认标记，同步到 <code>Framework.Core.md</code> 的同名契约表</td></tr>
+<tr><td>K3</td><td>第 10 节「MES 对接」仍写「是否纳入内核还是可选插件 <code>待确认 B15</code>」，而 13 节 B15 已定「MES 做成可选插件，接口留在抽象层」；上一轮已指出该内部不一致</td><td>第 10 节「MES 对接」行、第 13 节 B15 行</td><td>第 10 节表同步为「可选插件（B15）；本轮不实现」；修掉不一致。<code>IMesClient</code> 为 W 轮已落地接口，<strong>不删除、不改动</strong></td></tr>
+<tr><td>K4</td><td>第 8 节驱动层表「MES：HTTP / WebAPI / <strong>数据库中间表</strong>」仍含「数据库」字样</td><td>第 8 节驱动层适配器表</td><td><strong>不构成本轮冲突</strong>：该行归属 MES 通讯方式，Fly 本轮明确「MES 先不做」。按 ponytail <strong>不改第 8 节原文</strong>，仅在此留痕</td></tr>
+<tr><td>K5</td><td>第 2 节依赖表写「抽象层 可以引用 基础设施（日志、配置）」，但 3.2 与现有 csproj 是 <code>Framework.Core → Framework.Abstraction</code> 单向；若把日志 / 配置实现放 Core 再让抽象层引用，将形成循环引用</td><td>第 2 节依赖方向表、3.2、本项目 9 个 csproj 的 <code>ProjectReference</code> 实测</td><td><strong>接口契约放 <code>Framework.Abstraction</code>、最小实现放 <code>Framework.Core</code></strong>，上层按 X4「<code>CompositionRoot.Get(Type)</code>」取用；<code>Framework.Abstraction</code> 无任何 ProjectReference，是最底层，不新增 csproj（3.2 / 12 节结构不变）</td></tr>
+<tr><td>K6</td><td>第 10 节「数据追溯：按 SN 可查全过程」与 CSV 无索引存在性能落差</td><td>第 10 节「数据追溯」行；CSV 文件特性属通用工程常识</td><td><strong>技术推断，非文档明文</strong>：<code>Read(sn)</code> 用全表扫描过滤即可满足「可查」，量大会变慢但不臆造阈值（B17 / B27 留白）；不引入索引 / 数据库（YAGNI）</td></tr>
+</table>
+<table>
+<tr><th>编号</th><th>Z 轮落点</th><th>基础判断 / 风险关联</th></tr>
+<tr><td>Z1 范围</td><td>只做第 10 节剩余横切服务中的「配置与持久化 / 日志与报警 / 权限与审计 / 数据追溯」四项，形态为<strong>接口契约 + 最小实现</strong></td><td>依据 Fly 第 1 条选 A、第 2 条定形态。MES 对接（第 4 条）、异常与联锁（第 10 节「统一在流程层判定」）、五态状态机主循环、驱动 / 流程 / 页面实现全部<strong>不做</strong></td></tr>
+<tr><td>Z2 落点</td><td><code>Framework.Abstraction</code> 新增 4 个接口；<code>Framework.Core</code> 新增 4 个最小实现；<code>CompositionRoot</code> 构造注册 4 个单例</td><td>K5 裁决；第 7 节「只在启动一处集中 new」、X4「按接口从容器取，效果一样」；不新增类型、不新建并发框架（11.5 V5）</td></tr>
+<tr><td>Z3 介质</td><td>配置 = JSON 文件；过程数据 / 日志 / 追溯 = CSV 文件；<strong>不引入数据库、不引入第三方 JSON 库</strong></td><td>K1 / K4 裁决；B11 固化值；4.8 BCL 的 <code>System.IO</code> 足够，<code>ponytail:</code> 文本存取不解析 JSON，内容解释权归调用方，需要结构化映射时再升级</td></tr>
+<tr><td>Z4 IConfigStore</td><td><code>string Read(string name)</code> / <code>void Write(string name, string text)</code>；实现按 <code>Config/&lt;name&gt;.json</code> 读写文本，<code>lock</code> 保护</td><td>第 10 节「点位表、配方、报警字典、用户权限、系统参数、DriverConfig」、B8「改配方必须留修改日志」——留痕由 Z5 的 <code>Operation</code> 承担，不重复实现</td></tr>
+<tr><td>Z5 ILogService</td><td><code>Info</code> / <code>Warn</code> / <code>Error</code> / <code>Alarm</code> / <code>Operation</code>；实现按天一个 CSV、<code>lock</code> 追加</td><td>第 10 节「运行日志、操作日志、报警历史、报文日志；分级、按天滚动、保留周期可配」、B14、B12「强制 IO、改点位、复位、补传全部记人记时」；<code>ponytail:</code> 保留周期可配但<strong>不臆造数值</strong>，本轮不做自动清理</td></tr>
+<tr><td>Z6 IAuthService</td><td><code>UserRole</code>（Operator / Engineer / Admin，与接口同文件）；<code>CurrentUser</code> / <code>CurrentRole</code> / <code>Login</code> / <code>HasPermission</code> / <code>Logout</code>；内存态，登录记一条操作日志</td><td>第 10 节「按钮可用性按角色」、B12 三级权限。B12 未定义认证方式，<strong>不臆造密码 / 账号表</strong>；「记人记时」复用 Z5，不重复</td></tr>
+<tr><td>Z7 ITraceStore</td><td><code>void Append(string sn, string step, string value, string result)</code> / <code>string[] Read(string sn)</code>；实现追加 CSV，按 SN 全表扫描过滤</td><td>第 10 节「每片产品的 SN、每步判定、原始值、报警、MES 回执；按 SN 可查全过程」；K6 限制。MES 回执列<strong>本轮留空不写</strong>（Fly 第 4 条 MES 不做）</td></tr>
+<tr><td>Z8 表现层定调</td><td>Fly 第 5 条「先做接口契约」→ 表现层第一步只落 <code>IPluginView</code> / <code>PluginManifest</code> / <code>ILocalization</code> 契约，<strong>本轮不写表现层 .cs</strong></td><td>Q3「具体实现放最后」不变；表现层一动会连撞 B5（授权不能确定）、B43（挂载歧义需复核）、B44（设计器 Text 与词条冲突）三个复核项，故先完成基础设施再进表现层契约</td></tr>
+</table>
+<table>
+<tr><th>Z 轮完成态</th><th>数量变化</th><th>对应章节</th></tr>
+<tr><td><code>Framework.Abstraction</code> 新增 IConfigStore / ILogService / IAuthService / ITraceStore</td><td>14 → <strong>18</strong> 个 .cs</td><td>第 2 节职责表（抽象层定义接口契约）、第 7 节契约表、11.6 W1–W6 接口契约层先例</td></tr>
+<tr><td><code>Framework.Core</code> 新增 ConfigStore / LogService / AuthService / TraceStore，CompositionRoot 注册 4 个单例</td><td>10 → <strong>14</strong> 个 .cs</td><td>3.2（Core = 组合根、对象注册表、事件总线、命令队列、状态字）、第 10 节横切、第 7 节组合根与生命周期</td></tr>
+<tr><td>全库 .cs 总数</td><td>25 → <strong>33</strong> 个 .cs</td><td>W / X / Y / Z 各轮累计；csproj 编译项与磁盘一一对应</td></tr>
+</table>
+<div class="warn"><strong>依赖方向裁决（Z 轮 K5，重要）</strong>：第 2 节原文「抽象层 可以引用 基础设施（日志、配置）」描述的是<strong>能力可达</strong>，不是让 <code>Framework.Abstraction</code> 去 <code>ProjectReference</code> 一个基础设施程序集——3.2 / 12 节定稿只有 9 个 csproj，没有 <code>Framework.Infrastructure</code>。本轮取「接口在抽象层、实现在 Core」，既让抽象层与全部上层按接口拿到日志 / 配置能力，又不破坏 <code>Core → Abstraction</code> 单向引用。若后续确要独立基础设施程序集，需先改 3.2 与 12 节并复核第 2 节依赖表，本轮不做。</div>
+<p class="small"><strong>本轮不做 / 仍不能确定</strong>：MES 实现、数据库、异常与联锁（归流程层）、五态状态机主循环、启动五阶段降级仿真、表现层 .cs，全部仍按 Q3 放最后；B17 / B27 全部数值、B34 安全、B5 授权、厂商 SDK 对 4.8 支持、EnC 实测、CSV 在大数据量下的性能阈值（K6 为推断）仍<strong>不能确定</strong>；<strong>真实编译未做</strong>（此前编译命令被执行环境 LOLBin 策略拦下，本轮未重试等价命令），不能确定有无编译告警。<br><strong>依据 / 引用源</strong>：Fly 2026-12-28 五问答复原文（1、A；2、接口契约 + 最小实现；3、固化；4、MES 先不做 / 权限和日志要做 / 暂时不做数据库 / 本体 csv 文件保存即可 / 检测 B11 的冲突 / 以 csv、json 文件为首要选择；5、先做接口契约）；v2.0 正式版第 2 / 3.2 / 3.3 / 7 / 8 / 10 / 11.5 / 11.8 / 13 / 14 节；本项目 9 个 csproj 的 <code>ProjectReference</code> 实测与 <code>Framework.Core</code> / <code>Framework.Abstraction</code> 现有源码。.NET Framework 4.8 BCL（<code>System.IO</code> / <code>lock</code> / CSV 文本）属通用工程常识，非检索结果。</p>
+
+<h3>11.10 AA1–AA7 表现层接口契约阶段：B43 / B5 拍板与契约落地（2026-12-28，Fly「全部按照推荐实现，sunnyUI可以用，许可我自行搞定」）</h3>
+<p>Fly 对上一轮 5 个澄清问题答复「全部按照推荐实现」，并追加「sunnyUI 可以用，许可我自行搞定」。本轮按硬规则 1 先同步三处文档，再落 4 类契约；<strong>只落接口契约与纯数据，不写实现</strong>（Z8 定调、Q3）。</p>
+<table>
+<tr><th>编号</th><th>裁决</th><th>基础判断 / 风险关联</th></tr>
+<tr><td>AA1 B43</td><td>取 ③ 两者都支持，按 Manifest 字段分派；<code>MountTarget</code> 枚举 Tab / Slot，Manifest 带 <code>SlotId</code> / <code>TargetPluginId</code>；4.6 表「是否允许私有页指定最小尺寸」一并定为<strong>允许</strong>，字段 <code>MinWidth</code> / <code>MinHeight</code>，0 表示不指定、不臆造数值</td><td>13 节 B43 倾向 ③ 转 <strong>Fly 确认</strong>；图 7 注「请确认」、图 6 注「待确认 B43」同步为已定稿。③ 需 <code>IViewSlot</code> 契约（4.6 表 ② 明写「要加 IViewSlot 契约」）</td></tr>
+<tr><td>AA2 落点</td><td>沿用 11.9 节 K5：<code>IPluginView</code> / <code>PluginManifest</code> / <code>ILocalization</code> / <code>IViewSlot</code> 放 <code>Framework.Abstraction</code>；<code>Framework.Localization</code> 只留实现与框架内置词条（3.2 单列项目保留，9 个 csproj 不变）</td><td>若把 <code>IPluginView</code> 放 UI.Shell，<code>CompositionRoot</code>（Core 不引用 UI.Shell）无法按接口注册 / 扫描，与 3.4 <code>ModuleCatalog</code> 扫描接口实现打架；<code>Abstraction</code> 无 ProjectReference，是最底层</td></tr>
+<tr><td>AA3 WinForms</td><td><code>Abstraction</code> <strong>不引用</strong> <code>System.Windows.Forms</code>；<code>IViewSlot.Container</code> 用 <code>object</code> 传递，UI 层自行转换为 <code>Control</code>（<code>ponytail:</code> 刻意简化，避免最底层沾 WinForms）；<code>IViewSlot</code> 仍放 Abstraction</td><td>4.6 表「Container = 宿主提供的容器控件（Panel 等）」；备选「放 UI.Shell」虽方向成立（UI.Standard → UI.Shell），但契约分散，故不取</td></tr>
+<tr><td>AA4 签名</td><td><code>IPluginView.OnStateChanged(RuntimeState state)</code>，复用 Y5 五态枚举、<strong>不新造</strong> <code>GlobalStateWord</code>（4.4 表该类型全文无定义）；其余按 4.4 表；4.4 表「能力」列 <code>GetService&lt;T&gt;</code> 等<strong>本轮不补进</strong> <code>IHostContext</code></td><td>守 Z 轮「IHostContext 签名不变」；<code>GlobalStateWord</code> 若新建属臆造</td></tr>
+<tr><td>AA5 边界</td><td>只落 4 类契约 .cs；<strong>不写实现类、不碰 UserControl / .resx / 设计器、不实现 PluginManager、不引入 SunnyUI</strong>；修图 7 注「待确认 B44」与 13 节 B44 已定（①+②）的内部不一致</td><td>B44 的「框架按控件名自动套词条」属宿主具体实现，按 Q3 放最后；Q3「具体实现放最后」不变</td></tr>
+<tr><td>AA6 B5</td><td>SunnyUI <strong>可用</strong>，许可由 Fly 自行搞定；B5 由「需复核」转 <strong>Fly 确认</strong>，第 14 节不再列为阻塞项</td><td>Fly 本轮追加原话；商用授权的具体条款仍由 Fly 处理，框架侧<strong>不能确定</strong>其细节，本阶段不引入第三方控件库（AA5）</td></tr>
+<tr><td>AA7 状态字上移</td><td><code>RuntimeState.cs</code> 由 <code>Framework.Core</code> <strong>上移</strong> <code>Framework.Abstraction</code>，命名空间改为 <code>Framework.Abstraction</code>，枚举取值不变</td><td>AA4 的必要推论：Y5 的 <code>RuntimeState</code> 原在 <code>Framework.Core</code>，若 <code>IPluginView</code>（Abstraction）直接引用会形成 <code>Abstraction → Core</code> 循环；<code>RuntimeData.cs</code> 已有 <code>using Framework.Abstraction;</code>，无需改动</td></tr>
+</table>
+<table>
+<tr><th>决策状态同步</th><th>原</th><th>现</th><th>依据</th></tr>
+<tr><td>0.2 Fly 确认</td><td>5</td><td><strong>7</strong>（+B43 / B5）</td><td>AA1 / AA6</td></tr>
+<tr><td>0.2 需复核</td><td>6</td><td><strong>4</strong>（剩 B17 / B27、B34、B46）</td><td>AA1 / AA6</td></tr>
+<tr><td>13 节 B5</td><td>需复核</td><td>Fly 确认</td><td>AA6</td></tr>
+<tr><td>13 节 B43</td><td>需复核</td><td>Fly 确认（③）</td><td>AA1</td></tr>
+</table>
+<table>
+<tr><th>AA 轮完成态</th><th>数量变化</th><th>对应章节</th></tr>
+<tr><td><code>Framework.Abstraction</code> 新增 IPluginView / PluginManifest / ILocalization / IViewSlot，上移 RuntimeState</td><td>18 → <strong>23</strong> 个 .cs</td><td>第 2 节职责表、4.4 / 4.5 / 4.6 / 4.7 节、11.9 节 K5</td></tr>
+<tr><td><code>Framework.Core</code> 移出 RuntimeState</td><td>14 → <strong>13</strong> 个 .cs</td><td>AA7；Core 其余 13 个 .cs 未改一行</td></tr>
+<tr><td>全库 .cs 总数</td><td>33 → <strong>37</strong> 个 .cs</td><td>新增 4 个契约 .cs；上移不增减总数</td></tr>
+<tr><td>UI.Shell / UI.Standard / Localization</td><td>均仍 <strong>0</strong> 个 .cs</td><td>AA5 只落契约；3 个 csproj 不动 Compile 项，仅 Localization 注释同步</td></tr>
+</table>
+<div class="warn"><strong>仍不能确定 / 本轮不做</strong>：B17 / B27 全部数值、B34 安全、B46 措辞歧义、B31 语言包格式（4.7 表仍标 <code>B31</code>）、SunnyUI 商用授权具体条款（由 Fly 自行处理）、厂商 SDK 对 4.8 支持、EnC 实测、<strong>真实编译有无告警</strong>（编译命令此前被执行环境 LOLBin 策略拦下，本轮未重试等价命令）。表现层窗体实现类、UserControl / .resx / 设计器、五态状态机主循环、启动五阶段降级仿真、驱动 / 流程实现仍按 Q3 放最后；<strong>PluginManager 已按 BB 轮阶段 A 落地（仅非窗体装配逻辑）</strong>。<br><strong>依据 / 引用源</strong>：Fly 2026-12-28「全部按照推荐实现，sunnyUI可以用，许可我自行搞定」及上一轮 5 个澄清问题与推荐；v2.0 正式版第 2 / 3.2 / 3.4 / 4.3 / 4.4 / 4.5 / 4.6 / 4.7 / 7 / 10 / 11.8 / 11.9 / 13 / 14 节、图 6 / 图 7；本项目 9 个 csproj 的 <code>ProjectReference</code> 实测与 <code>Framework.Abstraction</code> / <code>Framework.Core</code> 源码。</div>
+
+<h3>11.11 2026-12-28 BB 轮：阶段 A 插件发现与生命周期 + 多语言热重载裁决</h3>
+<p>Fly 授权「全部按照推荐先做一版出来，后续你自己可以做主的也可以先按照你的来，等框架彻底实现后按照我的节奏修改某处细节的时候我再接入」，并补充「多语言切换不需要热重载，强制要求客户重启后切换也是能接受的」。本轮按上一轮 5 个澄清问题与推荐一次做完阶段 A；<strong>能自主判断的实现细节按 ponytail 取最小可维护形态，需复核 / 不能确定的项一律不擅自拍板</strong>。</p>
+<table>
+<tr><th>编号</th><th>裁决</th><th>依据 / 风险关联</th></tr>
+<tr><td>BB1 阶段范围</td><td>只做 <code>ModuleCatalog</code> + <code>PluginManager</code>（阶段 A）：3.4 共用一套类型发现 + 4.4 表五阶段；<strong>不写窗体、不写词条实现</strong></td><td>多语言实现会连撞 B31 格式（4.7 表仍标 B31，不能确定）、B44 ② 命名约定、B38 偏好持久化，单独留下一阶段更干净；依据 3.4 / 4.4 / 11.10 AA5</td></tr>
+<tr><td>BB2 落点</td><td><code>ModuleCatalog</code> 放 <code>Framework.Core</code>；<code>PluginManager</code> 放 <code>Framework.UI.Shell</code>，<strong>9 个 csproj 结构不变</strong></td><td>3.4「流程步与页面共用一套 ModuleCatalog」、Core 是横切且被全部项目引用；Core 不引用 UI.Shell，Manager 放 Core 会反向依赖；<code>UI.Shell → Core</code> 方向已成立。依据 3.2 / 3.4 / 第 2 节依赖表与 9 个 csproj 实测</td></tr>
+<tr><td>BB3 发现程度</td><td><code>Find&lt;T&gt;()</code> 用 <code>AppDomain.CurrentDomain.GetAssemblies()</code> + <code>GetTypes()</code> 筛「可赋值、非抽象、非接口」，<strong>不调 <code>Assembly.LoadFrom</code></strong>；按 <code>PluginManifest.Enabled</code> 决定是否实例化（B21 双保险）；B36 只留 <code>Version</code> 字段比对、<strong>不臆造框架版本号</strong>；<code>Activator.CreateInstance</code> 不破坏 EnC</td><td>4.4 表「扫描指定目录下的程序集」与 3.4「从编译期已引用程序集扫描」字面冲突（v1.2 历史措辞），按 3.4 / B49① 取后者并同步 4.4 表；依据 3.4 / 3.5 / 4.4 节、B21 / B36 / B49</td></tr>
+<tr><td>BB4 不碰边界</td><td>B31 语言包格式 / B44 ② 控件命名约定 / B38 偏好持久化<strong>一律不碰</strong>；<code>PluginManager</code> 装配时只调 <code>IPluginView.ApplyLanguage()</code>（契约已有），不做控件树遍历、不做内置词条、不做偏好持久化</td><td>4.6 / 4.7 节、13 节 B31 / B38 / B44、11.10 AA5；B38 会碰 Z 轮 <code>IConfigStore</code></td></tr>
+<tr><td>BB5 控件注入边界</td><td>本轮<strong>只做非窗体装配逻辑</strong>（发现 / 校验 / 生命周期调度与事件接线）；<code>IViewSlot.Container</code> 强转 <code>Control</code> 与 <code>Dock=Fill</code> 注入留「宿主窗体实现」阶段，<strong>不引入 SunnyUI</strong>（B5 已由 Fly 确认可用，许可自行搞定）</td><td><code>Framework.UI.Shell.csproj</code> 已引用 WinForms / Drawing，技术上可做，但一碰控件基类就连带设计器 .resx / 主题资源 / B5 具体版本；<code>IPluginView.Dispose()</code> 未继承 IDisposable，停用卸载须显式调用；「退订失败要记日志」复用 <code>ILogService</code>。依据 AA3、4.4 / 4.6 节、B5</td></tr>
+<tr><td>BB6 FlowManager 冲突</td><td>4.4 表「挂载激活 → 注册到 FlowManager」与 <code>Framework.FlowEngine</code> 目前 <strong>0 个 .cs</strong> 冲突：本轮<strong>不臆造 FlowManager 类型</strong>，挂载阶段只做 UI 插件生命周期，注册动作留待 FlowEngine 落地；4.4 表已加留痕</td><td>3.3 启动五阶段归 FlowManager、5.2 表 <code>StateMachine(...)</code>；Q3「具体实现放最后」；依据 3.3 / 4.4 / 5.2 节、11.10 节</td></tr>
+<tr><td>BB7 多语言热重载</td><td>Fly 明确「不需要热重载，强制要求客户重启后切换也是能接受的」→ <strong>B31 修订为「混合词条 + 启动时选定语言，换语言改配置后重启生效」并转 Fly 确认</strong>（0.2 决策状态 7→8 / 38→37）；<code>ILocalization</code> 契约<strong>签名一个成员都不改</strong>，<code>LanguageChanged</code> 事件能力保留但不主动广播；<code>ApplyLanguage()</code> 启动时 / 挂载时调用一次</td><td>4.7 节标题、图 8、4.7 成员表与 6 步切换表、4.4 契约表、4.5 P09 行、13 节 B31 行同步修订；B47「放弃运行时不重启换插件 / 换项目 / 热替换」与之呼应。<strong>B31 语言包具体格式仍不能确定</strong>，未臆造</td></tr>
+</table>
+<table>
+<tr><th>冲突 / 留痕</th><th>处理</th></tr>
+<tr><td>3.4「从已引用程序集扫描」vs 4.4 表「扫描指定目录」（v1.2 历史措辞）</td><td>按 3.4 / B49① 取前者，4.4 表「发现」行已改写（BB3）</td></tr>
+<tr><td>4.4 表「注册到 FlowManager」vs FlowEngine 0 个 .cs</td><td>不臆造类型，留占位与留痕（BB6）</td></tr>
+<tr><td>B31「运行时切换不重启」vs Fly「重启后切换可接受」</td><td>B31 修订并转 Fly 确认，4.7 全节与图 8 同步（BB7）；<code>ILocalization.cs</code> 仅注释同步、接口签名不变</td></tr>
+<tr><td>4.4 表 <code>ApplyLanguage()</code>「响应 LanguageChanged」</td><td>改为「启动时 / 挂载时调用一次」，与 BB7 一致</td></tr>
+</table>
+<table>
+<tr><th>BB 轮完成态</th><th>数量变化</th><th>对应章节</th></tr>
+<tr><td><code>Framework.Core</code> 新增 <code>ModuleCatalog.cs</code></td><td>13 → <strong>14</strong> 个 .cs</td><td>3.4 / B49① / B21；BB2 / BB3</td></tr>
+<tr><td><code>Framework.UI.Shell</code> 新增 <code>PluginManager.cs</code></td><td>0 → <strong>1</strong> 个 .cs</td><td>4.4 表五阶段、图 5；BB2 / BB5 / BB6</td></tr>
+<tr><td><code>Framework.Abstraction</code></td><td>仍 <strong>23</strong> 个 .cs（仅 <code>ILocalization.cs</code> / <code>IPluginView.cs</code> 注释同步）</td><td>BB7：契约签名不变</td></tr>
+<tr><td>全库 .cs 总数</td><td>37 → <strong>39</strong> 个 .cs</td><td>2 个 csproj 各加 1 个 Compile 项，9 个 csproj 结构不变</td></tr>
+<tr><td>0.2 决策状态</td><td>Fly 确认 7→<strong>8</strong>、按倾向定 38→<strong>37</strong>、需复核仍 <strong>4</strong></td><td>B31 转 Fly 确认（BB7）</td></tr>
+</table>
+<div class="warn"><strong>仍不能确定 / 本轮不做</strong>：B31 语言包具体格式、B44 ② 控件命名约定、框架版本号（B36）、<code>IFlow</code> / FlowManager 具体签名、SunnyUI 商用授权具体条款、B17 / B27 数值、B34 安全、B46 措辞歧义、厂商 SDK 对 4.8 支持、EnC 实测、<strong>真实编译有无告警</strong>（编译命令此前被执行环境 LOLBin 策略拦下，本轮未重试等价命令）。窗体实现类、UserControl / .resx / 设计器、<code>ILocalization</code> 实现与内置词条、PluginManager 的 Control 强转与 Dock 注入、五态状态机主循环、启动五阶段降级仿真、驱动 / 流程实现按 Q3 与 BB5 / BB6 放后。<br><strong>依据 / 引用源</strong>：Fly 2026-12-28「全部按照推荐先做一版出来，后续你自己可以做主的也可以先按照你的来」及「多语言切换不需要热重载，强制要求客户重启后切换也是能接受的」、上一轮 5 个澄清问题与推荐；v2.0 正式版第 0.2 / 2 / 3.2 / 3.3 / 3.4 / 3.5 / 4.4 / 4.5 / 4.6 / 4.7 / 5.2 / 13 / 14 节、图 8；本项目 9 个 csproj 的 <code>ProjectReference</code> 实测与 37 个 .cs 源码统计。</div>
+
+<h3>11.12 2026-12-28 CC 轮：流程层契约、五态骨架与 FlowManager 调度</h3>
+<p>Fly 授权「后续你自己可以做主的也可以先按照你的来，等框架彻底实现后按照我的节奏修改某处细节的时候我再接入」，本轮按该授权与上一轮公布的自主推进路线，一次做完 <code>Framework.FlowEngine</code> 阶段。<strong>范围严格取第 5 节既有契约表，能自主判断的签名细节按 ponytail 取最小可维护形态并标注工程推断；需复核 / 不能确定的项一律不擅自拍板</strong>。本轮未新增需复核项，0.2 决策状态仍为 Fly 确认 8 / 按倾向定 37 / 需复核 4。</p>
+<table>
+<tr><th>编号</th><th>裁决</th><th>依据 / 风险关联</th></tr>
+<tr><td>CC1 阶段范围</td><td>只做 <code>Framework.FlowEngine</code> 的<strong>第 5 节契约 + 五态骨架 + 调度器</strong>：7 个 .cs；不做驱动适配器、项目流程步实现、启动五阶段降级仿真、窗体实现</td><td>Q3「具体实现放最后」；B3 降级仿真依赖驱动具体实现，提前写违反第 2 节依赖方向；依据 3.2 / 3.3 / 5 / 11.11 节</td></tr>
+<tr><td>CC2 落点</td><td>7 个 .cs 全放 <code>Framework.FlowEngine</code>，<strong>9 个 csproj 结构不变</strong>；<code>IFlow</code> 不放 <code>Framework.Abstraction</code></td><td>3.2 把 FlowManager / StationFlow / 五态状态机 / WaitFor / 交接区归本层；X3「门面归 <code>Framework.FlowEngine</code> 落点」；<code>UI.Shell → FlowEngine</code> 与 <code>UI.Standard → FlowEngine</code> 引用方向已成立，无需像 AA7 那样上移；依据 3.2 / 7 / 11.7 节与 9 个 csproj 实测</td></tr>
+<tr><td>CC3 门面归属</td><td><code>IFlow</code> 由 <code>FlowManager</code> 实现（流程层对外的唯一门面）；<code>Load(object definition)</code> 参数类型<strong>文档只给名字未给签名</strong>，用 <code>object</code> 占位、只记日志不解析</td><td>5.1 表「IFlow：流程层对外的唯一门面」、5.2 表「FlowManager：唯一调度者」、X3 不复刻门面；流程定义格式与版本号校验归 B7，<strong>格式不能确定</strong>，臆造解析逻辑会违反规则 2 与 ponytail。依据 5.1 / 5.2 / 11.7 节、B7</td></tr>
+<tr><td>CC4 契约类型口径</td><td><code>StepResult</code> 与 <code>IStep</code> 同文件、<code>MaterialStatus</code> 与 <code>MaterialContext</code> 同文件（沿用 <code>AxisConfig</code>/<code>AxisDriveType</code>、<code>PluginManifest</code>/<code>MountTarget</code> 既有风格）；<code>IStep.Timeout</code> 用 <code>int</code>，<strong>单位与一切数值属 B17/B27 留白，本轮不臆造</strong>；<code>IStepContext.CancelToken</code> 取 BCL <code>System.Threading.CancellationToken</code>（stdlib 优先且与文档成员名一致）</td><td>5.1 表只给成员名不给类型；<code>Recipe</code> 用 <code>object</code> 占位、<code>Alarm</code> 作转发 <code>ILogService.Alarm</code> 的动作，两处属<strong>工程推断，文档未给签名</strong>，已在接口注释标明；依据 5.1 / 5.5 节、B17/B27、硬规则 4</td></tr>
+<tr><td>CC5 工步上下文</td><td><code>StationFlow</code> 自身实现 <code>IStepContext</code>，<code>Execute(this)</code> 注入，<strong>不新造 StepContext 类</strong>；6 个钩子（OnInit / OnStart / OnTick / OnPause / OnReset / OnFault）为 virtual 空实现；<code>WaitFor</code> 记起始时刻 + 每扫描判定一次，<strong>绝不 Thread.Sleep / Application.DoEvents</strong></td><td>5.2 成员表「OnInit / OnStart / OnTick / OnPause / OnReset / OnFault：框架定义钩子，项目按需覆写」；第 6 节「延时块必须非阻塞」、第 11 节「UI 线程不读卡」、8 节参考 Demo 的 <code>while + Thread.Sleep + DoEvents</code> 冲突；ponytail 不写未被要求的抽象</td></tr>
+<tr><td>CC6 五态状态机</td><td>主循环落 <code>StationFlow</code>，转换条件按 5.1 表；<code>Manual</code> 为旁路不进状态字（Y5）；<code>LocalState</code>（状态字 / 当前步 / 循环计数 / 过程数据）与 <code>MaterialContext</code>（5.5 表字段）按 5.2 / 5.5 表落</td><td>5.1 表状态转换、5.2 表 StateMachine 与 LocalState / MaterialContext、图 9 / 图 12、11.8 节 Y5；状态汇总「最高级」优先级属<strong>工程推断</strong>（CC8 标注），未编造数值</td></tr>
+<tr><td>CC7 统一 tick</td><td><code>FlowManager : IFlow, IWorkerLoop</code>，<code>Name = "FlowScan"</code>；<code>DoWork()</code> 每轮：按 T3 读 <code>RuntimeFlags.EstopInterlock</code> 收尾 → 消费 <code>CommandQueue</code> 一条命令 → 依次 <code>flow.Tick()</code> → 状态汇总写 <code>RuntimeData.State</code> 与 <code>EventBus.Publish</code></td><td>11.2 节线程域表与 V1–V7 白名单固定 5 个名字含 <code>FlowScan</code>；11.5 V6 队列不自带消费线程、线程归 ThreadManager；第 9 节 T3「急停只置联锁标志、由流程层收尾」与 Estop 表「所有 StationFlow 进 Fault → 输出安全态 → 记报警，必记含触发前后各流程当前步」；5.2 表「状态汇总 → 事件总线」、图 12。<strong>命令字符串取值属工程推断（文档未给命令字典）</strong>，已在代码注释标明</td></tr>
+<tr><td>CC8 交接区</td><td>合并为 <code>FlowManager</code> 私有字典 + <code>Request</code> / <code>Acknowledge</code> 两方法，<strong>不新开文件</strong>；SN 绑定、防重防丢按 5.5 表；状态汇总「Fault &gt; Resetting &gt; Pause &gt; Auto &gt; Idle」优先级属<strong>工程推断</strong>，已标注</td><td>5.5 图 12 交接区 Req / Ack、5.2 表「物料路由：交接区管理、SN 绑定、上下游握手、防重防丢」；ponytail 最少文件；依据 5.2 / 5.5 节</td></tr>
+<tr><td>CC9 BB6 阻塞解除</td><td><code>FlowManager</code> 类型已落地，但 4.4 表「注册到 FlowManager」的<strong>接线</strong>属 3.3 启动五阶段（宿主 <code>Program.Main</code> 注册流程与页面），按 Q3 放最后；本轮<strong>不改 <code>PluginManager</code></strong>，4.4 表已同步留痕</td><td>3.3「启动五阶段与停止 / 复位协调由 FlowManager 统一负责」、11.11 节 BB6、Q3；接线需 <code>CompositionRoot.Register</code>（在 Core，不引用 FlowEngine），由宿主侧完成；依据 3.3 / 4.4 / 11.11 节</td></tr>
+<tr><td>CC10 决策状态</td><td>0.2 决策状态<strong>不变</strong>（Fly 确认 8 / 按倾向定 37 / 需复核 4）；本轮无新 B 项确认、未触碰 B17/B27 / B34 / B46 三个需复核项</td><td>全部裁决取第 5 节既有契约与已定稿项，未拍板任何需复核决策；依据 0.2 / 13 / 14 节</td></tr>
+</table>
+<table>
+<tr><th>冲突 / 留痕</th><th>处理</th></tr>
+<tr><td>5.1 表 <code>IFlow</code> / <code>IStepContext</code> 只给成员名、不给参数与返回类型</td><td>按 4.8 BCL 常规与既有骨架风格补最小签名，<code>Load</code> / <code>Recipe</code> 用 <code>object</code> 占位、<code>Alarm</code> 作动作，全部在代码注释标明「工程推断，文档未给签名」（CC3 / CC4）</td></tr>
+<tr><td>4.4 表「注册到 FlowManager」vs BB6 时 FlowEngine 0 个 .cs</td><td>FlowManager 类型已由 CC 轮落地，阻塞解除；实际接线归 3.3 启动五阶段，按 Q3 留后（CC9）</td></tr>
+<tr><td>3.3 启动五阶段归 FlowManager vs FlowEngine 落地程度</td><td>本轮只落统一 tick 与门面转发，不实现「载入配置 → 驱动逐卡降级 → 注册流程 → OnInit → 就绪检查」五阶段编排（依赖驱动实现），按 Q3 留后（CC1 / CC9）</td></tr>
+<tr><td>参考 Demo 的阻塞等待 vs 第 6 节非阻塞</td><td><code>WaitFor</code> 每扫描判定一次、超时进 Fault，不 Sleep / 不 DoEvents（CC5），与 8 节冲突分析一致</td></tr>
+</table>
+<table>
+<tr><th>CC 轮完成态</th><th>数量变化</th><th>对应章节</th></tr>
+<tr><td><code>Framework.FlowEngine</code> 新增 7 个 .cs</td><td>0 → <strong>7</strong> 个 .cs</td><td>5.1 / 5.2 / 5.5 节；CC1–CC8</td></tr>
+<tr><td><code>Framework.Abstraction</code> / <code>Framework.Core</code> / 其余 6 个项目</td><td>仍 <strong>23 / 14 / 1 / 0 / 0 / 0 / 0</strong> 个 .cs，<strong>本轮未改任何已有 .cs</strong></td><td>CC2：9 个 csproj 结构不变</td></tr>
+<tr><td>全库 .cs 总数</td><td>39 → <strong>46</strong> 个 .cs</td><td>仅 <code>Framework.FlowEngine.csproj</code> 加 7 个 Compile 项并改注释</td></tr>
+<tr><td>0.2 决策状态</td><td>Fly 确认 <strong>8</strong> / 按倾向定 <strong>37</strong> / 需复核 <strong>4</strong>，不变</td><td>CC10</td></tr>
+</table>
+<div class="warn"><strong>仍不能确定 / 本轮不做</strong>：B17 / B27 全部数值（本轮一个数字都没编）、B34 安全、B46 措辞歧义、流程定义格式与版本号校验（B7）、命令字典具体取值（CC7 为工程推断）、状态汇总优先级（CC8 为工程推断）、<code>IStepContext</code> 的 <code>Recipe</code> / <code>Alarm</code> 具体形态（CC4 为工程推断）、B31 语言包具体格式、B44 ② 控件命名约定、框架版本号（B36）、SunnyUI 商用授权条款、厂商 SDK 对 4.8 支持、EnC 实测、<strong>真实编译有无告警</strong>（编译命令此前被执行环境 LOLBin 策略拦下，本轮未重试等价命令）。驱动适配器、项目流程步实现、五阶段编排与降级仿真、宿主窗体、<code>ILocalization</code> 实现与内置词条、PluginManager 的 Control / Dock 注入与 BB6 接线，按 Q3 与 CC1 / CC9 放后。<br><strong>依据 / 引用源</strong>：Fly 2026-12-28「好的，继续做」及上一轮「全部按照推荐先做一版出来，后续你自己可以做主的也可以先按照你的来」授权；v2.0 正式版第 0.2 / 2 / 3.2 / 3.3 / 5.1 / 5.2 / 5.3 / 5.5 / 6 / 7 / 8 / 9 / 10 / 11.2 / 11.5 / 11.7 / 11.8 / 11.11 / 13 / 14 节、图 9 / 图 10 / 图 12；本项目 9 个 csproj 的 <code>ProjectReference</code> 实测与 39 个 .cs 源码统计。.NET Framework 4.8 BCL（<code>System.Threading.CancellationToken</code> / <code>DateTime</code> / <code>Func&lt;bool&gt;</code>）属通用工程常识，非检索结果。</div>
+
+<h3>11.13 2026-12-29 DD 轮：功能块层标准块库 + ILocalization 最小实现（含卡点留痕）</h3>
+<p>Fly「继续做，汇报卡点」。按上一轮自主推进授权与依赖顺序，本轮做 <code>Framework.Blocks</code>（第 6 节功能块层契约与标准块库初版）与 <code>Framework.Localization</code>（<code>ILocalization</code> 最小实现），并把不能自主拍板的项单列为卡点。<strong>9 个 csproj 结构不变，0.2 决策状态不变（8 / 37 / 4），未改任何已有 .cs</strong>。</p>
+<table>
+<tr><th>编号</th><th>裁决</th><th>依据 / 风险关联</th></tr>
+<tr><td>DD1</td><td>范围：第 6 节契约 + 标准块库初版 + <code>ILocalization</code> 最小实现；不写窗体、不写驱动、不做启动五阶段编排</td><td>第 6 节「进初版」栏、4.7 节成员表；Q3「具体实现放最后」；上一轮公布的自主推进路线</td></tr>
+<tr><td>DD2</td><td><code>IFunctionBlock</code> / <code>BlockContext</code> / <code>BlockResult</code> / <code>BlockOutcome</code> 全部放 <code>Framework.Blocks</code>，<strong>不上移 Abstraction</strong></td><td>3.2 把 <code>IFunctionBlock</code> 归 Blocks；图 13「统一契约 IFunctionBlock」；<code>FlowEngine → Blocks → Core → Abstraction</code> 引用方向已成立（本项目 9 个 csproj 实测），上移会破坏 3.2 归属表</td></tr>
+<tr><td>DD3</td><td><code>FunctionBlockBase</code> 为薄基类，只承载 <code>BlockId</code> / <code>Parameters</code> / <code>Reset()</code> / <code>IsStateless</code> 的公共字段与参数读取辅助，不引入层级</td><td>第 6 节成员表；<code>ponytail:</code> 消除 7 个块的重复样板，不写「以后用得上」的抽象</td></tr>
+<tr><td>DD4</td><td><code>BlockContext</code> 提供 <code>DateTime Now</code>（虚拟时钟单测）、<code>Func&lt;bool&gt; Condition</code>、<code>double Value</code>、<code>bool Signal</code>；<code>BlockResult</code> 含 <code>BlockOutcome</code>（未完成 / 完成 / 超时 / 异常）与 <code>object Value</code>（纯函数块输出）</td><td>第 6 节「有状态块可用虚拟时钟单测」「Execute(BlockContext) → BlockResult，返回未完成 / 完成 / 超时 / 异常」；<strong>具体成员签名文档未给，属工程推断</strong>，已在代码注释标明</td></tr>
+<tr><td>DD5</td><td>初版块按「进初版」栏取 7 个：<code>DelayBlock</code> / <code>WaitUntilBlock</code> / <code>CompareBlock</code> / <code>EdgeBlock</code> / <code>DebounceBlock</code> / <code>RetryBlock</code> / <code>ToleranceBlock</code>；数据转换类以无状态静态 <code>DataConvert</code> 提供，通讯辅助类可选不做、<strong>不写具体协议</strong></td><td>第 6 节分类表「建议 Delay / WaitUntil 先进、数据转换全进、比较 / 边沿 / 去抖先进、重试 / 公差先进」；<code>ponytail:</code> 纯函数不为凑契约套 Execute 壳，可脱离硬件单测即可</td></tr>
+<tr><td>DD6</td><td>所有有状态块记起始时刻 + 每扫描判定一次，<strong>绝不 <code>Thread.Sleep</code> / <code>Application.DoEvents</code></strong>；延时毫秒、超时、上下限、次数、间隔一律从 <code>Parameters</code> 读，参数缺失只返回安全默认值，<strong>不写死任何业务数值</strong></td><td>第 6 节硬约束与图 13；8 节参考 Demo 阻塞轮询冲突分析；B17 / B27 数值留白（第 14 节）；A5 落点</td></tr>
+<tr><td>DD7</td><td><code>LocalizationService</code> 落 <code>Framework.Localization</code>，实现 <code>ILocalization</code> 全部 8 个成员；词条由 <code>Load(culture, entries)</code> 显式灌入，<strong>不解析任何语言包文件格式</strong>；默认语言取 <code>CultureInfo.CurrentCulture.Name</code>（BCL 实测值）；缺词条回退默认语言并 <code>Warn</code>、返回空串，不把 Key 显示给操作员；BB7 本版不主动广播 <code>LanguageChanged</code></td><td>4.7 节成员表与步 2 / 3；BB7（11.11 节）「启动时选定、重启生效、不做热重载」；<strong>B31 语言包具体格式不能确定</strong>，故只留可替换装载点，格式解释权留给 Fly 后续接入（上一轮预告口径）</td></tr>
+<tr><td>DD8</td><td><strong>依赖方向裁决（本轮卡点）</strong>：<code>Framework.Core</code> 的 <code>CompositionRoot</code> <strong>不注册</strong>块实例与 <code>LocalizationService</code>——<code>Core</code> 不引用 <code>Blocks</code> / <code>Localization</code>（反向才成立），注册会形成循环引用；装配时机归 3.3 启动五阶段，按 Q3 留后</td><td>本项目 9 个 csproj 的 <code>ProjectReference</code> 实测：<code>Blocks → Core</code>、<code>Localization → Abstraction / Core</code>；3.3 启动五阶段、3.4 <code>ModuleCatalog</code>；与 X2 / AA7 上移先例的区别是：这里是<strong>实现类注册</strong>而非类型可见性，上移不能解决</td></tr>
+<tr><td>DD9</td><td>0.2 决策状态不变（Fly 确认 <strong>8</strong> / 按倾向定 <strong>37</strong> / 需复核 <strong>4</strong>）；B17 / B27 数值一个都没编</td><td>本轮无新决策、无复核项拍板；第 14 节数值留白</td></tr>
+<tr><td>DD10</td><td><strong>卡点清单</strong>：B31 语言包格式、B44 ② 控件命名约定、B36 框架版本号、B5 商用授权具体条款、B17 / B27 全部数值、B34 安全、B46 措辞歧义、启动五阶段装配与降级仿真、驱动适配器与项目流程步、真实编译有无告警</td><td>见本节末 warn 与第 14 节；上述均<strong>不能确定或按 Q3 留后</strong>，本轮不擅自拍板</td></tr>
+</table>
+<table>
+<tr><th>冲突 / 留痕</th><th>处理</th></tr>
+<tr><td>第 6 节「只依赖框架 Core 的类型」vs <code>Blocks.csproj</code> 只引用 <code>Framework.Core</code></td><td>本轮 Blocks 代码只用 BCL 与自身类型，连 Abstraction 的传递引用都不使用；依赖面比约束更窄，留痕说明（DD2）</td></tr>
+<tr><td>第 6 节「统一契约 IFunctionBlock」vs 数据转换类做成静态 <code>DataConvert</code></td><td>纯函数块无状态、可脱离硬件单测，按 <code>ponytail:</code> 不套 Execute 壳；若 Fly 后续要求全部块走同一契约，按自己节奏接入改细节（DD5）</td></tr>
+<tr><td>4.7 节步 4「事件总线广播 LanguageChanged」/ 步 6「持久化偏好」vs BB7 不做热重载</td><td>11.11 节 BB7 已把 4.7 切换表修订为启动时选定、重启生效；本轮 <code>SetCulture</code> 保留事件能力但<strong>不主动广播</strong>、不碰 <code>IConfigStore</code>（B38 偏好持久化归启动阶段，按 Q3 留后）</td></tr>
+<tr><td>3.3 启动五阶段「注册流程与页面」vs DD8 不注册</td><td>类型已落地、装配未接线，属 Q3 与 CC9 同一留痕；<code>ModuleCatalog</code> 可发现 <code>IFunctionBlock</code> 实现，但实例化 / 装载仍归启动阶段</td></tr>
+</table>
+<table>
+<tr><th>DD 轮完成态</th><th>数量变化</th><th>对应章节</th></tr>
+<tr><td><code>Framework.Blocks</code> 新增 6 个 .cs</td><td>0 → <strong>6</strong> 个 .cs</td><td>第 6 节 / 图 13；DD2–DD6</td></tr>
+<tr><td><code>Framework.Localization</code> 新增 1 个 .cs</td><td>0 → <strong>1</strong> 个 .cs</td><td>4.7 节；DD7</td></tr>
+<tr><td>其余 7 个项目</td><td>仍 <strong>23 / 14 / 7 / 1 / 0 / 0 / 1</strong> 个 .cs，<strong>本轮未改任何已有 .cs</strong></td><td>DD8：组合根不注册，避免循环引用</td></tr>
+<tr><td>全库 .cs 总数</td><td>46 → <strong>53</strong> 个 .cs</td><td>2 个 csproj 各加 Compile 项并改注释，9 个 csproj 结构不变</td></tr>
+<tr><td>0.2 决策状态</td><td>Fly 确认 <strong>8</strong> / 按倾向定 <strong>37</strong> / 需复核 <strong>4</strong>，不变</td><td>DD9</td></tr>
+</table>
+<div class="warn"><strong>仍不能确定 / 卡点（DD10）</strong>：B31 语言包具体格式、B44 ② 控件命名约定、B36 框架版本号、B5 SunnyUI 商用授权具体条款、B17 / B27 全部数值、B34 安全、B46 措辞歧义、厂商 SDK 对 4.8 支持、EnC 实测、<strong>真实编译有无告警</strong>（编译命令此前被执行环境 LOLBin 策略拦下，本轮未重试等价命令）。<code>BlockContext</code> / <code>BlockResult.Value</code> / 参数名与块输出形态属<strong>工程推断</strong>（文档未给签名），已在代码注释标明；延时 / 超时 / 上下限 / 次数 / 间隔<strong>一个具体数值都没写死</strong>。启动五阶段装配与降级仿真、驱动适配器、项目流程步、宿主窗体、内置词条与控件树套词条、BB6 接线，按 Q3 与 DD8 放后。<br><strong>依据 / 引用源</strong>：Fly 2026-12-29「继续做，汇报卡点」及 2026-12-28「全部按照推荐先做一版出来，后续你自己可以做主的也可以先按照你的来」授权；v2.0 正式版第 0.2 / 3.2 / 3.3 / 3.4 / 4.7 / 6 / 8 / 10 / 11.2 / 11.11 / 11.12 / 13 / 14 节、图 13；本项目 9 个 csproj 的 <code>ProjectReference</code> 实测与 46 个 .cs 源码统计。.NET Framework 4.8 BCL（<code>DateTime</code> / <code>Func&lt;bool&gt;</code> / <code>CultureInfo</code> / <code>BitConverter</code>）属通用工程常识，非检索结果。</div>
+
+<h2>12. 目录与制品建议汇总</h2>
+<p>以第 3.2 节的解决方案结构为准。历史稿里 v1.0 第 9 节、v1.1 第 8 节、v1.2 第 7 节、v1.3 第 6 节的目录建议中，涉及「独立 Flows.dll / Views.dll / 宿主 exe 反射加载」的部分已随 B45 / B30 作废；模块划分（Core / Abstraction / Drivers / Blocks / FlowEngine / UI.Shell / UI.Standard / Localization）保留。</p>
+
+<h2>13. 决策总表 B1–B49（全量固化）</h2>
+<p class="small">绿底 = Fly 原话确认；黄底 = 需复核（第 14 节）；其余 = 本轮授权按倾向 / 默认定稿。</p>
+<table>
+<tr><th>编号</th><th>定稿结论</th><th>依据</th><th>备注</th></tr>
+<tr><td>B1</td><td>先锁 3C 非标，不追求全行业通用</td><td><span class="def">按倾向定</span></td><td>—</td></tr>
+<tr><td>B2</td><td>组合根 + 单例生命周期（保留「一次建好、其他线程直接拿」的效果）</td><td><span class="def">按倾向定</span></td><td>—</td></tr>
+<tr><td>B3</td><td>驱动初始化失败 → 降级仿真 + 报警，拒绝自动启动但 UI 要能起来</td><td><span class="def">按倾向定</span></td><td>—</td></tr>
+<tr class="done"><td>B4</td><td>.NET Framework 4.8</td><td><span class="ok">Fly 确认</span></td><td>Fly 原话确认</td></tr>
+<tr class="done"><td>B5</td><td>SunnyUI 可用（Fly 2026-12-28 确认，许可自行搞定）</td><td><span class="ok">Fly 确认</span></td><td>商用授权具体条款由 Fly 自行处理，框架侧不再阻塞；本阶段按 AA5 不引入第三方控件库</td></tr>
+<tr><td>B6</td><td>③ 混合：内置功能块配置化编排 + 特殊逻辑写 C# 自定义块（与 B20 / B39 同议题，一次收口）</td><td><span class="def">按倾向定</span></td><td>—</td></tr>
+<tr><td>B7</td><td>要版本号；签名按客户管控强度，默认不做</td><td><span class="def">按倾向定</span></td><td>—</td></tr>
+<tr><td>B8</td><td>配方开放、点位表受控，都留修改日志</td><td><span class="def">按倾向定</span></td><td>—</td></tr>
+<tr class="done"><td>B9</td><td>软件与硬件串联；急停 / 启停按钮映射 DI，v1.2 扩为 SignalMap DI/DO 双向</td><td><span class="ok">Fly 确认</span></td><td>Fly 原话确认</td></tr>
+<tr><td>B10</td><td>暂停可断点续跑；急停后必须复位重来</td><td><span class="def">按倾向定</span></td><td>—</td></tr>
+<tr class="done"><td>B11</td><td>配置用 JSON 文件、过程数据用 CSV 文件；SQLite / MySQL 等数据库暂不启用，量大再评估</td><td><span class="ok">Fly 确认</span></td><td>2026-12-28 Z 轮按 Fly 五问答复<strong>固化</strong>，原倾向值「过程数据用 SQLite」作废；B11 冲突检测见 11.9 节</td></tr>
+<tr><td>B12</td><td>三级权限（操作员 / 工程师 / 管理员），强制 IO 与补传受控</td><td><span class="def">按倾向定</span></td><td>—</td></tr>
+<tr><td>B13</td><td>仿真驱动进初版</td><td><span class="def">按倾向定</span></td><td>—</td></tr>
+<tr><td>B14</td><td>日志按天滚动、保留周期可配</td><td><span class="def">按倾向定</span></td><td>—</td></tr>
+<tr><td>B15</td><td>MES 做成可选插件，接口留在抽象层</td><td><span class="def">按倾向定</span></td><td>—</td></tr>
+<tr><td>B16</td><td>通用层只显示原始帧；报文解析做成可插拔解析器</td><td><span class="def">按倾向定</span></td><td>—</td></tr>
+<tr class="review"><td>B17</td><td>数值留白：扫描周期 / IO 采集周期等具体值不给定，等硬件与实时性要求</td><td><span class="tbd">需复核</span></td><td>不能确定</td></tr>
+<tr class="done"><td>B18</td><td>接法 B：安全继电器硬切伺服 / 机器人 STO + 辅助触点 DI 反馈 + 软件急停 DO</td><td><span class="ok">Fly 确认</span></td><td>Fly 原话确认</td></tr>
+<tr><td>B19</td><td>单 sln 多 csproj 编译期引用（按 B45 = ①）；原「形态 A 框架宿主 exe 反射加载 DLL」作废</td><td><span class="def">按倾向定</span></td><td>重新打开后按 B45 收口</td></tr>
+<tr><td>B20</td><td>C# 源码工步 + 功能块配置化编排；不再以「类库 DLL」为制品形态</td><td><span class="def">按倾向定</span></td><td>随 B45 / B39 改写</td></tr>
+<tr><td>B21</td><td>接口扫描 + 配置登记双保险；「扫描」限于已加载程序集内发现类型，不加载文件</td><td><span class="def">按倾向定</span></td><td>随 B45 / B49 收口</td></tr>
+<tr><td>B22</td><td>按项目配置选，默认流水线交接</td><td><span class="def">按倾向定</span></td><td>—</td></tr>
+<tr><td>B23</td><td>工位数量启动时按配置固定，运行中不变</td><td><span class="def">按倾向定</span></td><td>—</td></tr>
+<tr><td>B24</td><td>配置里写显式依赖列表，启动校验无环</td><td><span class="def">按倾向定</span></td><td>—</td></tr>
+<tr><td>B25</td><td>四次握手；异常时挂起待人工确认，不自动判定物料归属</td><td><span class="def">按倾向定</span></td><td>—</td></tr>
+<tr><td>B26</td><td>单步粒度 = 按流程步，与调试页「当前步」一致</td><td><span class="def">按倾向定</span></td><td>—</td></tr>
+<tr class="review"><td>B27</td><td>数值留白：去抖 / 有效电平 / 周期等不给定</td><td><span class="tbd">需复核</span></td><td>不能确定</td></tr>
+<tr><td>B28</td><td>③ 统一占位不区分，同时保留 ① 带灯按钮指示灯、② HMI 软按钮等效输出 的 DO 占位</td><td><span class="def">按倾向定</span></td><td>与 B9 的 DI 输入并存，两侧占位都留</td></tr>
+<tr class="done"><td>B29</td><td>清单勾选 + 不做可视化设计器 + 私有页 VS 设计器拖拽</td><td><span class="ok">Fly 确认</span></td><td>Fly 原话确认</td></tr>
+<tr><td>B30</td><td>不单独打 Views.dll，私有页编进 Device 项目程序集</td><td><span class="def">按倾向定</span></td><td>随 B45 收口</td></tr>
+<tr class="done"><td>B31</td><td>混合（框架内置词条 + 项目外挂语言包）+ <strong>启动时选定语言，换语言改配置后重启生效，不做运行时热重载</strong></td><td><span class="ok">Fly 确认</span></td><td>2026-12-28 BB7 按 Fly 原话「不需要热重载，强制要求客户重启后切换也是能接受的」修订，原「运行时切换不重启」作废；<code>ILocalization</code> 契约签名不变，<code>LanguageChanged</code> 事件能力保留供二期；<strong>语言包具体格式仍不能确定</strong>（4.7 表标 B31）</td></tr>
+<tr><td>B32</td><td>报警描述纳入；点位名 / 配方参数名 / SN / MES 字段不翻译，MES 不跟随界面语言</td><td><span class="def">按倾向定</span></td><td>—</td></tr>
+<tr><td>B33</td><td>框架按全局状态字自动点三色灯（流程可覆盖）</td><td><span class="def">按倾向定</span></td><td>—</td></tr>
+<tr class="review"><td>B34</td><td>② 仅通知 / 联锁（保守默认）</td><td><span class="tbd">需复核</span></td><td>涉及人身与设备安全：此项无你的明确答复，按保守默认暂定，电气设计评审必须复核</td></tr>
+<tr><td>B35</td><td>不做热插拔，仅启动时装配</td><td><span class="def">按倾向定</span></td><td>—</td></tr>
+<tr><td>B36</td><td>做版本校验；签名视需要，默认不做（编译期引用下退化为编译期检查）</td><td><span class="def">按倾向定</span></td><td>—</td></tr>
+<tr><td>B37</td><td>急停释放后要「手动复位确认」才允许重新上使能，且以电气设计为准</td><td><span class="def">按倾向定</span></td><td>—</td></tr>
+<tr><td>B38</td><td>zh-CN 默认 + P09 设置 + 状态栏快捷 + 按操作员记忆偏好</td><td><span class="def">按倾向定</span></td><td>—</td></tr>
+<tr><td>B39</td><td>③ 混合：内置功能块配置化 + 特殊逻辑 C# 自定义块</td><td><span class="def">按倾向定</span></td><td>—</td></tr>
+<tr><td>B40</td><td>整块作废：不做影子复制 / 内存加载 / 新 AppDomain 热替换</td><td><span class="def">按倾向定</span></td><td>随 B47 放弃热替换</td></tr>
+<tr><td>B41</td><td>按 v1.3 第 2.3 节「建议进初版」那批；统一契约 + IsStateless 标记</td><td><span class="def">按倾向定</span></td><td>—</td></tr>
+<tr><td>B42</td><td>功能块参与配置化编排：流程步可写成 BlockId + Parameters</td><td><span class="def">按倾向定</span></td><td>—</td></tr>
+<tr class="done"><td>B43</td><td>③ 两者都支持，按 Manifest 字段分派（独立 Tab / 命名插槽）</td><td><span class="ok">Fly 确认</span></td><td>AA1 拍板取 ③；4.6 表「是否允许私有页指定最小尺寸」一并定为允许（字段 MinWidth / MinHeight，不臆造数值），见 11.10 节</td></tr>
+<tr><td>B44</td><td>① 项目自己 ApplyLanguage 打底 + ② 框架按控件名自动套词条 做辅助</td><td><span class="def">按倾向定</span></td><td>—</td></tr>
+<tr><td>B45</td><td>① 一个 sln 多 csproj、编译期 ProjectReference（框架类库 + 设备 exe）</td><td><span class="def">按倾向定</span></td><td>本轮全局决策</td></tr>
+<tr class="review"><td>B46</td><td>① 适配项目改项目私有文件（Config / Flows / Views / Manifest）；真要动框架改 Framework 一份源码</td><td><span class="tbd">需复核</span></td><td>原句「该文件」指代有歧义，按倾向暂定；不允许每项目复制一份框架源码</td></tr>
+<tr><td>B47</td><td>放弃运行时不重启换插件 / 换项目 / 热替换</td><td><span class="def">按倾向定</span></td><td>—</td></tr>
+<tr><td>B48</td><td>① 每台设备一个 exe 项目（各自 csproj）；多项目时靠「设为启动项目」切换</td><td><span class="def">按倾向定</span></td><td>—</td></tr>
+<tr><td>B49</td><td>① Manifest + Activator.CreateInstance（从已引用程序集内建类型，不加载外部文件）；② 例外通道留二期</td><td><span class="def">按倾向定</span></td><td>—</td></tr>
+</table>
+
+<h2>14. 仍需复核 / 不能确定</h2>
+<div class="warn">
+<strong>涉及安全，优先复核</strong>：<strong>B34 软件急停 DO 的电气含义</strong>。该项在汇总文件里我明确写了「不能替你定，请明确」，本轮按「其他按默认或推荐」取了保守值 <strong>② 仅通知 / 联锁</strong>。若实际是 ① 并入安全继电器回路能真切断，框架侧的信号优先级与联锁逻辑要改。<strong>开项目 / 电气设计评审时必须复核，不能把本版默认值当电气事实。</strong>
+</div>
+<ol>
+<li><strong>B17 / B27 所有数值</strong>（流程扫描周期、IO 采集周期、按钮去抖、有效电平、点号）：本版一个具体数字都没给，等现场硬件与实时性要求确定。<strong>不能确定</strong>。</li>
+<li><strong>B5 SunnyUI 授权条款</strong>：已由 2026-12-28 AA 轮 Fly 确认「可以用，许可我自行搞定」，<strong>不再列为阻塞项</strong>；商用授权的具体条款由 Fly 自行处理，框架侧<strong>不能确定</strong>其细节（11.10 节 AA6）。</li>
+<li><strong>厂商运控卡 SDK 对 .NET Framework 4.8 的实际支持</strong>：选 4.8 的理由之一是厂商 SDK 多为 Framework DLL，但具体型号支持范围未核实。<strong>不能确定</strong>。</li>
+<li><strong>EnC 在 4.8 + 具体 VS 版本下的实测行为</strong>：属通用 .NET / VS 技术常识的工程经验，非本项目文件也非检索结果；开项目后做最小验证。</li>
+<li><strong>B46 措辞歧义</strong>：仍按倾向 ① 暂定；若「直接改该文件」本意包含框架源码，需回编号改定稿。<strong>B43 已由 AA1 拍板取 ③ 并转 Fly 确认</strong>（11.10 节）。</li>
+<li><strong>具体通讯协议与报文格式、IO / 通讯点表、安全继电器型号与 STO 接线</strong>：协议 / 点表类资料在框架层只定义接口契约，不定义报文。<strong>不能确定</strong>。</li>
+<li><strong>A1–A12</strong>（<code>docs/上位机框架架构设计_v0.1.html</code> 第 8 节）属三坐标项目专用稿的悬置项，不是通用框架决策；其中「最终以技术协议 V1.0 还是 V1.1 为准」仍<strong>不能确定</strong>。</li>
+<li><strong>A3 线程模型的剩余留白</strong>：T1–T6 已定稿（受控 Thread 集合、DC 档位只作优先级、主站保证同步、急停只置联锁标志、485 配置管实例化、力矩反馈、Position 为安装位置标识）。仍<strong>不能确定</strong>：线程优先级具体取值、485 IO 与通讯心跳周期、主站型号与 SDK 定时回调机制。</li>
+<li><strong>V1–V7 已拍板（2026-12-21）</strong>：取形态 B、5 个线程名定死、周期与优先级数值继续留白，见 11.5 节。仍<strong>不能确定</strong>的是上述数值与现场取值，以及 EtherCAT 主站 SDK 是否另起实时线程；代码已按 11.5 节改写。</li>
+<li><strong>W1–W6 已拍板（2026-12-24）、X1–X4 已收口（2026-12-28）、Y1–Y6 已落地（2026-12-28）</strong>：接口契约层一次定型见 11.6 节，抽象层收口见 11.7 节；<code>AxisConfig</code> 可见性与 <code>IStation</code> 门面语义冲突两处复核项已在 X2 / X3 拍板，不再挂起。仍<strong>不能确定</strong>：SDO 地址表与 CiA402 是否适用本项目、DriveState 枚举与本项目驱动器状态字的吻合度、AxisDriveType 具体厂商型号、Ratio 量纲、Torque 单位与换算、B17 / B27 全部数值。另<strong>真实编译仍未做</strong>：编译命令此前被执行环境 LOLBin 策略拦下，本轮未重试等价命令。Y 轮新增类型未经编译验证，<strong>不能确定</strong>有无编译告警。</li>
+<li><strong>BB1–BB7 已落地（2026-12-28）</strong>：阶段 A 落 <code>ModuleCatalog</code> + <code>PluginManager</code> 非窗体装配逻辑，B31 按 Fly 确认修订为「启动时选定、重启生效」并转 Fly 确认（决策状态 7→8 / 38→37）。<strong>仍不能确定</strong>：B31 语言包具体格式、B44 ② 控件命名约定、框架版本号（B36）、<code>IFlow</code> / FlowManager 的具体签名（BB6 未臆造）、SunnyUI 商用授权条款、B17 / B27 数值、B34 安全、B46 措辞歧义、真实编译有无告警。窗体注入（<code>IViewSlot.Container</code> 强转 Control / Dock=Fill）与「注册到 FlowManager」按 Q3 留后。见 11.11 节。</li>
+<li><strong>CC1–CC10 已落地（2026-12-28）</strong>：按 Fly 自主推进授权一次做完 <code>Framework.FlowEngine</code> 阶段，新增 7 个 .cs（全库 39→46），<code>FlowManager</code> 实现 <code>IFlow</code> 门面与 <code>IWorkerLoop</code>（<code>FlowScan</code>），统一 tick 接 <code>CommandQueue</code> / <code>RuntimeFlags.EstopInterlock</code> / <code>EventBus</code> / <code>RuntimeData</code>，<code>WaitFor</code> 非阻塞；BB6 的 FlowManager 类型阻塞解除，但接线按 Q3 留后。0.2 决策状态不变（8 / 37 / 4）。<strong>仍不能确定</strong>：流程定义格式（B7）、命令字典与状态汇总优先级（工程推断）、B17 / B27 数值、B34 安全、B46 歧义、真实编译有无告警；驱动 / 项目流程步 / 五阶段编排与降级仿真未做。见 11.12 节。</li>
+<li><strong>DD1–DD10 已落地（2026-12-29）</strong>：按 Fly「继续做，汇报卡点」做 <code>Framework.Blocks</code>（6 个 .cs）与 <code>Framework.Localization</code>（1 个 .cs），全库 46→53，9 个 csproj 结构不变，0.2 决策状态不变（8 / 37 / 4）。<strong>卡点</strong>：<code>CompositionRoot</code> 不能注册 <code>Blocks</code> / <code>Localization</code> 的实现（Core 不反向引用，DD8），装配归 3.3 启动五阶段按 Q3 留后；B31 语言包格式<strong>不能确定</strong>，只留 <code>Load(culture, entries)</code> 装载点；B17 / B27 数值一个都没编；<code>BlockContext</code> / <code>BlockResult.Value</code> 等签名属工程推断；真实编译有无告警仍<strong>不能确定</strong>。见 11.13 节。</li>
+<li><strong>Z1–Z8 已落地（2026-12-28）、B11 冲突已检测</strong>：本轮按 Fly 五问答复做第 10 节剩余横切服务的接口契约 + 最小实现，介质固化为 JSON 配置 + CSV 过程数据，B11 由「按倾向定」转 <strong>Fly 确认</strong>（决策状态 4→5 / 39→38）；第 10 节表的「待确认 B11 / 待确认 B15」两处过期标记已同步（K2 / K3），B15 内部不一致已修。K4 第 8 节「数据库中间表」属 MES、按 Fly「MES 先不做」不改原文；K5 依赖方向裁决见 11.9 节。<strong>仍不能确定</strong>：B17 / B27 数值、B34 安全、B5 授权、CSV 大数据量性能阈值（K6 为技术推断）、真实编译有无告警；MES 实现、数据库、表现层 .cs 均未做。</li>
+</ol>
+
+<h2>15. 引用源</h2>
+<div class="srcbox">
+<ol>
+<li><strong>Fly 五轮输入原文（2026-12-05）与本轮 2026-12-19 指令</strong>：三层想法、B9、流程构想、B18 / B19 / 多语言、B4 / 功能块 / 汇总要求 / B29、VS 调试质疑，以及「个别几个已确认、其余按默认或推荐、输出汇总版、临时稿不保留」。B4 / B9 / B18 / B29 的确认值来自你的原话，非推定。</li>
+<li><strong>历史稿 v1.0 / v1.1 / v1.2 / v1.3 与《待确认事项汇总》</strong>：全部图、表、契约、倾向值已并入本版；按你 2026-12-19 要求<strong>原文件不保留</strong>，历史结论以本版第 0.1 节作废对照与第 13 节决策总表为准，追溯链落在本文件自身。</li>
+<li><code>docs/上位机框架架构设计_v0.1.html</code>：三坐标项目专用稿，A1–A12 出处（保留，不在本版删除范围内）。</li>
+<li><code>三坐标自动测量设备技术协议_V1.0.docx</code>、<code>_V1.1_精简版.docx</code>：仅作为 v0.1 专用稿的来源；<strong>本通用框架不引用其硬件、拓扑、八步流程与 MES 字段</strong>。</li>
+<li>上一轮 GitHub API 快照（2026-12-05，gh CLI 2.97.0，账号 AngusLiuYi，走 <code>repos/*</code> / <code>readme</code> / <code>contents</code> / <code>commits</code> 与 Search API）：仅用于分层取名参考，<strong>不是选型结论</strong>，数字会变动。</li>
+<li>.NET Framework 4.8 的 EnC / PDB / AppDomain、C# 编译型语言、VS 设计器 <code>.resx</code>、<code>UserControl</code> Dock=Fill、<code>Activator.CreateInstance</code>、STO 与安全继电器硬回路、resx 本地化等，属<strong>通用 .NET / VS / 工控工程常识</strong>，不是本项目文件、也不是本次检索结果。</li>
+<li>本版的<strong>分层图、线程模型、接口契约、目录建议、决策固化与作废对照</strong>属设计推演，不是协议事实。</li>
+</ol>
+</div>
+
+<h2>附录 · 上一轮 GitHub 候选（仅参考，非选型结论）</h2>
+<table>
+<tr><th>仓库</th><th>★ / 许可</th><th>可借鉴的点</th><th>备注</th></tr>
+<tr><td>agentthink/motion-pulse</td><td>13 / GPL-2.0</td><td>可视化流程编辑、轴 / 工站 / 点位抽象</td><td>仅 2 次提交，未验证可编译</td></tr>
+<tr><td>agentthink/Indu-core-win-winforms</td><td>24 / MIT</td><td>五态状态机、编排器、报警 / 审计 / 权限 / 配方</td><td>仅 1 次提交，未验证可编译</td></tr>
+<tr><td>HAM-2015/CsGo</td><td>212 / NO-LICENSE</td><td>CSP 并发流程内核</td><td>2017–2021，100+ commits</td></tr>
+<tr><td>Southeastofstar/C-Sharp-Industry-Automation-Common-Tools-Codes</td><td>223 / NO-LICENSE</td><td>固高 GTS / 雷赛二次封装、研华 PCI1752/1754</td><td>最后更新 2019-10</td></tr>
+<tr><td>dathlin/HslCommunication</td><td>2152 / NO-LICENSE</td><td>国内上位机常用通讯库</td><td>README 写明企业商用需申请授权</td></tr>
+<tr><td>SmallRob/PLC-CommunTools</td><td>790 / NO-LICENSE</td><td>PLC / TCP / 串口 / IO 通讯整合</td><td>2026-06 仍更新</td></tr>
+<tr><td>wangLei0909/plcsharp</td><td>8 / Apache-2.0</td><td>模块划分（Core / Workflows / Recipe / Robots）</td><td>WPF，不是 WinForm</td></tr>
+<tr><td>boyan0928/LeiSaiMotion</td><td>22 / NO-LICENSE</td><td>回零 / JOG / 定长 + IO 监控的驱动层写法</td><td>雷赛卡仿真上位机</td></tr>
+<tr><td>sunpeer/HCOCV</td><td>43 / NO-LICENSE</td><td>电池检测设备 WinForm 成品参考</td><td>作者自述缺数据库表，不能直接编译</td></tr>
+<tr><td>yhuse/SunnyUI</td><td>2605 / 未核查</td><td>WinForm 控件库候选</td><td>授权条款未核查</td></tr>
+</table>
+
+<p class="meta" style="margin-top:36px;padding-top:12px;border-top:1px solid var(--line)">通用设备程序框架架构设计 v2.0 · 正式版 / 汇总定稿 · B1–B49 全量固化 · 2026-12-19 · 未开项目、未写代码</p>
+
+</body>
+</html>
