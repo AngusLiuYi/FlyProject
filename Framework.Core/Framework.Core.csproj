@@ -7,8 +7,10 @@
        2026-12-28 Y1–Y6 补运行时数据区 / 事件总线 / 命令队列 / 状态字共 4 个 .cs；
        2026-12-28 Z1–Z8 补配置 / 日志 / 权限 / 追溯四个横切服务最小实现共 4 个 .cs（当时合计 14 个）；
        2026-12-28 AA7 把 RuntimeState 上移 Framework.Abstraction 以避免循环引用（当时合计 13 个）；
-       2026-12-28 BB1–BB7 新增 ModuleCatalog.cs（3.4 / B49① 共用一套类型发现），合计 14 个 .cs。
-       介质按 B11 固化：JSON 配置 + CSV 过程数据，不引入数据库与第三方 JSON 库。 -->
+       2026-12-28 BB1–BB7 新增 ModuleCatalog.cs（3.4 / B49① 共用一套类型发现），合计 14 个 .cs；
+       2026-12-30 FF1–FF10 新增 RuntimeSettings.cs（含 SettingsJson，统一 B17/B27 配置读取），合计 15 个 .cs。
+       介质按 B11 固化：JSON 配置 + CSV 过程数据，不引入数据库与第三方 JSON 库；
+       JSON 解析用 4.8 BCL System.Web.Extensions（JavaScriptSerializer），非第三方库。 -->
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
@@ -39,6 +41,7 @@
     <Reference Include="System.Core" />
     <Reference Include="System.Xml" />
     <Reference Include="System.Configuration" />
+    <Reference Include="System.Web.Extensions" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Framework.Abstraction\Framework.Abstraction.csproj">
@@ -61,6 +64,7 @@
     <Compile Include="AuthService.cs" />
     <Compile Include="TraceStore.cs" />
     <Compile Include="ModuleCatalog.cs" />
+    <Compile Include="RuntimeSettings.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

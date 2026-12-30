@@ -1,0 +1,11 @@
+位置,中文名称,简要描述,中文,英文
+F_AppTitle,程序标题,主框架窗口标题,通用设备程序框架,Device Framework
+F_State_Idle,空闲,设备状态字显示名,空闲,Idle
+F_State_Auto,自动,设备状态字显示名,自动,Auto
+F_State_Pause,暂停,设备状态字显示名,暂停,Pause
+F_State_Fault,异常,设备状态字显示名,异常,Fault
+F_State_Resetting,复位中,设备状态字显示名,复位中,Resetting
+F_Btn_Start,启动按钮,全局操作区按钮文本,启动,Start
+F_Btn_Stop,停止按钮,全局操作区按钮文本,停止,Stop
+F_Btn_Reset,复位按钮,全局操作区按钮文本,复位,Reset
+F_Alarm_Level,报警等级,报警等级显示名,报警等级,Alarm Level

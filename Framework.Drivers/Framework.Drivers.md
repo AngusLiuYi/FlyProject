@@ -11,13 +11,13 @@
 
 雷赛 / 固高 / 正运动 / 研华 / 仿真适配器与 DriverFactory；只有本层允许绑定具体卡指令，换卡只改配置 + 新增适配器。
 
-**依据**：v2.0 正式版 3.2 / 8 / 图 15（章节号见 `docs/通用设备程序框架_架构设计_v2.0_正式版.html`）。以上为架构文档中的既定约定，不是程序事实；本目录当前**仅有占位 md，无任何程序代码**。
+**依据**：v2.0 正式版 3.2 / 8 / 图 15（章节号见 `docs/通用设备程序框架_架构设计_v2.0_正式版.html`）。以上为架构文档中的既定约定，不是程序事实；本目录 2026-12-30 EE 轮已落 <strong>5 个 .cs</strong>（仿真档适配器与驱动工厂），见下方 EE 段。
 
 ## 2. 当前状态
 
 - 阶段：**项目骨架已建立**（依 Fly 2026-12-19 Q2 授权开出 sln）
-- 代码：**已建 `DeviceFramework.sln` 与 9 个 csproj 占位；本目录暂无 .cs 源码**（最小模型仅落在 Abstraction / Core / Device.Template）
-- 该目录对应的程序功能尚未实现；实现前须按全局硬规则 3 向 Fly 提出 3 个以上澄清问题。
+- 代码：**5 个 .cs**：`DriverBase` / `VirtualAxis` / `VirtualIO` / `VirtualComm` / `DriverFactory`（含 `DriverConfig`）；9 个 csproj 结构不变，`Framework.Drivers.csproj` 登记 5 个 Compile 项
+- 仿真档（B13 按倾向定）已实现；**厂商真实适配器未做**，需厂商运控卡型号与 SDK 对 4.8 支持情况（Fly 决策项）。
 
 ## 3. 对应架构契约（摘自 HTML）
 
@@ -113,3 +113,13 @@
 | 2026-12-28 | BB1–BB7 阶段 A 插件发现与生命周期落地 | 按 Fly「全部按照推荐先做一版出来」落 `Framework.Core/ModuleCatalog.cs`（3.4 / B49① 共用类型发现）与 `Framework.UI.Shell/PluginManager.cs`（4.4 表五阶段的非窗体装配逻辑）；Core 13→14、UI.Shell 0→1、全库 37→39 个 .cs，9 个 csproj 结构不变；Fly 确认多语言**不做热重载、重启后切换可接受**，B31 修订并转 Fly 确认（0.2 状态 7→8 / 38→37），`ILocalization` 契约签名不变；HTML 新增 11.11 节（18 图 / 78 表） | Fly 本轮指令 + v2.0 第 0.2 / 3.2 / 3.4 / 4.4 / 4.5 / 4.6 / 4.7 / 13 / 14 节 + 11.11 节 | ① docs HTML ② 项目 md ③ 功能 md |
 | 2026-12-28 | CC1–CC10 流程层契约与 FlowManager 调度骨架落地 | 按 Fly 自主推进授权一次做完 `Framework.FlowEngine` 阶段，新增 `IFlow` / `IStep` / `IStepContext` / `MaterialContext` / `LocalState` / `StationFlow` / `FlowManager` 共 7 个 .cs（0→7），全库 39→46 个 .cs，9 个 csproj 结构不变；`FlowManager` 实现 `IFlow` 门面与 `IWorkerLoop`（Name = `FlowScan`），统一 tick 消费 `CommandQueue`、按 T3 读 `RuntimeFlags.EstopInterlock` 收尾、状态汇总写 `RuntimeData` 与 `EventBus`；`WaitFor` 非阻塞；BB6 的 FlowManager 类型阻塞解除但接线按 Q3 留后；0.2 决策状态不变（8 / 37 / 4）；HTML 新增 11.12 节（18 图 / 81 表） | Fly 本轮指令「好的，继续做」+ 上一轮自主推进授权 + v2.0 第 3.2 / 3.3 / 5.1 / 5.2 / 5.5 / 6 / 9 / 11.2 / 11.5 / 14 节 + 11.12 节 | ① docs HTML ② 项目 md ③ 功能 md |
 | 2026-12-29 | DD1–DD10 功能块层与多语言最小实现落地 | 按 Fly「继续做，汇报卡点」做 `Framework.Blocks` 6 个 .cs（`IFunctionBlock` / `FunctionBlockBase` / 时间类 / 逻辑类 / 流程辅助类 / `DataConvert`）与 `Framework.Localization/LocalizationService.cs` 1 个 .cs，全库 46→53 个 .cs，9 个 csproj 结构不变、0.2 决策状态不变（8 / 37 / 4）；延时块非阻塞、参数不写死数值，`ILocalization` 实现不解析 B31 格式；DD8 依赖方向裁决 CompositionRoot 不注册这两层实现、装配按 Q3 留后；HTML 新增 11.13 节（18 图 / 84 表） | Fly 本轮指令「继续做，汇报卡点」+ 上一轮自主推进授权 + v2.0 第 0.2 / 3.2 / 3.3 / 3.4 / 4.7 / 6 / 8 / 11.11 / 11.12 / 14 节 + 11.13 节 | ① docs HTML ② 项目 md ③ 功能 md |
+| 2026-12-30 | EE1–EE11 驱动层仿真适配器 + 宿主装配接线落地 | 按 Fly「继续制作，直到有需要我帮忙决策的再找我汇报」做 `Framework.Drivers` 5 个 .cs（`DriverBase` / `VirtualAxis` / `VirtualIO` / `VirtualComm` / `DriverFactory` 含 `DriverConfig`），全库 53→58 个 .cs，9 个 csproj 结构不变、0.2 决策状态不变（8 / 37 / 4）；B13 仿真档落地、逐卡降级按 B3 / 图 14、不调 `Assembly.LoadFrom`（BB3）、不编造厂商 SDK 与数值；`Device.Template/Program.cs` 在组合根注册 `LocalizationService` / `DriverFactory` / `FlowManager` / `PluginManager`，解除 DD8 注册卡点（Core 仍不改）；线程启动与五阶段编排因 B17 / B27 数值留白留待 Fly 决策；HTML 新增 11.14 节（18 图 / 87 表） | Fly 本轮指令「继续制作，直到有需要我帮忙决策的再找我汇报」+ 自主推进授权 + v2.0 第 2 / 3.2 / 3.3 / 3.5 / 7 / 8 / 13 / 14 节 + 11.14 节 | ① docs HTML ② 项目 md ③ 功能 md |
+
+## EE 轮完成态（2026-12-30）
+
+- **5 个 .cs，本目录 0→5，全库 53→58**：`DriverBase.cs`（统一基类 / 错误码映射 / 报文日志与仿真钩子，实现 `IDevice`）、`VirtualAxis.cs`（`IAxis` + `IDevice`，构造注入 `AxisConfig` + `ILogService`）、`VirtualIO.cs`（`IIO` + `IDevice`，强制留痕）、`VirtualComm.cs`（`ICommChannel` + `IDevice`，发送缓存 / 接收回显）、`DriverFactory.cs`（含 `DriverConfig`，按图 15 的驱动类型 / 程序集 / 参数分派并逐卡降级）。
+- **硬约束**：不调用任何厂商 SDK；`DriverConfig.Assembly` 只记录、**不执行 `Assembly.LoadFrom`**（3.5 节 / 11.11 节 BB3）；卡指令与裸地址仍只在本层；不写死 SDO 地址表、点号、周期、超时等任何数值（B17 / B27 留白）。
+- **降级**：未知驱动类型或初始化失败按 B3 / 图 14「标记不可用 + 自动挂仿真 + 报警」，不阻断启动；降级分派算法与 `VirtualAxis` 的「直接置目标位置、不模拟运动学」属工程推断，已在代码注释标明。
+- **需 Fly 决策**：厂商运控卡型号与 SDK 对 .NET Framework 4.8 支持（真实适配器）；B17 / B27 数值（线程启动与五阶段编排）。
+- 依据：v2.0 第 3.2 / 3.5 / 7 / 8 / 13 / 14 节、图 14 / 图 15、11.11 / 11.14 节。
+| 2026-12-30 | FF1–FF10 统一配置默认值 / 双语 CSV 语言包 / 插件清单 / 启动五阶段与线程接线落地 | 按 Fly 四项决策做 `Framework.Core/RuntimeSettings.cs`（统一 B17/B27 配置读取，含 SettingsJson）、`Framework.Localization/LanguagePackLoader.cs`（CSV 双语词条装载）、`Device.Template/Startup.cs`（3.3 五阶段编排 + FlowScan 线程接线）共 3 个 .cs（全库 58→61 个），新增 4 份默认配置文件（RuntimeSettings.json / PluginManifest.json / Framework.csv / Project.csv）；B17/B27 转 Fly 确认，0.2 决策状态 8→10 / 37 / 4→2；B31 语言包格式定为 CSV 5 列双语；只开放仿真、厂商 SDK 等项目落地再写；配置内数值为仿真档默认初值、现场量产值仍不能确定；HTML 新增 11.15 节（18 图 / 90 表） | Fly 本轮四项决策 + git 提交指令 + 自主推进授权 + v2.0 第 0.2 / 3.2 / 3.3 / 4.7 / 8 / 10 / 13 / 14 节 + 11.15 节 | ① docs HTML ② 项目 md ③ 功能 md |

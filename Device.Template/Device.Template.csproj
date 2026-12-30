@@ -4,7 +4,10 @@
        目标框架 .NET Framework 4.8（B4 定稿）。
        项目引用方向依据 v2.0 正式版第 2 节「调用方 / 可以引用 / 禁止」表。
        AxisConfig 已按 11.7 节 X2 上移 Framework.Abstraction，本项目经 ProjectReference 使用；
-       具体实现仍放最后（Q3）。 -->
+       2026-12-30 FF1–FF10 新增 Startup.cs（3.3 启动五阶段编排 + FlowScan 线程接线），合计 2 个 .cs；
+       4 份默认配置文件（Config/*.json、Lang/*.csv、框架 Lang/Framework.csv 以 Link 链接）
+       以 Content + CopyToOutputDirectory 随生成进输出目录，供 ConfigStore / LanguagePackLoader 读取。
+       具体实现仍放最后（Q3）；厂商 SDK 按 Fly 决策等项目落地再写。 -->
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
@@ -74,6 +77,22 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Program.cs" />
+    <Compile Include="Startup.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Config\RuntimeSettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Config\PluginManifest.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Lang\Project.csv">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\Framework.Localization\Lang\Framework.csv">
+      <Link>Lang\Framework.csv</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

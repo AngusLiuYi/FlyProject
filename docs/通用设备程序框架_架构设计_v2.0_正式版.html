@@ -77,11 +77,11 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;paddi
 <h3>0.2 决策状态总表</h3>
 <table>
 <tr><th>类别</th><th>数量</th><th>说明</th></tr>
-<tr class="done"><td>Fly 确认</td><td>8</td><td>B4 / B9 / B18 / B29 来自五轮输入原话；B11 由 2026-12-28 Z 轮 Fly 答复固化（见 11.9 节）；B43 / B5 由 AA 轮确认（见 11.10 节）；B31 由 2026-12-28 BB 轮 Fly 答复修订并确认（见 11.11 节）</td></tr>
-<tr><td>按倾向定</td><td>37</td><td>本轮授权「其他全部按默认或推荐」，逐条取汇总文件「我的倾向」栏或本轮新倾向；B11 / B31 已转 Fly 确认</td></tr>
-<tr class="review"><td>需复核</td><td>4</td><td>B17 / B27（数值）、B34（安全）、B46（歧义）；B5 / B43 已由 AA 轮 Fly 确认 —— 详见第 14 节</td></tr>
+<tr class="done"><td>Fly 确认</td><td>10</td><td>B4 / B9 / B18 / B29 来自五轮输入原话；B11 由 Z 轮固化（11.9 节）；B43 / B5 由 AA 轮确认（11.10 节）；B31 由 BB 轮修订确认（11.11 节）；B17 / B27 由 2026-12-30 FF 轮 Fly 答复定「统一配置文件读取、先写默认值」（11.15 节）</td></tr>
+<tr><td>按倾向定</td><td>37</td><td>本轮授权「其他全部按默认或推荐」，逐条取汇总文件「我的倾向」栏或本轮新倾向；B11 / B31 / B17 / B27 已转 Fly 确认</td></tr>
+<tr class="review"><td>需复核</td><td>2</td><td>B34（安全）、B46（歧义）；B5 / B43 由 AA 轮确认、B17 / B27 由 FF 轮确认 —— 详见第 14 节</td></tr>
 </table>
-<p class="small">合计 49 项。B17 / B27 数值留白、B34 安全、B46 措辞歧义仍在第 13 节标为「需复核」；B5 授权与 B43 措辞歧义已由 2026-12-28 AA 轮 Fly 确认解除（见 11.10 节）；B31「运行时切换不重启」已由 BB7 修订为「启动时选定、重启生效」。</p>
+<p class="small">合计 49 项。B34 安全、B46 措辞歧义仍标「需复核」；B5 / B43 由 AA 轮确认解除；B31 由 BB7 修订为「启动时选定、重启生效」，其语言包格式由 FF 轮定为 CSV 5 列（11.15 节）；B17 / B27 由 FF 轮定为「统一配置文件读取、文件先写仿真档默认初值」，<strong>现场量产值仍不能确定</strong>，不把默认初值当作硬件事实。</p>
 
 <h2>1. 设计定位与原则</h2>
 <p>框架定位为<strong>3C / 非标自动化设备的通用上位机程序框架</strong>（B1），不是某台设备的专用程序。它作为一个解决方案内的类库集合被复用，每台设备建自己的 exe 项目，只写该项目私有的配置、流程步实现、私有页面与语言包。</p>
@@ -275,8 +275,11 @@ DeviceFramework.sln
 <p class="note">2026-12-28 追加（Fly「全部按照推荐先做一版出来」，BB1–BB7）：<strong>阶段 A 插件发现与生命周期落地</strong>——<code>Framework.Core/ModuleCatalog.cs</code>（共用一套类型发现，3.4 / B49①）、<code>Framework.UI.Shell/PluginManager.cs</code>（4.4 表五阶段的非窗体装配逻辑）；Core 13→14 个 .cs、UI.Shell 0→1 个 .cs、全库 37→39 个 .cs，<strong>9 个 csproj 结构不变</strong>。同时 Fly 确认<strong>多语言不做热重载、重启后切换可接受</strong>，B31 修订并转 Fly 确认（BB7）。详见 <strong>11.11 节</strong>。</p>
 <p class="note">2026-12-28 追加（Fly「好的，继续做」，CC1–CC10）：<strong>流程层契约与调度骨架落地</strong>——<code>Framework.FlowEngine</code> 新增 <code>IFlow</code> / <code>IStep</code> / <code>IStepContext</code> / <code>MaterialContext</code> / <code>LocalState</code> / <code>StationFlow</code> / <code>FlowManager</code> 共 <strong>7 个 .cs</strong>（0→7），全库 39→46 个 .cs，<strong>9 个 csproj 结构不变</strong>。<code>FlowManager</code> 实现 <code>IFlow</code> 门面与 <code>IWorkerLoop</code>（Name = <code>FlowScan</code>，11.2 节白名单），统一 tick 消费 <code>CommandQueue</code> 并按 T3 读 <code>RuntimeFlags.EstopInterlock</code> 收尾；<code>WaitFor</code> 非阻塞。驱动适配器、项目流程步、启动五阶段降级仿真仍按 Q3 放最后。详见 <strong>11.12 节</strong>。</p>
 <p class="note">2026-12-29 追加（Fly「继续做，汇报卡点」，DD1–DD10）：<strong>功能块层与多语言最小实现落地</strong>——<code>Framework.Blocks</code> 新增 <code>IFunctionBlock</code> / 基类 / 7 个初版块 / <code>DataConvert</code> 共 <strong>6 个 .cs</strong>（0→6），<code>Framework.Localization</code> 新增 <code>LocalizationService</code> <strong>1 个 .cs</strong>（0→1），全库 46→53 个 .cs，<strong>9 个 csproj 结构不变</strong>。延时块非阻塞、参数从 <code>Parameters</code> 读、不写死数值；<code>ILocalization</code> 实现不解析 B31 语言包格式。<code>CompositionRoot</code> 按依赖方向<strong>不注册</strong>这两层实现，装配归 3.3 启动五阶段（Q3 留后）。详见 <strong>11.13 节</strong>。</p>
+<p class="note">2026-12-30 追加（Fly「继续制作，直到有需要我帮忙决策的再找我汇报」，EE1–EE11）：<strong>驱动层仿真适配器 + 宿主装配接线落地</strong>——<code>Framework.Drivers</code> 新增 <code>DriverBase</code> / <code>VirtualAxis</code> / <code>VirtualIO</code> / <code>VirtualComm</code> / <code>DriverFactory</code>（含 <code>DriverConfig</code>）共 <strong>5 个 .cs</strong>（0→5），全库 53→58 个 .cs，<strong>9 个 csproj 结构不变</strong>。<code>Device.Template/Program.cs</code> 在组合根注册 <code>LocalizationService</code> / <code>DriverFactory</code> / <code>FlowManager</code> / <code>PluginManager</code>，解除 11.13 节 DD8 的「不注册」卡点（装配放到引用全部 8 个项目的宿主侧，Core 仍不改）。线程启动与五阶段编排因 B17 / B27 数值留白仍留后。详见 <strong>11.14 节</strong>。</p>
 <h3>3.3 谁做宿主、Main 在哪</h3>
 <p>设备 exe 项目是宿主进程，<code>Program.Main</code> 在项目侧但只有几行：建组合根、读配置、注册流程与页面、调框架的 <code>Host.Run()</code>。框架提供运行引擎，不提供 exe。启动五阶段（配置 → 驱动逐卡降级 → 注册流程 → 各流程 OnInit → 就绪检查）与停止 / 复位协调仍由 FlowManager 统一负责，项目不写 tick、线程、按钮事件。</p>
+<p class="note">2026-12-30 EE9 落地：<code>Program.Main</code> 已把<code>LocalizationService</code>（按 <code>ILocalization</code>）、<code>DriverFactory</code>、<code>FlowManager</code>（按 <code>IFlow</code>）、<code>PluginManager</code> 注册进组合根；注册动作不涉及任何数值与格式，故不臆造。<strong>启动五阶段编排与线程启动仍未做</strong>：<code>ThreadManager</code> 的 <code>stopTimeoutMs</code> / <code>intervalMs</code> / <code>priority</code> 属 B17 / B27 数值留白（第 14 节），需 Fly 决策后接入；词条装载与插件清单同理（B31 格式 / 项目私有配置）。见 11.14 节 EE10。</p>
+<p class="note">2026-12-30 追加（Fly 四项决策，FF1–FF10）：<strong>启动五阶段编排与线程接线落地</strong>——编排落 <code>Device.Template/Startup.cs</code>（宿主侧，不给 FlowEngine 加反向引用，FF6）；<code>ThreadManager</code> 由统一配置 <code>Config/RuntimeSettings.json</code> 提供 <code>stopTimeoutMs</code> / <code>intervalMs</code> / <code>priority</code> 并接入 <code>FlowScan</code> 一条（其余 4 个线程域无 <code>IWorkerLoop</code> 实现，按 Q3 留后）；语言包 CSV 与插件清单 JSON 均先写默认值，配置文件随生成复制到输出目录。<strong>配置里的数值是仿真档默认初值，现场量产值仍不能确定</strong>。详见 <strong>11.15 节</strong>。</p>
 
 <h3>3.4 插件发现机制</h3>
 <p>清单勾选不依赖外部 DLL（B49 ①）。破坏 EnC 的是 <code>Assembly.LoadFrom</code>（加载文件），不是 <code>Activator.CreateInstance</code>（从已加载程序集建类型）。流程步与页面共用一套 <code>ModuleCatalog</code>：从编译期已引用的程序集里扫描实现接口的类型，按 <code>PluginManifest</code> 决定实例化哪些，接口扫描 + 配置登记双保险（B21）。第三方外部 DLL 例外通道留二期。</p>
@@ -770,7 +773,7 @@ DeviceFramework.sln
 <table>
 <tr><th>层</th><th>放什么</th><th>形态</th></tr>
 <tr><td>框架内置</td><td>主框架、通用页面、全局按钮语义、报警等级、状态字、通用提示</td><td>随框架发布的资源 / resx</td></tr>
-<tr><td>项目外挂</td><td>项目私有页、项目专有报警与工艺提示、导航显示名</td><td><code>Lang/&lt;Culture&gt;/</code> 目录，格式 <span class="tbd">B31</span></td></tr>
+<tr><td>项目外挂</td><td>项目私有页、项目专有报警与工艺提示、导航显示名</td><td><code>Lang/Project.csv</code>，CSV 5 列双语（FF 轮 Fly 确认，见 11.15 节）</td></tr>
 </table>
 <table>
 <tr><th>成员</th><th>职责</th></tr>
@@ -781,7 +784,7 @@ DeviceFramework.sln
 <tr><td>MissingKeyFallback</td><td>缺词条回退默认语言并记日志，<strong>不把 Key 显示给操作员</strong></td></tr>
 <tr><td>LanguageChanged 事件</td><td>契约能力保留；BB7 定本版<strong>不主动广播</strong>（语言在启动时选定一次），供二期运行时切换使用</td></tr>
 </table>
-<p class="note">2026-12-28 AA2 落地：<code>ILocalization</code> 接口已放 <code>Framework.Abstraction</code>（成员按上表）；实现与框架内置词条仍归 <code>Framework.Localization</code>，本阶段<strong>不写实现</strong>。项目外挂语言包格式仍标 <span class="tbd">B31</span>，<strong>不能确定</strong>，未臆造。<strong>2026-12-28 BB7</strong>：Fly 确认「不需要热重载，强制要求客户重启后切换也是能接受的」，本节步骤与图 8 同步为「启动时选定、重启生效」；<code>ILocalization</code> 契约签名<strong>一个成员都不改</strong>。</p>
+<p class="note">2026-12-28 AA2 落地：<code>ILocalization</code> 接口已放 <code>Framework.Abstraction</code>（成员按上表）；实现与框架内置词条仍归 <code>Framework.Localization</code>，本阶段<strong>不写实现</strong>。项目外挂语言包格式仍标 <span class="tbd">B31</span>，<strong>不能确定</strong>，未臆造。<strong>2026-12-28 BB7</strong>：Fly 确认「不需要热重载，强制要求客户重启后切换也是能接受的」，本节步骤与图 8 同步为「启动时选定、重启生效」；<code>ILocalization</code> 契约签名<strong>一个成员都不改</strong>。<strong>2026-12-30 FF 轮</strong>：Fly 定语言包以 CSV 保存、列抬头写明「位置 / 中文名称 / 简要描述 / 中文 / 英文」双语，框架与项目私有两个文件分放；<code>LanguagePackLoader</code> 装载后由启动阶段按配置选一次语言（BB7），词条内容属默认初值、可改，不是确认的现场文案。详见 11.15 节。</p>
 <table>
 <tr><th>步</th><th>动作</th></tr>
 <tr><td>1</td><td>用户在 P09 系统设置（或状态栏快捷入口）选择语言</td></tr>
@@ -1209,6 +1212,7 @@ DeviceFramework.sln
 <p class="note">2026-12-28 收口（Fly「直接完成全部抽象层」）：契约表 8 行接口全部有对应 .cs；<code>IAxis</code> 补齐 MoveRel，GetState 由 W3 已定的 <code>GetDriveState</code> 承担不造同义成员；<code>AxisConfig</code> 上移本层；<code>IStation</code> 保留工位流程钩子，契约表「表现层门面」与第 5 节 <code>IFlow</code> 重复，不复刻（X3）；图 14 的 Devices 门面由第 7 节表「按接口从容器取，效果一样」对应的 <code>Framework.Core/CompositionRoot.Get(Type)</code> 承担，不新增类型（X4，ponytail）。详见 <strong>11.7 节</strong>。</p>
 
 <h2>8. 驱动层</h2>
+<p class="note">2026-12-30 追加（EE1–EE8）：<strong>仿真档适配器与驱动工厂已落地</strong>——<code>Framework.Drivers</code> 新增 5 个 .cs：<code>DriverBase</code>（统一基类 / 错误码映射 / 钩子）、<code>VirtualAxis</code> / <code>VirtualIO</code> / <code>VirtualComm</code>（图 15 的 <code>Virtual</code> 档）、<code>DriverFactory</code>（含 <code>DriverConfig</code>，逐卡降级）。<strong>本轮不含任何厂商 SDK 调用、不写死任何数值与 SDO 地址表</strong>；<code>DriverConfig.Assembly</code> 字段只记录、不执行 <code>Assembly.LoadFrom</code>（B49① / 11.11 节 BB3）。依据 13 节 B13（按倾向定：仿真驱动进初版）、B3 与图 14 降级规则。详见 <strong>11.14 节</strong>。</p>
 <figure>
 <figcaption>图 15 · 接口 → 工厂 → 适配器，换卡只改配置</figcaption>
 <svg viewBox="0 0 680 332" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
@@ -1255,7 +1259,7 @@ DeviceFramework.sln
 <tr><td>视觉</td><td>视觉软件 TCP/IP 接口、相机 SDK</td><td>异步触发 + 取结果，不阻塞扫描线程</td><td>补充</td></tr>
 <tr><td>外设</td><td>扫码枪、RS-485 仪表、三坐标 / 测量仪</td><td>IScanner / IMeter；结果写产品上下文</td><td>补充</td></tr>
 <tr><td>MES</td><td>HTTP / WebAPI / 数据库中间表</td><td>上传 + 失败队列 + 补传</td><td>补充</td></tr>
-<tr><td>仿真</td><td>VirtualAxis / VirtualIO / VirtualComm</td><td>无硬件跑通全流程</td><td>补充 <span class="tbd">待确认 B13</span></td></tr>
+<tr><td>仿真</td><td>VirtualAxis / VirtualIO / VirtualComm</td><td>无硬件跑通全流程</td><td>补充（B13 按倾向定，EE 轮已落地，见 11.14 节）</td></tr>
 </table>
 <table>
 <tr><th>档位</th><th>含义</th><th>用途</th></tr>
@@ -1841,6 +1845,75 @@ DeviceFramework.sln
 </table>
 <div class="warn"><strong>仍不能确定 / 卡点（DD10）</strong>：B31 语言包具体格式、B44 ② 控件命名约定、B36 框架版本号、B5 SunnyUI 商用授权具体条款、B17 / B27 全部数值、B34 安全、B46 措辞歧义、厂商 SDK 对 4.8 支持、EnC 实测、<strong>真实编译有无告警</strong>（编译命令此前被执行环境 LOLBin 策略拦下，本轮未重试等价命令）。<code>BlockContext</code> / <code>BlockResult.Value</code> / 参数名与块输出形态属<strong>工程推断</strong>（文档未给签名），已在代码注释标明；延时 / 超时 / 上下限 / 次数 / 间隔<strong>一个具体数值都没写死</strong>。启动五阶段装配与降级仿真、驱动适配器、项目流程步、宿主窗体、内置词条与控件树套词条、BB6 接线，按 Q3 与 DD8 放后。<br><strong>依据 / 引用源</strong>：Fly 2026-12-29「继续做，汇报卡点」及 2026-12-28「全部按照推荐先做一版出来，后续你自己可以做主的也可以先按照你的来」授权；v2.0 正式版第 0.2 / 3.2 / 3.3 / 3.4 / 4.7 / 6 / 8 / 10 / 11.2 / 11.11 / 11.12 / 13 / 14 节、图 13；本项目 9 个 csproj 的 <code>ProjectReference</code> 实测与 46 个 .cs 源码统计。.NET Framework 4.8 BCL（<code>DateTime</code> / <code>Func&lt;bool&gt;</code> / <code>CultureInfo</code> / <code>BitConverter</code>）属通用工程常识，非检索结果。</div>
 
+<h3>11.14 2026-12-30 EE 轮：驱动层仿真适配器 + DriverFactory 逐卡降级 + 宿主装配接线</h3>
+<p>Fly「继续制作，直到有需要我帮忙决策的再找我汇报」。按 2026-12-28 自主推进授权与依赖顺序，本轮做 <code>Framework.Drivers</code>（第 8 节 / 图 15 / B13 / B3 的仿真档与驱动工厂），并把 11.13 节 DD8 的装配卡点在宿主侧解除。<strong>9 个 csproj 结构不变，0.2 决策状态不变（8 / 37 / 4）</strong>；能自主判断的全部做完，真正需 Fly 决策的项单列在 EE10 与本节末 warn。</p>
+<table>
+<tr><th>编号</th><th>裁决</th><th>依据 / 风险关联</th></tr>
+<tr><td>EE1</td><td>范围：<code>Framework.Drivers</code> 仿真驱动层 + 宿主装配接线（3.3 / DD8 解除注册部分）；<strong>不写厂商真实适配器、不启动线程、不做五阶段编排</strong></td><td>第 8 节 / 图 15、13 节 B13 / B3、3.3、11.13 节 DD8；Q3「具体实现放最后」与上一轮公布的自主推进路线</td></tr>
+<tr><td>EE2</td><td>5 个 .cs 全放 <code>Framework.Drivers</code>；<code>DriverConfig</code> 与 <code>DriverFactory</code> 同文件</td><td>3.2 把适配器与 DriverFactory 归本层；<code>ponytail:</code> 配置载体只有一个工厂用，不单独开文件；9 个 csproj 引用方向实测 <code>Drivers → Abstraction / Core</code></td></tr>
+<tr><td>EE3</td><td>B13「仿真驱动进初版」为 13 节<strong>按倾向定</strong>，本轮直接落地；0.2 决策状态不变（Fly 确认 8 / 按倾向定 37 / 需复核 4），不转 Fly 确认（本轮无新决策）</td><td>13 节 B13 行；第 8 节表仿真行的「待确认 B13」为过期标记，已同步为已落地留痕（同 11.9 节 K2 / K3 先例）</td></tr>
+<tr><td>EE4</td><td><code>DriverBase</code> 实现 <code>IDevice</code>：<code>Name</code> / <code>IsReady</code> / <code>LastError</code> / <code>Open</code> / <code>Close</code> / 心跳钩子 / 报文日志钩子 / 仿真钩子 / 错误码映射；<code>TranslateError</code> 把厂商错误码翻成 <code>OperationResult</code>，<strong>本轮无真实错误码表、不臆造</strong></td><td>图 15「统一基类：连接 / 断开 / 心跳 / 报文日志钩子 / 仿真钩子 / 错误码映射」；第 7 节 IDevice 契约表；第 2 节职责表「禁止把厂商错误码原样抛给上层」</td></tr>
+<tr><td>EE5</td><td><code>VirtualAxis</code> 实现 <code>IAxis</code> + <code>IDevice</code>，构造注入 <code>AxisConfig</code> + <code>ILogService</code>；<code>MoveTo</code> <strong>直接置目标位置、不模拟运动学</strong>；SDO 按逻辑名字典；<code>GetDriveState</code> 的 <code>rawCode</code> 仿真取 0、不臆造状态字；<code>GetFeedback</code> 返回三项</td><td>第 7 节契约表、11.6 节 W1–W6、11.7 节 X2（AxisConfig 上移后类型可见）、A4 / W6 构造注入；不模拟运动学属<strong>工程推断</strong>，因周期 / 速度属 B17 / B27 留白，已在代码注释标明；第 8 节 note「参考 Demo 数值不得照抄」</td></tr>
+<tr><td>EE6</td><td><code>VirtualIO</code> 实现 <code>IIO</code> + <code>IDevice</code>，点位字典按逻辑名；<code>Force</code> / <code>ReleaseForce</code> 经 <code>ILogService.Info</code> 留痕（B12 的操作人由上层 <code>IAuthService</code> 记，本层不臆造用户名；LogService 落盘自带时刻）；<code>ReadAll</code> 返回字典副本</td><td>B9 / 第 9 节 SignalMap 逻辑名映射、第 7 节 IIO 契约「强制必须留痕」、B12、11.9 节 ILogService；不写死点号（B17 / B27）</td></tr>
+<tr><td>EE7</td><td><code>VirtualComm</code> 实现 <code>ICommChannel</code> + <code>IDevice</code>，<code>Send</code> 缓存 / <code>Receive</code> 回显；<strong>不编造报文格式与协议</strong></td><td>第 7 节 ICommChannel 契约、第 8 节通讯行「异步触发 + 取结果，不阻塞扫描线程」、第 14 节「协议 / 点表类资料只定义接口契约，不定义报文」</td></tr>
+<tr><td>EE8</td><td><code>DriverFactory</code> 读 <code>DriverConfig</code>（<code>DriverType</code> / <code>Assembly</code> / <code>Parameters</code>，图 15）；<strong><code>Assembly</code> 只记录、不执行 <code>Assembly.LoadFrom</code></strong>；按 <code>DriverType</code> 分派；未知类型或初始化失败按 B3 / 图 14「标记不可用 + 自动挂仿真 + 报警」逐卡降级；<strong>不臆造厂商型号</strong></td><td>图 15、3.5 节「破坏 EnC 的是 Assembly.LoadFrom」、11.11 节 BB3、13 节 B3、图 14 降级规则与「初始化失败不阻断启动」；降级分派算法属工程推断，已标注</td></tr>
+<tr><td>EE9</td><td><strong>DD8 注册卡点解除</strong>：<code>Device.Template/Program.cs</code> 在 <code>CompositionRoot</code> 注册 <code>LocalizationService</code>（按 <code>ILocalization</code>）、<code>DriverFactory</code>、<code>FlowManager</code>（按 <code>IFlow</code>）、<code>PluginManager</code>；<code>Device.Template</code> 引用全部 8 个项目（9 个 csproj 实测），符合第 2 节依赖表，<strong>不形成循环引用</strong>；<code>CompositionRoot</code>（Core）<strong>仍不注册</strong>这些实现，DD8 裁决本身不变</td><td>3.3「Program.Main 在项目侧：建组合根、读配置、注册流程与页面、调 Host.Run()」、11.12 节 CC9「接线需 CompositionRoot.Register，由宿主侧完成」、11.13 节 DD8；X4「有接口的按接口类型注册」</td></tr>
+<tr><td>EE10</td><td><strong>需 Fly 决策的卡点</strong>：<code>ThreadManager</code> 创建 / <code>Add</code> 与五阶段编排需 B17 / B27 数值（<code>stopTimeoutMs</code> / <code>intervalMs</code> / <code>priority</code> / 点号 / 去抖）；<code>LocalizationService.Load</code> 词条需 B31 语言包格式；<code>PluginManager.Load</code> 需项目私有插件清单；真实适配器需厂商运控卡型号与 SDK。<strong>本轮一个数值、一个格式、一个型号都没编</strong></td><td>第 14 节数值留白、11.5 节 V7、11.13 节 DD10、11.11 节 BB7 / DD7；按 Fly「不能确认的数据一定要强调不能确定，绝对不能瞎蒙」</td></tr>
+<tr><td>EE11</td><td>除 <code>Device.Template/Program.cs</code> 装配接线外，<strong>未改任何已有 .cs</strong>；0.2 决策状态不变（8 / 37 / 4）</td><td>DD9 先例；本轮无新决策、无复核项拍板</td></tr>
+</table>
+<table>
+<tr><th>冲突 / 留痕</th><th>处理</th></tr>
+<tr><td>图 15「DriverFactory 读 DriverConfig（驱动类型 / 程序集 / 参数）」vs B49①「不加载外部文件」</td><td><code>Assembly</code> 字段只记录不执行 <code>LoadFrom</code>，分派限于编译期已引用类型（11.11 节 BB3 先例）；不新增外部 DLL 通道</td></tr>
+<tr><td>第 8 节表仿真行标「待确认 B13」vs 13 节 B13 已按倾向定</td><td>按 13 节定稿值落地并同步掉过期 tbd 标记（11.9 节 K2 / K3 先例），<strong>不新增决策</strong></td></tr>
+<tr><td>3.3「启动五阶段由 FlowManager 负责」vs <code>FlowEngine</code> 不引用 <code>Drivers</code> / <code>Localization</code></td><td>本轮只做宿主侧注册接线；五阶段编排与线程启动待 B17 / B27 数值（EE10），<strong>不臆造类型、不加反向引用</strong></td></tr>
+<tr><td>11.13 节 DD8「CompositionRoot 不注册 Blocks / Localization 实现」vs 宿主需要对象</td><td>装配落在引用全部 8 个项目的 <code>Device.Template</code>；Core 一行未改，循环引用不出现</td></tr>
+</table>
+<table>
+<tr><th>EE 轮完成态</th><th>数量变化</th><th>对应章节</th></tr>
+<tr><td><code>Framework.Drivers</code> 新增 5 个 .cs</td><td>0 → <strong>5</strong> 个 .cs</td><td>第 8 节 / 图 15；EE2–EE8</td></tr>
+<tr><td><code>Device.Template/Program.cs</code> 装配接线</td><td>仍 <strong>1</strong> 个 .cs，内容改</td><td>3.3 / CC9 / DD8；EE9</td></tr>
+<tr><td>其余 8 个项目</td><td><strong>23 / 14 / 7 / 1 / 6 / 1 / 0 / 0</strong> 个 .cs 不变</td><td>EE11：Core 组合根未改</td></tr>
+<tr><td>全库 .cs 总数</td><td>53 → <strong>58</strong> 个 .cs</td><td><code>Framework.Drivers.csproj</code> 加 5 个 Compile 项并改注释，9 个 csproj 结构不变</td></tr>
+<tr><td>0.2 决策状态</td><td>Fly 确认 <strong>8</strong> / 按倾向定 <strong>37</strong> / 需复核 <strong>4</strong>，不变</td><td>EE3 / EE11</td></tr>
+<tr><td>HTML 图表数</td><td>18 图 / <strong>87</strong> 表（11.14 节新增 3 表）</td><td>硬规则 1 三处同步</td></tr>
+</table>
+<div class="warn"><strong>仍不能确定 / 需 Fly 决策（EE10）</strong>：B17 / B27 全部数值（流程扫描周期、IO 采集周期、去抖、有效电平、点号、<code>stopTimeoutMs</code>、线程优先级）——<strong>卡住线程启动与启动五阶段编排</strong>；B31 语言包具体格式（词条装载）、项目私有插件清单与配置格式、厂商运控卡型号与 SDK 对 4.8 的实际支持（真实适配器）；B44 ② 控件命名约定、B36 框架版本号、B34 安全、B46 措辞歧义、SunnyUI 商用授权具体条款、EnC 实测、<strong>真实编译有无告警</strong>（编译命令此前被执行环境 LOLBin 策略拦下，本轮未重试等价命令）。<code>VirtualAxis</code> 运动学 / <code>VirtualComm</code> 回显 / <code>DriverConfig</code> 字段形态 / 降级分派算法 / 装配注册键属<strong>工程推断</strong>（文档未给签名），已在代码注释标明。<strong>本轮不做</strong>：厂商真实适配器、五阶段编排与线程启动、词条装载、插件清单、UI.Standard 页面、内置词条与控件树套词条、BB6 接线，按 Q3 与 EE10 放后。<br><strong>依据 / 引用源</strong>：Fly 2026-12-30「继续制作，直到有需要我帮忙决策的再找我汇报」及 2026-12-28「全部按照推荐先做一版出来，后续你自己可以做主的也可以先按照你的来，等框架彻底实现后按照我的节奏修改某处细节的时候我再接入」授权；v2.0 正式版第 0.2 / 2 / 3.2 / 3.3 / 3.4 / 3.5 / 7 / 8 / 10 / 11.5 / 11.6 / 11.7 / 11.9 / 11.11 / 11.12 / 11.13 / 13 / 14 节、图 14 / 图 15；本项目 9 个 csproj 的 <code>ProjectReference</code> 实测与 53 个 .cs 源码统计。.NET Framework 4.8 BCL（<code>System.Collections.Generic</code> / <code>lock</code> / <code>Activator</code>）属通用工程常识，非检索结果。</div>
+
+<h3>11.15 2026-12-30 FF 轮：统一配置默认值 / 双语 CSV 语言包 / 插件清单 / 启动五阶段与线程接线</h3>
+<p>Fly 四项决策一次落地，并把 11.14 节 EE10 挂起的线程启动、五阶段编排、词条装载、插件清单、真实适配器五件事一起收口。依据：Fly 2026-12-30 本轮原话与 2026-12-28「后续你自己可以做主的也可以先按照你的来」自主推进授权；v2.0 正式版 3.3 / 4.7 / 8 / 10 / 13 / 14 节、11.5 节 V1–V7、11.11 节 BB7、11.13 节 DD8、11.14 节 EE10。</p>
+<table>
+<tr><th>编号</th><th>裁决</th><th>依据 / 风险关联</th></tr>
+<tr><td>FF1</td><td>范围：四项决策 + 启动五阶段编排与线程接线一次做完；<strong>不写窗体、不引用厂商 SDK</strong></td><td>11.14 节 EE10 挂起清单、3.3 启动五阶段、Fly 本轮答复与自主推进授权</td></tr>
+<tr><td>FF2</td><td><strong>B17 / B27</strong>：统一 <code>Config/RuntimeSettings.json</code> 一个文件；<code>Framework.Core/RuntimeSettings.cs</code> 复用 <code>IConfigStore.Read</code> 取文本后解析，缺键回退类内默认值；文件<strong>先写仿真档默认初值</strong>（周期 / 超时 / 去抖 / 有效电平 / 点号逻辑名 / 5 个线程优先级 / 启动语言）；B17 / B27 转 Fly 确认</td><td>Fly 原话「B17 与 B27 均通过一个统一的配置文件进行读取，配置文件先写默认值」；11.5 节 V4 / V7、第 14 节数值留白。<strong>默认初值不是现场确认值，现场量产值仍不能确定</strong>，改配置即可、代码不写死</td></tr>
+<tr><td>FF3</td><td><strong>B31 语言包</strong>：CSV 保存，列抬头按 Fly 原话取 5 列「位置 / 中文名称 / 简要描述 / 中文 / 英文」（后两列即双语）；框架 <code>Framework.Localization/Lang/Framework.csv</code> 与项目 <code>Device.Template/Lang/Project.csv</code> 两处分放；<code>LanguagePackLoader</code> 读两处合并、按语言灌 <code>ILocalization.Load</code>；启动时按配置选定一次（BB7），不做热重载</td><td>Fly 原话「语言包以 csv 文件保存，列抬头写明位置、中文名称、简要描述、中文、英文双语。框架与项目私有可分别两处两个文件存放」；4.7 节、图 8 的 <code>F_</code> / <code>P_</code> Key 前缀、11.11 节 BB7。<strong>列抬头口径按最贴合原话的读法落，若 Fly 原意不同按其节奏改，不猜其它形态</strong>；词条文案属默认初值、可改</td></tr>
+<tr><td>FF4</td><td><strong>JSON 默认值</strong>：<code>Device.Template/Config/PluginManifest.json</code> 先输出默认<strong>空清单 <code>[]</code></strong>；<code>Startup</code> 解析成 <code>List&lt;PluginManifest&gt;</code> 交 <code>PluginManager.Load</code>；清单格式 = JSON 数组、每项字段对应 <code>PluginManifest</code></td><td>Fly 原话「可以使用 json 文件，先以默认值输出」；EE10 决策点 3、3.4 节 B21 双保险。<strong>当前无 <code>IPluginView</code> 实现（UI.Standard 0 个 .cs），故不臆造 PluginId / 词条 Key</strong>，空清单即默认值；新页面落地后追加条目</td></tr>
+<tr><td>FF5</td><td><strong>厂商 SDK</strong>：先不引用，只开放仿真档；<code>DriverFactory</code> 保持 Virtual 一档，具体雷赛卡实现等项目落地再写</td><td>Fly 原话「先不做实际 SDK 的引用，暂时只开放仿真，具体雷赛卡的实现等项目落地再写」；13 节 B13、图 14 / 图 15、11.14 节 EE8</td></tr>
+<tr><td>FF6</td><td><strong>五阶段编排落 <code>Device.Template/Startup.cs</code></strong>（宿主侧）：配置 → 驱动逐卡降级 → 注册流程 → 各流程 OnInit → 就绪检查；<code>FlowManager</code> 仍负责流程域内注册 / OnInit / 状态汇总，整体由宿主串联；<strong>不给 FlowEngine 加反向引用</strong></td><td>3.3 原文「启动五阶段由 FlowManager 统一负责」与 11.14 节冲突表第 3 行（FlowEngine 不引用 Drivers / Localization / UI.Shell）；9 个 csproj 引用方向实测、第 2 节依赖表。<code>Program.Main</code> 保持几行（3.3）</td></tr>
+<tr><td>FF7</td><td><strong>线程接线</strong>：<code>ThreadManager(StopTimeoutMs)</code> → <code>Add(FlowScan, FlowScanIntervalMs, FlowScanPriority)</code> → <code>Start()</code>，退出 <code>Stop()</code>，并注册进组合根；<strong>其余 4 个白名线程域无 <code>IWorkerLoop</code> 实现，按 Q3 留后、不造空转 worker</strong></td><td>11.2 节线程域表、11.5 节 V1–V7、11.12 节 CC7（<code>FlowManager : IWorkerLoop</code>、Name = <code>FlowScan</code>）、T3 急停只置联锁标志由流程层收尾</td></tr>
+<tr><td>FF8</td><td>配置文件以 csproj <code>Content</code> + <code>CopyToOutputDirectory</code> 随生成进输出目录；框架词条以 <code>Link</code> 形式链接、不复制源码；JSON 解析用 4.8 BCL <code>JavaScriptSerializer</code>（<code>System.Web.Extensions</code>）反序列化成字典，与 <code>SettingsJson</code> 同文件，<strong>不引第三方 JSON 库</strong></td><td>Z3 介质裁决、11.9 节 K5、B11 固化值；<code>ConfigStore</code> / <code>LanguagePackLoader</code> 从 <code>AppDomain.CurrentDomain.BaseDirectory</code> 读取，故必须随生成复制；硬规则 4 ponytail（一处解析两处用）</td></tr>
+<tr><td>FF9</td><td>0.2 决策状态：Fly 确认 8→<strong>10</strong>、按倾向定 <strong>37</strong> 不变、需复核 4→<strong>2</strong>（剩 B34 / B46），合计 49 不变；13 节 B17 / B27 行、第 14 节第 1 条、4.7 表与 note、3.3 note 全同步</td><td>B17 / B27 由本轮 Fly 答复定稿（读法确定、现场值仍不能确定）；硬规则 1 三处同步</td></tr>
+<tr><td>FF10</td><td>按 Fly 本轮指令「做完以后自动将本阶段所做内容最精简语言填写 git 描述并提交」，本阶段结束后做一次 git 提交</td><td>Fly 2026-12-30 本轮原话；仓库已由 Fly 建立（main 分支）</td></tr>
+</table>
+<table>
+<tr><th>冲突 / 留痕</th><th>处理</th></tr>
+<tr><td>3.3「启动五阶段由 FlowManager 负责」vs <code>FlowEngine</code> 不引用 <code>Drivers</code> / <code>Localization</code> / <code>UI.Shell</code>（11.14 节冲突表第 3 行）</td><td>FF6 裁决编排落宿主侧 <code>Startup</code>；<code>FlowManager</code> 只管流程域，<strong>不改依赖方向、不加反向引用</strong>，3.3 原文按「流程域内由 FlowManager 统一负责」理解并留痕</td></tr>
+<tr><td>第 14 节「B17 / B27 一个数字都没给」vs 「配置文件先写默认值」</td><td>默认值明确为<strong>仿真档默认初值</strong>，用于跑通仿真，不是现场量产值；第 13 节 B17 / B27 行与第 14 节第 1 条均标注<strong>现场取值仍不能确定</strong>，按项目改配置即可</td></tr>
+<tr><td>Z3「不解析 JSON、不引第三方库」vs 本轮需要读 JSON 配置</td><td>用 4.8 BCL <code>JavaScriptSerializer</code> 只做「文本 → 扁平字典」；<code>SettingsJson</code> 与 <code>RuntimeSettings</code> 同文件（ponytail:），宿主侧复用同一工具读插件清单；不引入 Newtonsoft 等第三方库</td></tr>
+<tr><td>B31 CSV 列抬头口径「位置、中文名称、简要描述、中文、英文双语」</td><td>按最贴合原话的读法取 5 列，其中「中文」「英文」为双语文案列；<strong>若 Fly 原意不同，按其节奏修订</strong>，不另行猜测；历史留痕（BB / DD / EE 节）中「B31 格式仍不能确定」为该轮记录，不回改</td></tr>
+<tr><td>4.7 表标 <code>B31</code> tbd、13 节 B31 备注「格式仍不能确定」、docs/docs.md 决策状态表仍是 5/38/6</td><td>本轮同步掉过期 tbd 与决策状态（历史轮次留痕保留），见 FF9；属 11.13 节 DD 轮提到的「文档体系小遗留」之一，本轮一并收掉项目 md 侧</td></tr>
+</table>
+<table>
+<tr><th>FF 轮完成态</th><th>数量变化</th><th>对应章节</th></tr>
+<tr><td><code>Framework.Core</code></td><td>14 → <strong>15</strong> 个 .cs（<code>RuntimeSettings.cs</code> 含 <code>SettingsJson</code>）</td><td>FF2 / FF8</td></tr>
+<tr><td><code>Framework.Localization</code></td><td>1 → <strong>2</strong> 个 .cs（<code>LanguagePackLoader.cs</code>）</td><td>FF3</td></tr>
+<tr><td><code>Device.Template</code></td><td>1 → <strong>2</strong> 个 .cs（<code>Startup.cs</code>；<code>Program.cs</code> 改为调 Startup）</td><td>FF6 / FF7</td></tr>
+<tr><td>全库 .cs 总数</td><td>58 → <strong>61</strong> 个 .cs</td><td>3 个 csproj 加 Compile 项；9 个 csproj 结构不变</td></tr>
+<tr><td>新增配置文件</td><td><strong>4</strong> 份：<code>Config/RuntimeSettings.json</code> / <code>Config/PluginManifest.json</code> / <code>Lang/Framework.csv</code> / <code>Lang/Project.csv</code></td><td>FF2 / FF3 / FF4 / FF8</td></tr>
+<tr><td>0.2 决策状态</td><td>Fly 确认 <strong>10</strong> / 按倾向定 <strong>37</strong> / 需复核 <strong>2</strong></td><td>FF9</td></tr>
+<tr><td>HTML 图表数</td><td>18 图 / <strong>90</strong> 表（11.15 节新增 3 表）</td><td>硬规则 1 三处同步</td></tr>
+</table>
+<div class="warn"><strong>仍不能确定 / 不做</strong>：<code>RuntimeSettings.json</code> 内的周期 / 超时 / 去抖 / 有效电平 / 点号 / 优先级为<strong>仿真档默认初值，现场量产值仍不能确定</strong>，不能当硬件事实；B31 CSV 列抬头口径若与 Fly 原意不同待其按节奏改；<code>SettingsJson</code> 只支持扁平键、CSV 读取按简单分隔（引号内逗号已处理）属工程实现取舍；B34 安全、B46 歧义、B36 框架版本号、B44 ② 控件命名约定、B7 流程定义格式、SunnyUI 商用授权具体条款、EnC 实测、<strong>真实编译有无告警</strong>（编译命令此前被执行环境 LOLBin 策略拦下，本轮未重试等价命令）仍不能确定。<strong>本轮不做</strong>：厂商真实适配器（含雷赛卡）、UI.Standard 页面与宿主窗体、<code>IViewSlot.Container</code> 强转 <code>Control</code> / Dock 注入、B44 ② 控件树套词条、项目流程步、其余 4 条白名线程域的 <code>IWorkerLoop</code> 实现、五态状态机主循环之外的降级仿真细节，按 Q3 与 FF5 / FF7 留后。<br><strong>依据 / 引用源</strong>：Fly 2026-12-30 本轮四项决策与 git 提交指令、2026-12-28 自主推进授权；v2.0 正式版第 0.2 / 2 / 3.2 / 3.3 / 3.4 / 4.7 / 5.2 / 8 / 10 / 11.2 / 11.5 / 11.9 / 11.11 / 11.12 / 11.13 / 11.14 / 13 / 14 节、图 8 / 图 14 / 图 15；本项目 9 个 csproj 的 <code>ProjectReference</code> 实测与 58 个 .cs 源码统计。.NET Framework 4.8 BCL（<code>JavaScriptSerializer</code> / <code>System.IO</code> / <code>ThreadPriority</code>）属通用工程常识，非检索结果。</div>
+
 <h2>12. 目录与制品建议汇总</h2>
 <p>以第 3.2 节的解决方案结构为准。历史稿里 v1.0 第 9 节、v1.1 第 8 节、v1.2 第 7 节、v1.3 第 6 节的目录建议中，涉及「独立 Flows.dll / Views.dll / 宿主 exe 反射加载」的部分已随 B45 / B30 作废；模块划分（Core / Abstraction / Drivers / Blocks / FlowEngine / UI.Shell / UI.Standard / Localization）保留。</p>
 
@@ -1864,7 +1937,7 @@ DeviceFramework.sln
 <tr><td>B14</td><td>日志按天滚动、保留周期可配</td><td><span class="def">按倾向定</span></td><td>—</td></tr>
 <tr><td>B15</td><td>MES 做成可选插件，接口留在抽象层</td><td><span class="def">按倾向定</span></td><td>—</td></tr>
 <tr><td>B16</td><td>通用层只显示原始帧；报文解析做成可插拔解析器</td><td><span class="def">按倾向定</span></td><td>—</td></tr>
-<tr class="review"><td>B17</td><td>数值留白：扫描周期 / IO 采集周期等具体值不给定，等硬件与实时性要求</td><td><span class="tbd">需复核</span></td><td>不能确定</td></tr>
+<tr class="done"><td>B17</td><td>所有扫描周期 / 超时等数值统一由 <code>Config/RuntimeSettings.json</code> 读取，文件先写仿真档默认初值；现场量产值按项目改配置即可</td><td><span class="ok">Fly 确认</span></td><td>2026-12-30 FF 轮按 Fly「B17 与 B27 均通过一个统一的配置文件进行读取，配置文件先写默认值」定；<strong>默认初值不是现场确认值，现场数值仍不能确定</strong>，见 11.15 节</td></tr>
 <tr class="done"><td>B18</td><td>接法 B：安全继电器硬切伺服 / 机器人 STO + 辅助触点 DI 反馈 + 软件急停 DO</td><td><span class="ok">Fly 确认</span></td><td>Fly 原话确认</td></tr>
 <tr><td>B19</td><td>单 sln 多 csproj 编译期引用（按 B45 = ①）；原「形态 A 框架宿主 exe 反射加载 DLL」作废</td><td><span class="def">按倾向定</span></td><td>重新打开后按 B45 收口</td></tr>
 <tr><td>B20</td><td>C# 源码工步 + 功能块配置化编排；不再以「类库 DLL」为制品形态</td><td><span class="def">按倾向定</span></td><td>随 B45 / B39 改写</td></tr>
@@ -1874,11 +1947,11 @@ DeviceFramework.sln
 <tr><td>B24</td><td>配置里写显式依赖列表，启动校验无环</td><td><span class="def">按倾向定</span></td><td>—</td></tr>
 <tr><td>B25</td><td>四次握手；异常时挂起待人工确认，不自动判定物料归属</td><td><span class="def">按倾向定</span></td><td>—</td></tr>
 <tr><td>B26</td><td>单步粒度 = 按流程步，与调试页「当前步」一致</td><td><span class="def">按倾向定</span></td><td>—</td></tr>
-<tr class="review"><td>B27</td><td>数值留白：去抖 / 有效电平 / 周期等不给定</td><td><span class="tbd">需复核</span></td><td>不能确定</td></tr>
+<tr class="done"><td>B27</td><td>去抖 / 有效电平 / 线程优先级等统一由 <code>Config/RuntimeSettings.json</code> 读取，先写仿真档默认初值</td><td><span class="ok">Fly 确认</span></td><td>同 B17，FF 轮定；<strong>现场取值仍不能确定</strong>，见 11.15 节</td></tr>
 <tr><td>B28</td><td>③ 统一占位不区分，同时保留 ① 带灯按钮指示灯、② HMI 软按钮等效输出 的 DO 占位</td><td><span class="def">按倾向定</span></td><td>与 B9 的 DI 输入并存，两侧占位都留</td></tr>
 <tr class="done"><td>B29</td><td>清单勾选 + 不做可视化设计器 + 私有页 VS 设计器拖拽</td><td><span class="ok">Fly 确认</span></td><td>Fly 原话确认</td></tr>
 <tr><td>B30</td><td>不单独打 Views.dll，私有页编进 Device 项目程序集</td><td><span class="def">按倾向定</span></td><td>随 B45 收口</td></tr>
-<tr class="done"><td>B31</td><td>混合（框架内置词条 + 项目外挂语言包）+ <strong>启动时选定语言，换语言改配置后重启生效，不做运行时热重载</strong></td><td><span class="ok">Fly 确认</span></td><td>2026-12-28 BB7 按 Fly 原话「不需要热重载，强制要求客户重启后切换也是能接受的」修订，原「运行时切换不重启」作废；<code>ILocalization</code> 契约签名不变，<code>LanguageChanged</code> 事件能力保留供二期；<strong>语言包具体格式仍不能确定</strong>（4.7 表标 B31）</td></tr>
+<tr class="done"><td>B31</td><td>混合（框架内置词条 + 项目外挂语言包）+ <strong>启动时选定语言，换语言改配置后重启生效，不做运行时热重载</strong></td><td><span class="ok">Fly 确认</span></td><td>2026-12-28 BB7 按 Fly 原话「不需要热重载，强制要求客户重启后切换也是能接受的」修订，原「运行时切换不重启」作废；<code>ILocalization</code> 契约签名不变，<code>LanguageChanged</code> 事件能力保留供二期；语言包格式由 2026-12-30 FF 轮定为 <strong>CSV 5 列双语</strong>（11.15 节）</td></tr>
 <tr><td>B32</td><td>报警描述纳入；点位名 / 配方参数名 / SN / MES 字段不翻译，MES 不跟随界面语言</td><td><span class="def">按倾向定</span></td><td>—</td></tr>
 <tr><td>B33</td><td>框架按全局状态字自动点三色灯（流程可覆盖）</td><td><span class="def">按倾向定</span></td><td>—</td></tr>
 <tr class="review"><td>B34</td><td>② 仅通知 / 联锁（保守默认）</td><td><span class="tbd">需复核</span></td><td>涉及人身与设备安全：此项无你的明确答复，按保守默认暂定，电气设计评审必须复核</td></tr>
@@ -1904,7 +1977,7 @@ DeviceFramework.sln
 <strong>涉及安全，优先复核</strong>：<strong>B34 软件急停 DO 的电气含义</strong>。该项在汇总文件里我明确写了「不能替你定，请明确」，本轮按「其他按默认或推荐」取了保守值 <strong>② 仅通知 / 联锁</strong>。若实际是 ① 并入安全继电器回路能真切断，框架侧的信号优先级与联锁逻辑要改。<strong>开项目 / 电气设计评审时必须复核，不能把本版默认值当电气事实。</strong>
 </div>
 <ol>
-<li><strong>B17 / B27 所有数值</strong>（流程扫描周期、IO 采集周期、按钮去抖、有效电平、点号）：本版一个具体数字都没给，等现场硬件与实时性要求确定。<strong>不能确定</strong>。</li>
+<li><strong>B17 / B27 所有数值</strong>（流程扫描周期、IO 采集周期、按钮去抖、有效电平、点号）：读取方式已由 2026-12-30 FF 轮 Fly 定稿——统一由 <code>Config/RuntimeSettings.json</code> 读取、文件先写<strong>仿真档默认初值</strong>（见 11.15 节 FF2 / FF9）。<strong>这些初值只用于跑通仿真，不是现场量产值；现场硬件与实时性要求对应的取值仍不能确定</strong>，按项目改配置即可，代码内不写死。</li>
 <li><strong>B5 SunnyUI 授权条款</strong>：已由 2026-12-28 AA 轮 Fly 确认「可以用，许可我自行搞定」，<strong>不再列为阻塞项</strong>；商用授权的具体条款由 Fly 自行处理，框架侧<strong>不能确定</strong>其细节（11.10 节 AA6）。</li>
 <li><strong>厂商运控卡 SDK 对 .NET Framework 4.8 的实际支持</strong>：选 4.8 的理由之一是厂商 SDK 多为 Framework DLL，但具体型号支持范围未核实。<strong>不能确定</strong>。</li>
 <li><strong>EnC 在 4.8 + 具体 VS 版本下的实测行为</strong>：属通用 .NET / VS 技术常识的工程经验，非本项目文件也非检索结果；开项目后做最小验证。</li>
@@ -1918,6 +1991,8 @@ DeviceFramework.sln
 <li><strong>CC1–CC10 已落地（2026-12-28）</strong>：按 Fly 自主推进授权一次做完 <code>Framework.FlowEngine</code> 阶段，新增 7 个 .cs（全库 39→46），<code>FlowManager</code> 实现 <code>IFlow</code> 门面与 <code>IWorkerLoop</code>（<code>FlowScan</code>），统一 tick 接 <code>CommandQueue</code> / <code>RuntimeFlags.EstopInterlock</code> / <code>EventBus</code> / <code>RuntimeData</code>，<code>WaitFor</code> 非阻塞；BB6 的 FlowManager 类型阻塞解除，但接线按 Q3 留后。0.2 决策状态不变（8 / 37 / 4）。<strong>仍不能确定</strong>：流程定义格式（B7）、命令字典与状态汇总优先级（工程推断）、B17 / B27 数值、B34 安全、B46 歧义、真实编译有无告警；驱动 / 项目流程步 / 五阶段编排与降级仿真未做。见 11.12 节。</li>
 <li><strong>DD1–DD10 已落地（2026-12-29）</strong>：按 Fly「继续做，汇报卡点」做 <code>Framework.Blocks</code>（6 个 .cs）与 <code>Framework.Localization</code>（1 个 .cs），全库 46→53，9 个 csproj 结构不变，0.2 决策状态不变（8 / 37 / 4）。<strong>卡点</strong>：<code>CompositionRoot</code> 不能注册 <code>Blocks</code> / <code>Localization</code> 的实现（Core 不反向引用，DD8），装配归 3.3 启动五阶段按 Q3 留后；B31 语言包格式<strong>不能确定</strong>，只留 <code>Load(culture, entries)</code> 装载点；B17 / B27 数值一个都没编；<code>BlockContext</code> / <code>BlockResult.Value</code> 等签名属工程推断；真实编译有无告警仍<strong>不能确定</strong>。见 11.13 节。</li>
 <li><strong>Z1–Z8 已落地（2026-12-28）、B11 冲突已检测</strong>：本轮按 Fly 五问答复做第 10 节剩余横切服务的接口契约 + 最小实现，介质固化为 JSON 配置 + CSV 过程数据，B11 由「按倾向定」转 <strong>Fly 确认</strong>（决策状态 4→5 / 39→38）；第 10 节表的「待确认 B11 / 待确认 B15」两处过期标记已同步（K2 / K3），B15 内部不一致已修。K4 第 8 节「数据库中间表」属 MES、按 Fly「MES 先不做」不改原文；K5 依赖方向裁决见 11.9 节。<strong>仍不能确定</strong>：B17 / B27 数值、B34 安全、B5 授权、CSV 大数据量性能阈值（K6 为技术推断）、真实编译有无告警；MES 实现、数据库、表现层 .cs 均未做。</li>
+<li><strong>EE1–EE11 已落地（2026-12-30）</strong>：按 Fly「继续制作，直到有需要我帮忙决策的再找我汇报」与 2026-12-28 自主推进授权，做 <code>Framework.Drivers</code> 仿真适配器 + <code>DriverFactory</code> 逐卡降级（5 个 .cs，全库 53→58），并把 <code>LocalizationService</code> / <code>DriverFactory</code> / <code>FlowManager</code> / <code>PluginManager</code> 在 <code>Device.Template/Program.cs</code> 注册进组合根，解除 DD8 的注册卡点（Core 仍不改、无循环引用）。9 个 csproj 结构不变，0.2 决策状态不变（8 / 37 / 4）。<strong>需 Fly 决策的卡点</strong>：B17 / B27 数值（卡住 <code>ThreadManager</code> 创建 / <code>Add</code> 与五阶段编排）、B31 语言包格式（词条装载）、项目私有插件清单、厂商运控卡型号与 SDK 对 4.8 支持（真实适配器）。仍<strong>不能确定</strong>：B44 ② 控件命名约定、B36 框架版本号、B34 安全、B46 歧义、SunnyUI 商用授权条款、EnC 实测、真实编译有无告警；<code>VirtualAxis</code> 运动学 / <code>VirtualComm</code> 回显 / <code>DriverConfig</code> 字段形态属工程推断，已在代码注释标明。见 11.14 节。</li>
+<li><strong>FF1–FF10 已落地（2026-12-30）</strong>：按 Fly「B17 / B27 统一配置文件读默认值、B31 语言包 CSV 双语、可用 JSON 先输出默认值、先不做实际 SDK 引用只开放仿真」四项决策，做统一运行时参数（<code>Framework.Core/RuntimeSettings.cs</code>）、双语 CSV 装载（<code>Framework.Localization/LanguagePackLoader.cs</code>）、启动五阶段编排与线程接线（<code>Device.Template/Startup.cs</code>）共 3 个 .cs（全库 58→61），以及 4 份默认配置文件（2 个 JSON + 2 个 CSV）；B17 / B27 转 Fly 确认（0.2 状态 8→10 / 37 / 4→2，剩 B34 / B46）；<code>Framework.Core.csproj</code> 加 4.8 BCL <code>System.Web.Extensions</code> 引用做 JSON 解析，<strong>不引第三方 JSON 库</strong>（Z3）。<strong>仍不能确定</strong>：现场量产值（配置内为仿真初值）、CSV 列抬头口径若与 Fly 原意不同、B34 安全、B46 歧义、B36 框架版本号、B44 ② 控件命名约定、SunnyUI 商用授权条款、EnC 实测、<strong>真实编译有无告警</strong>（编译命令此前被执行环境 LOLBin 策略拦下，本轮未重试等价命令）。厂商真实适配器（含雷赛卡）按 Fly 决策<strong>等项目落地再写</strong>。见 11.15 节。</li>
 </ol>
 
 <h2>15. 引用源</h2>

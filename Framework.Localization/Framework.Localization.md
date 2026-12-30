@@ -64,6 +64,25 @@ ILocalization 与框架内置词条；切换走事件广播，已打开页面运
 
 ---
 
+## FF 轮语言包格式落地（2026-12-30）
+
+本目录 **2 个 .cs**。新增 `LanguagePackLoader.cs` 与 `Lang/Framework.csv` 默认词条。
+
+- **B31 格式由 Fly 定为 CSV**：列抬头 5 列「位置 / 中文名称 / 简要描述 / 中文 / 英文」（FF3），
+  「中文」「英文」两列即双语文案列；位置列 = 词条 Key，按图 8 用 `F_` / `P_` 前缀区分框架与项目。
+- `LanguagePackLoader.Load` 读框架 `Lang/Framework.csv` 与项目 `Lang/Project.csv` 两处，合并成
+  `zh-CN` / `en-US` 两套词条后灌入 `ILocalization.Load`；`LocalizationService` **本身仍不解析文件格式**
+  （DD7 不变），装载职责明确落在 Loader，启动阶段由 `Device.Template/Startup.cs` 调用一次（BB7）。
+- CSV 行分隔支持双引号与 `""` 转义，与 `Framework.Core/LogService` 的 `CsvLine.Escape` 写入侧对称；
+  词条内容属**默认初值、可改**，不是确认的现场文案。
+- `Lang/Framework.csv` 以 `None` 登记在本项目、并在 `Device.Template.csproj` 以 `Link` 链接到输出目录，
+  **不复制源码**（FF8）。
+
+**仍不能确定**：列抬头口径若与 Fly 原意不同按其节奏改；B44 ② 控件命名约定、B38 偏好持久化、
+B36 框架版本号、真实编译有无告警。依据 11.15 节 FF3 / FF8。
+
+---
+
 ## 变更记录
 
 | 日期 | 版本 | 变更内容 | 依据 | 同步了哪三处 |
@@ -106,3 +125,5 @@ ILocalization 与框架内置词条；切换走事件广播，已打开页面运
 
 **DD7 状态（2026-12-29）**：本目录 **1 个 .cs**。`LocalizationService` 实现 8 个成员，词条由 `Load(culture, entries)` 显式灌入，**不解析任何语言包文件格式**；默认语言取 `CultureInfo.CurrentCulture.Name`；缺词条回退默认语言并 `ILogService.Warn`、返回空串，不把 Key 显示给操作员；BB7 定本版不主动广播 `LanguageChanged`。B31 语言包具体格式**仍不能确定**，内置词条内容一个都没编；`CompositionRoot` 不注册本实现（Core 不反向引用 Localization，DD8），注册归 3.3 启动五阶段按 Q3 留后。Fly 确认多语言不做热重载、重启后切换可接受，B31 结论已修订（11.11 节 BB7）。
 | 2026-12-29 | DD1–DD10 功能块层与多语言最小实现落地 | 按 Fly「继续做，汇报卡点」做 `Framework.Blocks` 6 个 .cs（`IFunctionBlock` / `FunctionBlockBase` / 时间类 / 逻辑类 / 流程辅助类 / `DataConvert`）与 `Framework.Localization/LocalizationService.cs` 1 个 .cs，全库 46→53 个 .cs，9 个 csproj 结构不变、0.2 决策状态不变（8 / 37 / 4）；延时块非阻塞、参数不写死数值，`ILocalization` 实现不解析 B31 格式；DD8 依赖方向裁决 CompositionRoot 不注册这两层实现、装配按 Q3 留后；HTML 新增 11.13 节（18 图 / 84 表） | Fly 本轮指令「继续做，汇报卡点」+ 上一轮自主推进授权 + v2.0 第 0.2 / 3.2 / 3.3 / 3.4 / 4.7 / 6 / 8 / 11.11 / 11.12 / 14 节 + 11.13 节 | ① docs HTML ② 项目 md ③ 功能 md |
+| 2026-12-30 | EE1–EE11 驱动层仿真适配器 + 宿主装配接线落地 | 按 Fly「继续制作，直到有需要我帮忙决策的再找我汇报」做 `Framework.Drivers` 5 个 .cs（`DriverBase` / `VirtualAxis` / `VirtualIO` / `VirtualComm` / `DriverFactory` 含 `DriverConfig`），全库 53→58 个 .cs，9 个 csproj 结构不变、0.2 决策状态不变（8 / 37 / 4）；B13 仿真档落地、逐卡降级按 B3 / 图 14、不调 `Assembly.LoadFrom`（BB3）、不编造厂商 SDK 与数值；`Device.Template/Program.cs` 在组合根注册 `LocalizationService` / `DriverFactory` / `FlowManager` / `PluginManager`，解除 DD8 注册卡点（Core 仍不改）；线程启动与五阶段编排因 B17 / B27 数值留白留待 Fly 决策；HTML 新增 11.14 节（18 图 / 87 表） | Fly 本轮指令「继续制作，直到有需要我帮忙决策的再找我汇报」+ 自主推进授权 + v2.0 第 2 / 3.2 / 3.3 / 3.5 / 7 / 8 / 13 / 14 节 + 11.14 节 | ① docs HTML ② 项目 md ③ 功能 md |
+| 2026-12-30 | FF1–FF10 统一配置默认值 / 双语 CSV 语言包 / 插件清单 / 启动五阶段与线程接线落地 | 按 Fly 四项决策做 `Framework.Core/RuntimeSettings.cs`（统一 B17/B27 配置读取，含 SettingsJson）、`Framework.Localization/LanguagePackLoader.cs`（CSV 双语词条装载）、`Device.Template/Startup.cs`（3.3 五阶段编排 + FlowScan 线程接线）共 3 个 .cs（全库 58→61 个），新增 4 份默认配置文件（RuntimeSettings.json / PluginManifest.json / Framework.csv / Project.csv）；B17/B27 转 Fly 确认，0.2 决策状态 8→10 / 37 / 4→2；B31 语言包格式定为 CSV 5 列双语；只开放仿真、厂商 SDK 等项目落地再写；配置内数值为仿真档默认初值、现场量产值仍不能确定；HTML 新增 11.15 节（18 图 / 90 表） | Fly 本轮四项决策 + git 提交指令 + 自主推进授权 + v2.0 第 0.2 / 3.2 / 3.3 / 4.7 / 8 / 10 / 13 / 14 节 + 11.15 节 | ① docs HTML ② 项目 md ③ 功能 md |

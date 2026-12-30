@@ -3,7 +3,10 @@
   <!-- 驱动层：各厂商适配器 + DriverFactory（仅本层绑定卡指令）
        目标框架 .NET Framework 4.8（B4 定稿）。
        项目引用方向依据 v2.0 正式版第 2 节「调用方 / 可以引用 / 禁止」表。
-       当前为空项目占位：无 Compile 项、无 .cs 源码；后续按 Q3 先写接口与 UI 契约。 -->
+       2026-12-30 EE1–EE11：按第 8 节 / 图 15 / B13 落仿真档 5 个 .cs，逐卡降级按 B3 / 图 14；
+       DriverConfig.Assembly 只记录、不执行 Assembly.LoadFrom（3.5 节 / 11.11 节 BB3）；
+       本层仍不调用任何厂商 SDK、不写死数值与 SDO 地址表（B17 / B27 留白）。
+       真实厂商适配器待 SDK 型号与 4.8 支持情况确定后按同一模板扩展（EE10）。 -->
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
@@ -44,6 +47,13 @@
       <Project>{39B0C5B3-A5EF-4E93-98F5-7434B146AC73}</Project>
       <Name>Framework.Core</Name>
     </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="DriverBase.cs" />
+    <Compile Include="VirtualAxis.cs" />
+    <Compile Include="VirtualIO.cs" />
+    <Compile Include="VirtualComm.cs" />
+    <Compile Include="DriverFactory.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

@@ -11,13 +11,13 @@
 
 每台设备一个 exe 项目，ProjectReference 引用全部 Framework.*；Program.Main → 组合根 → Host.Run()。占位名 Template，实际按设备名建立。
 
-**依据**：v2.0 正式版 3.2 / 3.3 / 3.4 / 3.5 / 5.6（章节号见 `docs/通用设备程序框架_架构设计_v2.0_正式版.html`）。以上为架构文档中的既定约定，不是程序事实；本目录当前**仅有占位 md，无任何程序代码**。
+**依据**：v2.0 正式版 3.2 / 3.3 / 3.4 / 3.5 / 5.6（章节号见 `docs/通用设备程序框架_架构设计_v2.0_正式版.html`）。以上为架构文档中的既定约定，不是程序事实；本目录含 `Program.cs`（2026-12-30 EE 轮已扩展为宿主装配接线），见下方 EE 段。
 
 ## 2. 当前状态
 
 - 阶段：**项目骨架已建立**（依 Fly 2026-12-19 Q2 授权开出 sln）
 - 代码：已生成 Program.cs（Main → 组合根 → Host.Run()）
-- 该目录对应的程序功能尚未实现；实现前须按全局硬规则 3 向 Fly 提出 3 个以上澄清问题。
+- `Program.Main` 已在组合根注册框架对象（EE9）；**线程启动、启动五阶段编排、流程步与页面清单仍未做**，分别受 B17 / B27 数值与 B31 格式等项目私有配置约束。
 
 ## 3. 对应架构契约（摘自 HTML）
 
@@ -103,3 +103,31 @@
 | 2026-12-28 | BB1–BB7 阶段 A 插件发现与生命周期落地 | 按 Fly「全部按照推荐先做一版出来」落 `Framework.Core/ModuleCatalog.cs`（3.4 / B49① 共用类型发现）与 `Framework.UI.Shell/PluginManager.cs`（4.4 表五阶段的非窗体装配逻辑）；Core 13→14、UI.Shell 0→1、全库 37→39 个 .cs，9 个 csproj 结构不变；Fly 确认多语言**不做热重载、重启后切换可接受**，B31 修订并转 Fly 确认（0.2 状态 7→8 / 38→37），`ILocalization` 契约签名不变；HTML 新增 11.11 节（18 图 / 78 表） | Fly 本轮指令 + v2.0 第 0.2 / 3.2 / 3.4 / 4.4 / 4.5 / 4.6 / 4.7 / 13 / 14 节 + 11.11 节 | ① docs HTML ② 项目 md ③ 功能 md |
 | 2026-12-28 | CC1–CC10 流程层契约与 FlowManager 调度骨架落地 | 按 Fly 自主推进授权一次做完 `Framework.FlowEngine` 阶段，新增 `IFlow` / `IStep` / `IStepContext` / `MaterialContext` / `LocalState` / `StationFlow` / `FlowManager` 共 7 个 .cs（0→7），全库 39→46 个 .cs，9 个 csproj 结构不变；`FlowManager` 实现 `IFlow` 门面与 `IWorkerLoop`（Name = `FlowScan`），统一 tick 消费 `CommandQueue`、按 T3 读 `RuntimeFlags.EstopInterlock` 收尾、状态汇总写 `RuntimeData` 与 `EventBus`；`WaitFor` 非阻塞；BB6 的 FlowManager 类型阻塞解除但接线按 Q3 留后；0.2 决策状态不变（8 / 37 / 4）；HTML 新增 11.12 节（18 图 / 81 表） | Fly 本轮指令「好的，继续做」+ 上一轮自主推进授权 + v2.0 第 3.2 / 3.3 / 5.1 / 5.2 / 5.5 / 6 / 9 / 11.2 / 11.5 / 14 节 + 11.12 节 | ① docs HTML ② 项目 md ③ 功能 md |
 | 2026-12-29 | DD1–DD10 功能块层与多语言最小实现落地 | 按 Fly「继续做，汇报卡点」做 `Framework.Blocks` 6 个 .cs（`IFunctionBlock` / `FunctionBlockBase` / 时间类 / 逻辑类 / 流程辅助类 / `DataConvert`）与 `Framework.Localization/LocalizationService.cs` 1 个 .cs，全库 46→53 个 .cs，9 个 csproj 结构不变、0.2 决策状态不变（8 / 37 / 4）；延时块非阻塞、参数不写死数值，`ILocalization` 实现不解析 B31 格式；DD8 依赖方向裁决 CompositionRoot 不注册这两层实现、装配按 Q3 留后；HTML 新增 11.13 节（18 图 / 84 表） | Fly 本轮指令「继续做，汇报卡点」+ 上一轮自主推进授权 + v2.0 第 0.2 / 3.2 / 3.3 / 3.4 / 4.7 / 6 / 8 / 11.11 / 11.12 / 14 节 + 11.13 节 | ① docs HTML ② 项目 md ③ 功能 md |
+| 2026-12-30 | EE1–EE11 驱动层仿真适配器 + 宿主装配接线落地 | 按 Fly「继续制作，直到有需要我帮忙决策的再找我汇报」做 `Framework.Drivers` 5 个 .cs（`DriverBase` / `VirtualAxis` / `VirtualIO` / `VirtualComm` / `DriverFactory` 含 `DriverConfig`），全库 53→58 个 .cs，9 个 csproj 结构不变、0.2 决策状态不变（8 / 37 / 4）；B13 仿真档落地、逐卡降级按 B3 / 图 14、不调 `Assembly.LoadFrom`（BB3）、不编造厂商 SDK 与数值；`Device.Template/Program.cs` 在组合根注册 `LocalizationService` / `DriverFactory` / `FlowManager` / `PluginManager`，解除 DD8 注册卡点（Core 仍不改）；线程启动与五阶段编排因 B17 / B27 数值留白留待 Fly 决策；HTML 新增 11.14 节（18 图 / 87 表） | Fly 本轮指令「继续制作，直到有需要我帮忙决策的再找我汇报」+ 自主推进授权 + v2.0 第 2 / 3.2 / 3.3 / 3.5 / 7 / 8 / 13 / 14 节 + 11.14 节 | ① docs HTML ② 项目 md ③ 功能 md |
+
+## EE 轮装配接线（2026-12-30）
+
+`Program.Main` 按 3.3「建组合根、读配置、注册流程与页面、调框架的 `Host.Run()`」把框架对象注册进 `CompositionRoot`：
+`LocalizationService`（按 `ILocalization`）、`DriverFactory`、`FlowManager`（按 `IFlow`）、`PluginManager`。
+`Device.Template` 引用全部 8 个 Framework 项目（9 个 csproj 实测），符合第 2 节依赖表；
+`CompositionRoot`（Core）**一行未改、仍不注册** Blocks / Localization / Drivers 的实现，
+因此 11.13 节 DD8 的裁决本身不变——只是把装配放到能引用这些类型的一侧，循环引用不出现。
+
+**EE 轮当时不做的部分**：`ThreadManager` 创建与 `Add`（需 `stopTimeoutMs` / `intervalMs` / `priority`）、
+启动五阶段编排与降级仿真接线、词条装载（B31 格式）、插件清单（项目私有配置）、流程步与私有页面，
+见 11.14 节 EE10。
+
+## FF 轮完成态（2026-12-30）
+
+本目录 **2 个 .cs**。新增 `Startup.cs` 承载 3.3 启动五阶段（配置 → 驱动逐卡降级 → 注册流程 →
+各流程 OnInit → 就绪检查）与 `FlowScan` 线程接线；`Program.Main` 保留 EE9 的 4 项注册，改为
+调 `Startup.Run()` → `Host.Run()` → `Startup.Shutdown()`，仍只几行（FF6）。
+4 份默认配置文件落在本目录：`Config/RuntimeSettings.json`（B17 / B27 统一数值，仿真档默认初值）、
+`Config/PluginManifest.json`（默认空清单）、`Lang/Project.csv`（项目私有双语词条），
+框架 `Lang/Framework.csv` 以 csproj `Link` 链接、不复制源码；全部以 `Content` +
+`CopyToOutputDirectory` 随生成进输出目录（FF8）。
+
+**仍不做**：厂商真实适配器（含雷赛卡，按 Fly 决策等项目落地再写）、项目流程步、私有页面与宿主窗体、
+其余 4 条白名线程域的 `IWorkerLoop` 实现。`Startup` 阶段 3 / 4 目前只做类型扫描与留痕，
+实例化签名与流程定义格式属 B7，按 Q3 留后，不臆造。依据 11.15 节 FF4 / FF5 / FF6 / FF7。
+| 2026-12-30 | FF1–FF10 统一配置默认值 / 双语 CSV 语言包 / 插件清单 / 启动五阶段与线程接线落地 | 按 Fly 四项决策做 `Framework.Core/RuntimeSettings.cs`（统一 B17/B27 配置读取，含 SettingsJson）、`Framework.Localization/LanguagePackLoader.cs`（CSV 双语词条装载）、`Device.Template/Startup.cs`（3.3 五阶段编排 + FlowScan 线程接线）共 3 个 .cs（全库 58→61 个），新增 4 份默认配置文件（RuntimeSettings.json / PluginManifest.json / Framework.csv / Project.csv）；B17/B27 转 Fly 确认，0.2 决策状态 8→10 / 37 / 4→2；B31 语言包格式定为 CSV 5 列双语；只开放仿真、厂商 SDK 等项目落地再写；配置内数值为仿真档默认初值、现场量产值仍不能确定；HTML 新增 11.15 节（18 图 / 90 表） | Fly 本轮四项决策 + git 提交指令 + 自主推进授权 + v2.0 第 0.2 / 3.2 / 3.3 / 4.7 / 8 / 10 / 13 / 14 节 + 11.15 节 | ① docs HTML ② 项目 md ③ 功能 md |

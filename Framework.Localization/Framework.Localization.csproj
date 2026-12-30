@@ -6,7 +6,9 @@
        2026-12-29 DD7：新增 LocalizationService.cs 实现 ILocalization 全部 8 个成员；
        词条由 Load(culture, entries) 灌入、不解析语言包格式（B31 不能确定），内置词条内容未编造；
        BB7 不做热重载，B38 偏好持久化归启动阶段（Q3 留后）。
-       DD8：CompositionRoot 不注册本实现，装配归 3.3 启动五阶段。B5（SunnyUI）不引入。 -->
+       DD8：CompositionRoot 不注册本实现，装配归 3.3 启动五阶段。B5（SunnyUI）不引入。
+       2026-12-30 FF1–FF10：新增 LanguagePackLoader.cs（CSV 5 列双语词条装载）与
+       Lang/Framework.csv 默认词条；B31 语言包格式由 Fly 定为 CSV，合计 2 个 .cs。 -->
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
@@ -50,6 +52,10 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="LocalizationService.cs" />
+    <Compile Include="LanguagePackLoader.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Lang\Framework.csv" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

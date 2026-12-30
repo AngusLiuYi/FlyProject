@@ -1,0 +1,22 @@
+{
+  "_Note": "仿真档默认初值，非现场量产值；B17/B27 现场数值仍不能确定，按项目改本文件即可，代码内不写死。下划线开头的键只作说明，框架不读取。",
+  "Culture": "zh-CN",
+  "StopTimeoutMs": 2000,
+  "FlowScanIntervalMs": 10,
+  "AxisEcatIoIntervalMs": 2,
+  "Rs485IoIntervalMs": 20,
+  "CommunicationIntervalMs": 50,
+  "LogTraceIntervalMs": 100,
+  "FlowScanPriority": "Normal",
+  "AxisEcatIoPriority": "AboveNormal",
+  "Rs485IoPriority": "Normal",
+  "CommunicationPriority": "Normal",
+  "LogTracePriority": "BelowNormal",
+  "DebounceMs": 20,
+  "WaitTimeoutMs": 5000,
+  "ActiveHigh": true,
+  "EstopDiName": "EstopFeedback",
+  "StartDiName": "Start",
+  "StopDiName": "Stop",
+  "ResetDiName": "Reset"
+}
