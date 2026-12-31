@@ -33,6 +33,7 @@
   <ItemGroup>
     <Compile Include="StatusMonitorPage.cs" />
     <Compile Include="LoginPage.cs" />
+    <Compile Include="LogAlarmPage.cs" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="System" />

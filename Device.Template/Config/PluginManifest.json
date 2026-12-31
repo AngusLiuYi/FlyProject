@@ -34,5 +34,23 @@
     "TargetPluginId": "",
     "MinWidth": 0,
     "MinHeight": 0
+  },
+  {
+    "PluginId": "FW.P06.LogAlarm",
+    "Source": "Framework",
+    "Enabled": true,
+    "Order": 60,
+    "DockRegion": "Main",
+    "DisplayNameKey": "F_Page_P06",
+    "Params": "",
+    "RequiredRole": "Operator",
+    "Visible": true,
+    "Version": "1.0",
+    "DefaultPage": false,
+    "MountTarget": "Tab",
+    "SlotId": "",
+    "TargetPluginId": "",
+    "MinWidth": 0,
+    "MinHeight": 0
   }
 ]

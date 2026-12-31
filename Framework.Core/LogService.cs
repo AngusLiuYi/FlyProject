@@ -21,6 +21,13 @@ namespace Framework.Core
             folder = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Log");
         }
 
+        /// <summary>
+        /// 日志目录只读入口（KK 后轮 P06 日志报警页用）。
+        /// 不改 ILogService 契约：页面按类型取到 ILogService 后向下转型读这一个属性，
+        /// 与 LanguagePackLoader 读 Load 的先例一致（11.21 节 KK/LL 轮注记）。
+        /// </summary>
+        public string LogFolder { get { return folder; } }
+
         public void Info(string source, string text)
         {
             Write("Info", source, text);

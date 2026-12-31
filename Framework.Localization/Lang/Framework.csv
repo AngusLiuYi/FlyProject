@@ -40,3 +40,23 @@ F_Btn_Manual,手自动按钮,P01 顶部手自动切换按钮,手/自动,Manual/A
 F_Mode_Manual,手动,手自动按钮显示为手动,手动,Manual
 F_Mode_Auto,自动,手自动按钮显示为自动,自动,Auto
 F_Manual_Reject,切换拒绝提示,非空闲态点击手自动按钮的提示,仅空闲态允许切换手/自动,Switch only in idle state
+F_Page_P06,日志报警,标准页显示名,日志报警,Log and Alarm
+F_P06_Date,日期,P06 日期筛选标签,日期,Date
+F_P06_Level,级别,P06 级别筛选标签,级别,Level
+F_P06_Keyword,关键字,P06 关键字筛选标签,关键字,Keyword
+F_P06_KeywordTip,时间 / 级别 / 来源 / 内容,P06 关键字输入框水印,时间 / 级别 / 来源 / 内容,Time / Level / Source / Text
+F_P06_Search,查询,P06 查询按钮,查询,Search
+F_P06_Export,导出,P06 导出按钮,导出,Export
+F_P06_All,全部,P06 级别下拉第一项,全部,All
+F_P06_ColTime,时间,P06 表格时间列,时间,Time
+F_P06_ColLevel,级别,P06 表格级别列,级别,Level
+F_P06_ColSource,来源,P06 表格来源列,来源,Source
+F_P06_ColText,内容,P06 表格内容列,内容,Text
+F_P06_Count,共 {0} 条,P06 命中条数,共 {0} 条,{0} record(s)
+F_P06_Shown,显示最近 {0} 条,P06 超过上限时的提示,显示最近 {0} 条,showing latest {0}
+F_P06_NoLog,当天没有日志文件,P06 空数据提示,当天没有日志文件,No log file for this date
+F_P06_ReadFail,日志文件读取失败,P06 读取失败提示,日志文件读取失败,Failed to read log file
+F_P06_ExportDenied,导出需要工程师及以上权限,P06 导出被拒提示,导出需要工程师及以上权限,Export requires Engineer or above
+F_P06_Nothing,没有可导出的记录,P06 空导出提示,没有可导出的记录,Nothing to export
+F_P06_Exported,已导出,P06 导出成功提示,已导出,Exported
+F_P06_ExportFail,导出失败,P06 导出失败提示,导出失败,Export failed
