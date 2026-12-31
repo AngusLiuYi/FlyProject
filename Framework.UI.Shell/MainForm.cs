@@ -15,8 +15,9 @@ namespace Framework.UI.Shell
     /// 页面只经 IHostContext 取服务（图 7 ③ 边界）；P01 自己不碰驱动、不直接 new 流程对象。
     /// ponytail: 不建设计器 / .resx / 页面基类 / 主题管理器，控件在构造里 new 出来 + Dock 摆放。
     /// 本版只落：全局按钮区（启动 / 停止 / 复位）+ 导航栏 + 页面容器 + 底部状态条；
-    /// JJ 轮加锁屏遮罩（响应 EventBus 主题 "UiLock"，由 P14 发）；报警横幅 P11、手/自动、模式、
-    /// 急停按钮、通讯状态灯按 Q3 留后（HTML 11.17 / 11.18 节）。
+    /// JJ 轮加锁屏遮罩（响应 EventBus 主题 "UiLock"，由 P14 发）；
+    /// KK 轮加报警横幅（P11）：常驻顶部、宿主固定不可勾掉，无报警隐藏，确认只做界面屏蔽 + 审计日志；
+    /// 手 / 自动、模式、急停按钮、通讯状态灯按 Q3 留后（HTML 11.17 / 11.18 / 11.19 节）。
     /// </summary>
     public class MainForm : UIForm
     {
@@ -42,6 +43,12 @@ namespace Framework.UI.Shell
         private readonly UILabel lblAlarmCount = new UILabel();
         private readonly UILabel lblTime = new UILabel();
         private readonly Timer refreshTimer = new Timer();
+
+        // 报警横幅（KK 轮，P11）：插在顶栏与页面之间，只读 RuntimeData 的报警快照；确认状态只在界面这一层
+        private readonly UIPanel alarmPanel = new UIPanel();
+        private readonly UILabel lblAlarmText = new UILabel();
+        private readonly UIButton btnAlarmAck = new UIButton();
+        private string ackedAlarmSignature = string.Empty;
 
         // 锁屏遮罩（JJ 轮）：铺满客户区盖住顶栏 / 导航 / 页面 / 状态条，只在收到 UiLock 后显示
         private readonly UIPanel lockPanel = new UIPanel();
@@ -168,9 +175,31 @@ namespace Framework.UI.Shell
             bottomPanel.Controls.Add(lblAlarmCount);
             bottomPanel.Controls.Add(lblTime);
 
-            // 停靠顺序：先加边缘、最后把 Fill 提到最前，让它占剩余空间
+            // 报警横幅（P11）：红底白字，紧贴顶栏下方；无报警时隐藏
+            alarmPanel.Dock = DockStyle.Top;
+            alarmPanel.Height = 34;
+            alarmPanel.RectSides = ToolStripStatusLabelBorderSides.None;
+            alarmPanel.FillColor = Color.FromArgb(220, 40, 40);
+            alarmPanel.Visible = false;
+
+            lblAlarmText.Location = new Point(16, 4);
+            lblAlarmText.Size = new Size(820, 26);
+            lblAlarmText.TextAlign = ContentAlignment.MiddleLeft;
+            lblAlarmText.ForeColor = Color.White;
+            lblAlarmText.BackColor = alarmPanel.FillColor;
+
+            btnAlarmAck.Size = new Size(96, 26);
+            btnAlarmAck.Click += delegate { AckAlarm(); };
+
+            alarmPanel.Controls.Add(lblAlarmText);
+            alarmPanel.Controls.Add(btnAlarmAck);
+            alarmPanel.Resize += delegate { LayoutAlarmBar(); };
+
+            // 停靠顺序：WinForms 按 Z 顺序从后往前停靠，Add 顺序反过来就是停靠顺序。
+            // 想要 底栏 → 顶栏 → 报警横幅 → 左侧导航 → 页面填满，所以 alarmPanel 加在 navMenu 之后、topPanel 之前。
             Controls.Add(pageContainer);
             Controls.Add(navMenu);
+            Controls.Add(alarmPanel);
             Controls.Add(topPanel);
             Controls.Add(bottomPanel);
             pageContainer.BringToFront();
@@ -450,6 +479,65 @@ namespace Framework.UI.Shell
             lblAlarmCount.Text = L("F_Status_AlarmCount") + ": "
                 + (runtime == null ? 0 : runtime.GetAlarmSnapshot().Length);
             lblTime.Text = L("F_Status_Time") + ": " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+            RefreshAlarmBar();
+        }
+
+        // ---- 报警横幅（KK 轮，P11） ----
+
+        /// <summary>确认按钮贴右，报警文字占剩余宽度；横幅显隐时尺寸会变，所以在 Resize 里重算</summary>
+        private void LayoutAlarmBar()
+        {
+            btnAlarmAck.Location = new Point(
+                Math.Max(0, alarmPanel.Width - btnAlarmAck.Width - 12),
+                Math.Max(0, (alarmPanel.Height - btnAlarmAck.Height) / 2));
+            lblAlarmText.Size = new Size(Math.Max(0, btnAlarmAck.Left - 24), alarmPanel.Height - 8);
+        }
+
+        /// <summary>
+        /// 1 秒定时器里跟着刷，不另开事件：报警表只有纯文本（没有级别、没有处理指引字段），
+        /// 所以横幅显示「报警 (条数): 第一条」，不臆造级别与指引（11.19 节口径）。
+        /// 报警清空（复位流程 ClearAlarms）后，已确认标记一并清掉，下一次报警会重新弹出。
+        /// </summary>
+        private void RefreshAlarmBar()
+        {
+            string[] alarms = runtime == null ? new string[0] : runtime.GetAlarmSnapshot();
+            if (alarms.Length == 0)
+            {
+                alarmPanel.Visible = false;
+                ackedAlarmSignature = string.Empty;
+                return;
+            }
+            string signature = alarms.Length + "|" + alarms[0];
+            if (signature == ackedAlarmSignature)
+            {
+                return;
+            }
+            lblAlarmText.Text = L("F_P11_Title") + " (" + alarms.Length + "): " + alarms[0];
+            if (!alarmPanel.Visible)
+            {
+                alarmPanel.Visible = true;
+                LayoutAlarmBar();
+            }
+        }
+
+        /// <summary>
+        /// 确认：本版不改 RuntimeData（不新增确认 / 删除单条报警的契约），只在本界面屏蔽当前这条报警并记审计日志；
+        /// 报警表仍由复位流程统一清空。报警条数或首条文本变化后会重新弹出。
+        /// </summary>
+        private void AckAlarm()
+        {
+            string[] alarms = runtime == null ? new string[0] : runtime.GetAlarmSnapshot();
+            if (alarms.Length == 0)
+            {
+                return;
+            }
+            ackedAlarmSignature = alarms.Length + "|" + alarms[0];
+            alarmPanel.Visible = false;
+            if (log != null)
+            {
+                log.Operation(auth == null ? string.Empty : auth.CurrentUser,
+                    "P11 确认报警 " + alarms.Length + " 条");
+            }
         }
 
         private void RefreshTimer_Tick(object sender, EventArgs e)
@@ -565,6 +653,7 @@ namespace Framework.UI.Shell
             lblLockUserKey.Text = L("F_P14_UserName");
             lblLockRoleKey.Text = L("F_P14_PickRole");
             btnUnlock.Text = L("F_Lock_Unlock");
+            btnAlarmAck.Text = L("F_P11_Ack");
             FillRoleItems(cmbLockRole);
         }
 

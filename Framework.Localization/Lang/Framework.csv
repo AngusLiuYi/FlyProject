@@ -34,3 +34,5 @@ F_Role_Admin,管理员,角色显示名 Admin,管理员,Administrator
 F_Lock_Title,界面已锁定,P01 锁屏遮罩标题,界面已锁定,Screen Locked
 F_Lock_Unlock,解锁,P01 锁屏遮罩解锁按钮,解锁,Unlock
 F_Lock_NeedUser,请输入用户名,P01 锁屏遮罩空用户名提示,请输入用户名,Please enter a user name
+F_P11_Title,报警横幅,P11 报警横幅标题,报警,Alarm
+F_P11_Ack,确认报警,P11 报警横幅确认按钮,确认,Acknowledge
