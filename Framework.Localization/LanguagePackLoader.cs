@@ -33,10 +33,13 @@ namespace Framework.Localization
             Dictionary<string, string> chinese = new Dictionary<string, string>(StringComparer.Ordinal);
             Dictionary<string, string> english = new Dictionary<string, string>(StringComparer.Ordinal);
             int count = Read(frameworkCsv, chinese, english, log) + Read(projectCsv, chinese, english, log);
-            if (localization != null)
+            // DD7：Load 在实现类 LocalizationService 上，ILocalization 接口（4.7 节契约表）没有装载成员，
+            // 故此处向下转一次；接口契约不改。
+            LocalizationService service = localization as LocalizationService;
+            if (service != null)
             {
-                localization.Load(ChineseCulture, chinese);
-                localization.Load(EnglishCulture, english);
+                service.Load(ChineseCulture, chinese);
+                service.Load(EnglishCulture, english);
             }
             return count;
         }

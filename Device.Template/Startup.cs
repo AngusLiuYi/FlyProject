@@ -23,6 +23,7 @@ namespace Device.Template
         private readonly CompositionRoot root;
         private readonly ILogService log;
         private readonly string baseDir;
+        private readonly List<StationFlow> flows = new List<StationFlow>();
         private ThreadManager threads;
 
         public Startup(CompositionRoot root)
@@ -174,24 +175,33 @@ namespace Device.Template
         // ---- 阶段 3 注册流程 ----
 
         /// <summary>
-        /// 共用 ModuleCatalog 扫描工位流程类型（3.4 / B49①）。
-        /// 项目流程步尚未实现，实例化签名与流程定义格式属 B7，按 Q3 留后，不臆造构造与注册顺序。
+        /// 共用 ModuleCatalog 扫描工位流程类型（3.4 / B49①），再把示例流程实例化并注册（HH 轮）。
+        /// B7（流程定义格式与步骤实例化签名）仍待 Fly 拍板：此处只装示例流程、直接 new，
+        /// 步骤序列在 SampleStationFlow 构造里代码装配；正式流程清单按 B7 由配置驱动，届时替换这一段。
         /// </summary>
         private void RegisterFlows()
         {
             List<Type> types = ModuleCatalog.Find<StationFlow>(log);
-            Log("阶段 3 注册流程：发现工位流程类型 " + types.Count + " 个，实例化与 Register 待项目流程步接入");
+            FlowManager manager = root.Get(typeof(IFlow)) as FlowManager;
+            SampleStationFlow sample = new SampleStationFlow(root);
+            if (manager != null && manager.Register(sample))
+            {
+                flows.Add(sample);
+            }
+            Log("阶段 3 注册流程：发现工位流程类型 " + types.Count + " 个，已注册 " + flows.Count
+                + " 个（示例 ST01；B7 流程定义格式未定）");
         }
 
         // ---- 阶段 4 各流程 OnInit ----
 
-        /// <summary>
-        /// 阶段 3 尚无已注册流程实例，OnInit 由 FlowManager 在项目流程步接入后统一调用；
-        /// 本轮不改 FlowManager（不暴露列表、不加方法），按 ponytail 只留编排位置。
-        /// </summary>
+        /// <summary>对阶段 3 已注册的每个流程调一次 OnInit（虚方法，示例未覆写）</summary>
         private void InitFlows()
         {
-            Log("阶段 4 各流程 OnInit：当前无工位流程实例，留待项目流程步接入");
+            for (int i = 0; i < flows.Count; i++)
+            {
+                flows[i].OnInit();
+            }
+            Log("阶段 4 各流程 OnInit 完成：" + flows.Count + " 个");
         }
 
         // ---- 阶段 5 就绪检查 ----
