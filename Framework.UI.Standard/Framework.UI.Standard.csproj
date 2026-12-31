@@ -34,6 +34,7 @@
     <Compile Include="StatusMonitorPage.cs" />
     <Compile Include="LoginPage.cs" />
     <Compile Include="LogAlarmPage.cs" />
+    <Compile Include="AboutPage.cs" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="System" />

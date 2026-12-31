@@ -60,3 +60,18 @@ F_P06_ExportDenied,导出需要工程师及以上权限,P06 导出被拒提示,�
 F_P06_Nothing,没有可导出的记录,P06 空导出提示,没有可导出的记录,Nothing to export
 F_P06_Exported,已导出,P06 导出成功提示,已导出,Exported
 F_P06_ExportFail,导出失败,P06 导出失败提示,导出失败,Export failed
+F_Page_P13,关于版本授权,标准页显示名,关于 / 版本 / 授权,About / Version / License
+F_P13_ColItem,项目,P13 表格项目列,项目,Item
+F_P13_ColVersion,版本/状态,P13 表格版本列,版本 / 状态,Version / State
+F_P13_App,程序,P13 程序版本行,程序,Application
+F_P13_Runtime,运行环境,P13 运行环境行,运行环境,Runtime
+F_P13_Culture,当前语言,P13 当前语言行,当前语言,Language
+F_P13_Plugin,插件,P13 插件行前缀,插件,Plugin
+F_P13_Unset,未设置,P13 版本号为 0.0.0.0 时的显示,未设置,Not set
+F_P13_Undefined,未定义,P13 无版本号的项,未定义,Undefined
+F_P13_FlowVer,流程定义版本,P13 流程定义版本行,流程定义版本,Flow definition version
+F_P13_RecipeVer,配方版本,P13 配方版本行,配方版本,Recipe version
+F_P13_DriverVer,驱动版本,P13 驱动版本行,驱动版本,Driver version
+F_P13_License,授权信息,P13 授权信息行,授权信息,License
+F_P13_NotImplemented,未实现,P13 尚无实体的项,未实现,Not implemented
+F_P13_Hint,仅显示实读信息,P13 顶部说明,仅显示运行时实读信息；流程定义 / 配方 / 驱动 / 授权尚未落地，如实标未定义或未实现。,Only live-read data is shown; flow definition / recipe / driver / license are not built yet and are marked undefined or not implemented.
