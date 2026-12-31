@@ -20,6 +20,7 @@ namespace Framework.Core
         private RuntimeState state = RuntimeState.Idle;
         private int currentStep;
         private string currentProductSn = string.Empty;
+        private bool manualMode;
 
         /// <summary>写入单个点位镜像值，由 IO 采集线程调用</summary>
         public void SetPoint(string name, bool value)
@@ -100,6 +101,28 @@ namespace Framework.Core
                 lock (syncRoot)
                 {
                     currentStep = value;
+                }
+            }
+        }
+
+        /// <summary>
+        /// 手 / 自动：true = 手动。LL 轮新增，由 FlowManager 在空闲态切换时写入，UI 只读。
+        /// 手动是五态之外的旁路（4.2 表 / 11.20 节），不进 RuntimeState。
+        /// </summary>
+        public bool ManualMode
+        {
+            get
+            {
+                lock (syncRoot)
+                {
+                    return manualMode;
+                }
+            }
+            set
+            {
+                lock (syncRoot)
+                {
+                    manualMode = value;
                 }
             }
         }

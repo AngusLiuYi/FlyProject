@@ -28,6 +28,7 @@ namespace Framework.FlowEngine
         private bool estopHandled;
         private bool singleStepMode;
         private bool stepPending;
+        private bool manualMode;
 
         public FlowManager(IHostContext context)
         {
@@ -45,6 +46,9 @@ namespace Framework.FlowEngine
 
         /// <summary>当前是否单步模式（5.3 表 / 5.2 表「单步控制」）</summary>
         public bool SingleStepMode { get { return singleStepMode; } }
+
+        /// <summary>当前是否手动模式（4.2 表手/自动，LL 轮）；运行时数据区 RuntimeData.ManualMode 是 UI 读的那份</summary>
+        public bool ManualMode { get { return manualMode; } }
 
         // ---- IFlow 门面 ----
 
@@ -237,6 +241,15 @@ namespace Framework.FlowEngine
             switch (command)
             {
                 case "Start":
+                    // LL：手动是旁路，控制权在调试页，流程层挂起不接启动（4.2 表手/自动）
+                    if (manualMode)
+                    {
+                        if (log != null)
+                        {
+                            log.Warn("FlowManager", "手动模式下拒绝启动，请先切回自动");
+                        }
+                        break;
+                    }
                     Run();
                     break;
                 case "Pause":
@@ -264,6 +277,12 @@ namespace Framework.FlowEngine
                     // 单步模式下每收到一次 Step 命令才推进（5.3 表）
                     stepPending = true;
                     break;
+                case "ManualOn":
+                    SwitchManual(true);
+                    break;
+                case "ManualOff":
+                    SwitchManual(false);
+                    break;
                 default:
                     if (log != null)
                     {
@@ -278,6 +297,41 @@ namespace Framework.FlowEngine
             for (int i = 0; i < flows.Count; i++)
             {
                 flows[i].StopFlow();
+            }
+        }
+
+        /// <summary>
+        /// 手 / 自动切换（4.2 表，LL 轮）：仅空闲态允许，非空闲一律拒绝并留痕；
+        /// 切手动后流程层挂起（拒绝启动），设备控制权归调试页，复位不清这个标志（操作员自己切回）。
+        /// 不进 RuntimeState 五态——手动是旁路，状态字仍显示空闲（11.20 节）。
+        /// </summary>
+        private void SwitchManual(bool manual)
+        {
+            RuntimeState current = runtime == null ? RuntimeState.Idle : runtime.State;
+            if (current != RuntimeState.Idle)
+            {
+                if (log != null)
+                {
+                    log.Warn("FlowManager", "手/自动切换被拒绝：当前状态 " + current + "，仅空闲态允许切换");
+                }
+                return;
+            }
+            if (manualMode == manual)
+            {
+                return;
+            }
+            manualMode = manual;
+            if (runtime != null)
+            {
+                runtime.ManualMode = manual;
+            }
+            if (log != null)
+            {
+                log.Operation(string.Empty, "手/自动切换 -> " + (manual ? "手动" : "自动"));
+            }
+            if (events != null)
+            {
+                events.Publish("ManualMode", manual ? "1" : "0");
             }
         }
 

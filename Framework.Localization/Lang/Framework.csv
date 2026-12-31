@@ -36,3 +36,7 @@ F_Lock_Unlock,解锁,P01 锁屏遮罩解锁按钮,解锁,Unlock
 F_Lock_NeedUser,请输入用户名,P01 锁屏遮罩空用户名提示,请输入用户名,Please enter a user name
 F_P11_Title,报警横幅,P11 报警横幅标题,报警,Alarm
 F_P11_Ack,确认报警,P11 报警横幅确认按钮,确认,Acknowledge
+F_Btn_Manual,手自动按钮,P01 顶部手自动切换按钮,手/自动,Manual/Auto
+F_Mode_Manual,手动,手自动按钮显示为手动,手动,Manual
+F_Mode_Auto,自动,手自动按钮显示为自动,自动,Auto
+F_Manual_Reject,切换拒绝提示,非空闲态点击手自动按钮的提示,仅空闲态允许切换手/自动,Switch only in idle state

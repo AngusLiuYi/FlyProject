@@ -17,7 +17,8 @@ namespace Framework.UI.Shell
     /// 本版只落：全局按钮区（启动 / 停止 / 复位）+ 导航栏 + 页面容器 + 底部状态条；
     /// JJ 轮加锁屏遮罩（响应 EventBus 主题 "UiLock"，由 P14 发）；
     /// KK 轮加报警横幅（P11）：常驻顶部、宿主固定不可勾掉，无报警隐藏，确认只做界面屏蔽 + 审计日志；
-    /// 手 / 自动、模式、急停按钮、通讯状态灯按 Q3 留后（HTML 11.17 / 11.18 / 11.19 节）。
+    /// LL 轮加手 / 自动按钮（4.2 表）：只投 ManualOn / ManualOff 命令，切换判断在 FlowManager；
+    /// 模式（生产 / 空跑 / 单步 / 仿真）、急停按钮、通讯状态灯按 Q3 留后（HTML 11.17–11.20 节）。
     /// </summary>
     public class MainForm : UIForm
     {
@@ -36,6 +37,7 @@ namespace Framework.UI.Shell
         private readonly UIButton btnStart = new UIButton();
         private readonly UIButton btnStop = new UIButton();
         private readonly UIButton btnReset = new UIButton();
+        private readonly UIButton btnManual = new UIButton();
         private readonly UILabel lblState = new UILabel();
         private readonly UILedBulb ledState = new UILedBulb();
         private readonly UILabel lblUser = new UILabel();
@@ -81,6 +83,7 @@ namespace Framework.UI.Shell
             {
                 events.Subscribe("StateChanged", OnBusStateChanged);
                 events.Subscribe("UiLock", OnBusLock);
+                events.Subscribe("ManualMode", OnBusManualMode);
             }
             ApplyLanguage();
 
@@ -109,7 +112,7 @@ namespace Framework.UI.Shell
             Size = new Size(1280, 800);
             MinimumSize = new Size(960, 600);
 
-            // 顶部：全局操作区（4.2 表：本版只做启动 / 停止 / 复位 + 状态灯）
+            // 顶部：全局操作区（4.2 表：本版做启动 / 停止 / 复位 / 手自动 + 状态灯）
             topPanel.Dock = DockStyle.Top;
             topPanel.Height = 56;
             topPanel.RectSides = ToolStripStatusLabelBorderSides.None;
@@ -126,17 +129,23 @@ namespace Framework.UI.Shell
             btnReset.Size = new Size(96, 36);
             btnReset.Click += delegate { SendCommand("Reset"); };
 
-            ledState.Location = new Point(344, 18);
+            // 手 / 自动（LL 轮）：按钮文字显示当前档，点了只投命令，拒绝判断在 UI 与 FlowManager 两层
+            btnManual.Location = new Point(328, 10);
+            btnManual.Size = new Size(136, 36);
+            btnManual.Click += delegate { ManualClick(); };
+
+            ledState.Location = new Point(480, 18);
             ledState.Size = new Size(20, 20);
             ledState.On = true;
 
-            lblState.Location = new Point(372, 14);
+            lblState.Location = new Point(508, 14);
             lblState.Size = new Size(320, 28);
             lblState.TextAlign = ContentAlignment.MiddleLeft;
 
             topPanel.Controls.Add(btnStart);
             topPanel.Controls.Add(btnStop);
             topPanel.Controls.Add(btnReset);
+            topPanel.Controls.Add(btnManual);
             topPanel.Controls.Add(ledState);
             topPanel.Controls.Add(lblState);
 
@@ -461,14 +470,69 @@ namespace Framework.UI.Shell
             state = value;
             lblState.Text = L("F_Status_State") + ": " + L("F_State_" + value);
             ledState.Color = StateColor(value);
-            // 4.2 表：启动只在空闲；停止只在自动 / 暂停；复位只在异常或空闲（自动运行中禁止）
-            btnStart.Enabled = value == RuntimeState.Idle;
+            // 4.2 表：停止只在自动 / 暂停；复位只在异常或空闲（自动运行中禁止）；启动由 RefreshManualUi 算
             btnStop.Enabled = value == RuntimeState.Auto || value == RuntimeState.Pause;
             btnReset.Enabled = value == RuntimeState.Fault || value == RuntimeState.Idle;
+            RefreshManualUi();
             if (plugins != null)
             {
                 plugins.OnStateChanged(value);
             }
+        }
+
+        // ---- 手 / 自动（LL 轮，4.2 表） ----
+
+        /// <summary>
+        /// 点按钮：非空闲态由 UI 当场拒绝并提示（4.2 表「运行中切换必须拒绝并提示」），
+        /// 空闲态则投 ManualOn / ManualOff 命令；流程层收到后还会再校验一次（命令是异步的）。
+        /// </summary>
+        private void ManualClick()
+        {
+            if (runtime == null)
+            {
+                return;
+            }
+            if (runtime.State != RuntimeState.Idle)
+            {
+                Warn("手/自动切换被拒绝：当前状态 " + runtime.State);
+                UIMessageTip.ShowWarning(L("F_Manual_Reject"), 3000);
+                return;
+            }
+            SendCommand(runtime.ManualMode ? "ManualOff" : "ManualOn");
+        }
+
+        /// <summary>
+        /// 手动档下流程层挂起，启动按钮置灰（底层 FlowManager 也会拒绝启动）；
+        /// 按钮文字显示当前档，状态字仍是原有五态，不把「手动」塞进 RuntimeState。
+        /// </summary>
+        private void RefreshManualUi()
+        {
+            bool manual = runtime != null && runtime.ManualMode;
+            btnManual.Text = L("F_Btn_Manual") + ": " + L(manual ? "F_Mode_Manual" : "F_Mode_Auto");
+            btnStart.Enabled = state == RuntimeState.Idle && !manual;
+        }
+
+        /// <summary>FlowManager 切换成功后发来；FlowScan 线程触发时切回 UI 线程</summary>
+        private void OnBusManualMode(string data)
+        {
+            if (IsDisposed)
+            {
+                return;
+            }
+            if (InvokeRequired)
+            {
+                try
+                {
+                    BeginInvoke(new Action<string>(OnBusManualMode), data);
+                }
+                catch (InvalidOperationException)
+                {
+                    // 窗体正在关闭，丢弃这一次刷新
+                }
+                return;
+            }
+            RefreshManualUi();
+            Log("手/自动界面已刷新：" + (runtime != null && runtime.ManualMode ? "手动" : "自动"));
         }
 
         private void RefreshStatus()
@@ -479,6 +543,7 @@ namespace Framework.UI.Shell
             lblAlarmCount.Text = L("F_Status_AlarmCount") + ": "
                 + (runtime == null ? 0 : runtime.GetAlarmSnapshot().Length);
             lblTime.Text = L("F_Status_Time") + ": " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+            RefreshManualUi();
             RefreshAlarmBar();
         }
 
@@ -666,6 +731,7 @@ namespace Framework.UI.Shell
             {
                 events.Unsubscribe("StateChanged", OnBusStateChanged);
                 events.Unsubscribe("UiLock", OnBusLock);
+                events.Unsubscribe("ManualMode", OnBusManualMode);
             }
             base.OnFormClosed(e);
         }
