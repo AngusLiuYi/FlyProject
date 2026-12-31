@@ -5,7 +5,9 @@
        项目引用方向依据 v2.0 正式版第 2 节「调用方 / 可以引用 / 禁止」表。
        2026-12-28 BB1–BB7 阶段 A 新增 PluginManager.cs（4.4 表五阶段的非窗体装配逻辑，共 1 个 .cs）；
        B5 SunnyUI 可用但本阶段不引入；窗体 / UserControl / .resx / 设计器仍按 Q3 放最后（BB5）。
-       「注册到 FlowManager」留待 Framework.FlowEngine 落地（BB6）。 -->
+       「注册到 FlowManager」留待 Framework.FlowEngine 落地（BB6）。
+       2026-12-31 II 轮新增 MainForm.cs（P01 主窗体，SunnyUI 3.10.0，packages/SunnyUI.3.10.0 的 Reference + HintPath），
+       合计 2 个 .cs；无设计器 / 无 .resx；PluginManager 增 GetViews() / GetManifest()。 -->
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
@@ -38,6 +40,14 @@
     <Reference Include="System.Configuration" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Drawing" />
+    <Reference Include="SunnyUI">
+      <HintPath>..\packages\SunnyUI.3.10.0\lib\net472\SunnyUI.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="SunnyUI.Common">
+      <HintPath>..\packages\SunnyUI.3.10.0\lib\net472\SunnyUI.Common.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Framework.Abstraction\Framework.Abstraction.csproj">
@@ -59,6 +69,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="PluginManager.cs" />
+    <Compile Include="MainForm.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

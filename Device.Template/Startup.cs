@@ -1,12 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 using Framework.Abstraction;
 using Framework.Core;
 using Framework.Drivers;
 using Framework.FlowEngine;
 using Framework.Localization;
 using Framework.UI.Shell;
+using Framework.UI.Standard;
 
 namespace Device.Template
 {
@@ -69,6 +71,8 @@ namespace Device.Template
         /// </summary>
         private RuntimeSettings LoadConfiguration()
         {
+            WarmUpPageAssemblies();
+
             IConfigStore store = root.Get(typeof(IConfigStore)) as IConfigStore;
             RuntimeSettings settings = RuntimeSettings.Load(store);
 
@@ -86,6 +90,19 @@ namespace Device.Template
             Log("阶段 1 配置完成：词条 " + entryCount + " 条，语言 " +
                 (localization == null ? "-" : localization.CurrentCulture) + "，已挂载页面 " + viewCount + " 个");
             return settings;
+        }
+
+        /// <summary>
+        /// 把「只被清单勾选、代码里不 new」的标准页程序集叫进 AppDomain（II3）。
+        /// 原因：C# 编译器不为「代码里没用到类型」的 ProjectReference 生成 AssemblyRef（实测
+        /// Device.Template.exe 的引用清单里没有 Framework.UI.Standard），CLR 就不加载它，
+        /// 阶段 1 的 ModuleCatalog 只扫已加载程序集，P05 会扫不到。
+        /// ponytail: 只用 typeof 锚一次程序集并记日志，不 new 页面、不决定挂不挂（那归 PluginManifest + PluginManager）。
+        /// </summary>
+        private void WarmUpPageAssemblies()
+        {
+            Assembly standard = typeof(StatusMonitorPage).Assembly;
+            Log("阶段 1 标准页程序集已加载：" + standard.GetName().Name);
         }
 
         /// <summary>

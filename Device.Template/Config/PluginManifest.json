@@ -1,1 +1,20 @@
-[]
+[
+  {
+    "PluginId": "FW.P05.StatusMonitor",
+    "Source": "Framework",
+    "Enabled": true,
+    "Order": 50,
+    "DockRegion": "Main",
+    "DisplayNameKey": "F_Page_P05",
+    "Params": "",
+    "RequiredRole": "Operator",
+    "Visible": true,
+    "Version": "1.0",
+    "DefaultPage": true,
+    "MountTarget": "Tab",
+    "SlotId": "",
+    "TargetPluginId": "",
+    "MinWidth": 0,
+    "MinHeight": 0
+  }
+]

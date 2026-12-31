@@ -9,3 +9,11 @@ F_Btn_Start,启动按钮,全局操作区按钮文本,启动,Start
 F_Btn_Stop,停止按钮,全局操作区按钮文本,停止,Stop
 F_Btn_Reset,复位按钮,全局操作区按钮文本,复位,Reset
 F_Alarm_Level,报警等级,报警等级显示名,报警等级,Alarm Level
+F_Page_P05,状态监控,标准页显示名,状态监控,Status Monitor
+F_Status_State,设备状态,设备状态字显示名,设备状态,Device State
+F_Status_User,当前用户,底部状态条当前登录用户,当前用户,User
+F_Status_AlarmCount,报警数,底部状态条报警计数,报警数,Alarms
+F_Status_Time,时间,底部状态条时间,时间,Time
+F_P05_Step,当前步号,P05 状态监控显示当前步号,当前步号,Current Step
+F_P05_Sn,当前产品SN,P05 状态监控显示当前产品 SN,当前产品SN,Product SN
+F_P05_Alarm,报警,P05 状态监控报警条数与列表,报警,Alarms

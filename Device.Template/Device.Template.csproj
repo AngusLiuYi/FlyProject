@@ -8,6 +8,9 @@
        2026-12-31 HH 新增 Flows\SampleStationFlow.cs（示例流程与 3 个示例步骤），合计 3 个 .cs；
        4 份默认配置文件（Config/*.json、Lang/*.csv、框架 Lang/Framework.csv 以 Link 链接）
        以 Content + CopyToOutputDirectory 随生成进输出目录，供 ConfigStore / LanguagePackLoader 读取。
+       2026-12-31 II 轮：Program 删 demo 分支改开 P01 主窗体（Application.Run(MainForm)），
+       Startup 阶段 1 增 WarmUpPageAssemblies()（typeof 锚 Framework.UI.Standard）；加 SunnyUI 3.10.0 引用；
+       PluginManifest.json 默认加 1 条 P05 示例；仍 3 个 .cs。
        具体实现仍放最后（Q3）；厂商 SDK 按 Fly 决策等项目落地再写。 -->
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
@@ -41,6 +44,14 @@
     <Reference Include="System.Configuration" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Drawing" />
+    <Reference Include="SunnyUI">
+      <HintPath>..\packages\SunnyUI.3.10.0\lib\net472\SunnyUI.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="SunnyUI.Common">
+      <HintPath>..\packages\SunnyUI.3.10.0\lib\net472\SunnyUI.Common.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Framework.Abstraction\Framework.Abstraction.csproj">

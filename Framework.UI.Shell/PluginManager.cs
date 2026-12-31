@@ -18,6 +18,8 @@ namespace Framework.UI.Shell
         private readonly IHostContext context;
         private readonly ILogService log;
         private readonly List<IPluginView> views = new List<IPluginView>();
+        private readonly Dictionary<string, PluginManifest> mountedManifests =
+            new Dictionary<string, PluginManifest>();
 
         public PluginManager(IHostContext context)
         {
@@ -29,6 +31,23 @@ namespace Framework.UI.Shell
         public int Count
         {
             get { return views.Count; }
+        }
+
+        /// <summary>已挂载页面快照，供 P01 主窗体建导航（II 轮）</summary>
+        public IPluginView[] GetViews()
+        {
+            return views.ToArray();
+        }
+
+        /// <summary>取某已挂载插件的清单条目；未挂载返回 null，P01 用它取 Order / DefaultPage（II 轮）</summary>
+        public PluginManifest GetManifest(string pluginId)
+        {
+            PluginManifest manifest;
+            if (!string.IsNullOrEmpty(pluginId) && mountedManifests.TryGetValue(pluginId, out manifest))
+            {
+                return manifest;
+            }
+            return null;
         }
 
         /// <summary>
@@ -91,6 +110,7 @@ namespace Framework.UI.Shell
                     view.ApplyLanguage();
                     view.OnActivate();
                     views.Add(view);
+                    mountedManifests[view.PluginId] = manifest;
                     // BB6：注册到 FlowManager 留待 Framework.FlowEngine 落地，此处不接。
                 }
                 catch (Exception ex)
@@ -128,6 +148,7 @@ namespace Framework.UI.Shell
                 SafeDispose(view);
             }
             views.Clear();
+            mountedManifests.Clear();
         }
 
         /// <summary>状态转发：单点异常隔离，一个页面异常不影响其余页面</summary>

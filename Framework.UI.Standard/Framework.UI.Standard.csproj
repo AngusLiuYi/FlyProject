@@ -3,7 +3,8 @@
   <!-- 表现层：标准插件页 P02–P14（清单勾选）
        目标框架 .NET Framework 4.8（B4 定稿）。
        项目引用方向依据 v2.0 正式版第 2 节「调用方 / 可以引用 / 禁止」表。
-       当前为空项目占位：无 Compile 项、无 .cs 源码；后续按 Q3 先写接口与 UI 契约。 -->
+       2026-12-31 II 轮新增 StatusMonitorPage.cs（P05 状态监控页，SunnyUI UIUserControl + IPluginView），
+       引用 packages/SunnyUI.3.10.0；合计 1 个 .cs，其余 12 个标准页待后续。 -->
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
@@ -30,12 +31,23 @@
     <DefineConstants>TRACE</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="StatusMonitorPage.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Xml" />
     <Reference Include="System.Configuration" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Drawing" />
+    <Reference Include="SunnyUI">
+      <HintPath>..\packages\SunnyUI.3.10.0\lib\net472\SunnyUI.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="SunnyUI.Common">
+      <HintPath>..\packages\SunnyUI.3.10.0\lib\net472\SunnyUI.Common.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Framework.Abstraction\Framework.Abstraction.csproj">
