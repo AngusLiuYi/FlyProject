@@ -17,3 +17,20 @@ F_Status_Time,时间,底部状态条时间,时间,Time
 F_P05_Step,当前步号,P05 状态监控显示当前步号,当前步号,Current Step
 F_P05_Sn,当前产品SN,P05 状态监控显示当前产品 SN,当前产品SN,Product SN
 F_P05_Alarm,报警,P05 状态监控报警条数与列表,报警,Alarms
+F_Page_P14,登录与锁屏,标准页显示名,登录与锁屏,Login and Lock
+F_P14_Role,当前角色,P14 当前角色行标签,当前角色,Current Role
+F_P14_UserName,用户名,P14 与锁屏遮罩的用户名标签,用户名,User Name
+F_P14_PickRole,选择角色,P14 与锁屏遮罩的角色下拉标签,选择角色,Role
+F_P14_Login,登录,P14 登录按钮,登录,Login
+F_P14_Logout,退出登录,P14 退出登录按钮,退出登录,Logout
+F_P14_Lock,锁屏,P14 锁屏按钮,锁屏,Lock
+F_P14_UserEmpty,请输入用户名,P14 用户名为空提示,请输入用户名,Please enter a user name
+F_P14_LoggedIn,已登录,P14 登录结果提示,已登录,Logged in
+F_P14_LoggedOut,已退出登录,P14 退出结果提示,已退出登录,Logged out
+F_P14_Locked,已锁屏,P14 锁屏结果提示,已锁屏,Screen locked
+F_Role_Operator,操作员,角色显示名 Operator,操作员,Operator
+F_Role_Engineer,工程师,角色显示名 Engineer,工程师,Engineer
+F_Role_Admin,管理员,角色显示名 Admin,管理员,Administrator
+F_Lock_Title,界面已锁定,P01 锁屏遮罩标题,界面已锁定,Screen Locked
+F_Lock_Unlock,解锁,P01 锁屏遮罩解锁按钮,解锁,Unlock
+F_Lock_NeedUser,请输入用户名,P01 锁屏遮罩空用户名提示,请输入用户名,Please enter a user name

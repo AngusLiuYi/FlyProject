@@ -15,7 +15,8 @@ namespace Framework.UI.Shell
     /// 页面只经 IHostContext 取服务（图 7 ③ 边界）；P01 自己不碰驱动、不直接 new 流程对象。
     /// ponytail: 不建设计器 / .resx / 页面基类 / 主题管理器，控件在构造里 new 出来 + Dock 摆放。
     /// 本版只落：全局按钮区（启动 / 停止 / 复位）+ 导航栏 + 页面容器 + 底部状态条；
-    /// 报警横幅 P11、登录锁屏 P14、手/自动、模式、急停按钮、通讯状态灯按 Q3 留后（HTML 11.17 节）。
+    /// JJ 轮加锁屏遮罩（响应 EventBus 主题 "UiLock"，由 P14 发）；报警横幅 P11、手/自动、模式、
+    /// 急停按钮、通讯状态灯按 Q3 留后（HTML 11.17 / 11.18 节）。
     /// </summary>
     public class MainForm : UIForm
     {
@@ -42,6 +43,17 @@ namespace Framework.UI.Shell
         private readonly UILabel lblTime = new UILabel();
         private readonly Timer refreshTimer = new Timer();
 
+        // 锁屏遮罩（JJ 轮）：铺满客户区盖住顶栏 / 导航 / 页面 / 状态条，只在收到 UiLock 后显示
+        private readonly UIPanel lockPanel = new UIPanel();
+        private readonly UIPanel lockBox = new UIPanel();
+        private readonly UILabel lblLockTitle = new UILabel();
+        private readonly UILabel lblLockUserKey = new UILabel();
+        private readonly UILabel lblLockRoleKey = new UILabel();
+        private readonly UILabel lblLockHint = new UILabel();
+        private readonly UITextBox txtLockUser = new UITextBox();
+        private readonly UIComboBox cmbLockRole = new UIComboBox();
+        private readonly UIButton btnUnlock = new UIButton();
+
         private readonly List<NavEntry> pages = new List<NavEntry>();
         private int currentPage = -1;
         private RuntimeState state = RuntimeState.Idle;
@@ -61,6 +73,7 @@ namespace Framework.UI.Shell
             if (events != null)
             {
                 events.Subscribe("StateChanged", OnBusStateChanged);
+                events.Subscribe("UiLock", OnBusLock);
             }
             ApplyLanguage();
 
@@ -161,6 +174,76 @@ namespace Framework.UI.Shell
             Controls.Add(topPanel);
             Controls.Add(bottomPanel);
             pageContainer.BringToFront();
+            BuildLockPanel();
+        }
+
+        /// <summary>
+        /// 锁屏遮罩：用 Anchor 四边全铺而不是 Dock=Fill——Dock=Fill 会被先停靠的顶栏 / 导航 / 状态条
+        /// 挤到中间那块，盖不住它们（WinForms 停靠按 Z 顺序从后到前算）。内部 lockBox 居中，随面板尺寸重算。
+        /// </summary>
+        private void BuildLockPanel()
+        {
+            lockPanel.Location = new Point(0, 0);
+            lockPanel.Size = ClientSize;
+            lockPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            lockPanel.RectSides = ToolStripStatusLabelBorderSides.None;
+            lockPanel.FillColor = Color.FromArgb(240, 242, 245);
+
+            lockBox.Size = new Size(420, 300);
+            lockBox.RectSides = ToolStripStatusLabelBorderSides.None;
+            lockBox.FillColor = Color.White;
+
+            lblLockTitle.Location = new Point(0, 30);
+            lblLockTitle.Size = new Size(420, 36);
+            lblLockTitle.TextAlign = ContentAlignment.MiddleCenter;
+            lblLockTitle.Font = new Font(lblLockTitle.Font.FontFamily, 14F, FontStyle.Bold);
+
+            lblLockUserKey.Location = new Point(52, 96);
+            lblLockUserKey.Size = new Size(90, 30);
+            lblLockUserKey.TextAlign = ContentAlignment.MiddleLeft;
+
+            txtLockUser.Location = new Point(150, 94);
+            txtLockUser.Size = new Size(220, 34);
+            txtLockUser.TextAlignment = ContentAlignment.MiddleLeft;
+
+            lblLockRoleKey.Location = new Point(52, 142);
+            lblLockRoleKey.Size = new Size(90, 30);
+            lblLockRoleKey.TextAlign = ContentAlignment.MiddleLeft;
+
+            cmbLockRole.Location = new Point(150, 140);
+            cmbLockRole.Size = new Size(220, 34);
+            cmbLockRole.DropDownStyle = UIDropDownStyle.DropDownList;
+
+            btnUnlock.Location = new Point(150, 192);
+            btnUnlock.Size = new Size(120, 36);
+            btnUnlock.Click += delegate { UnlockClick(); };
+
+            lblLockHint.Location = new Point(52, 244);
+            lblLockHint.Size = new Size(320, 24);
+            lblLockHint.TextAlign = ContentAlignment.MiddleLeft;
+            lblLockHint.ForeColor = Color.FromArgb(200, 90, 0);
+
+            lockBox.Controls.Add(lblLockTitle);
+            lockBox.Controls.Add(lblLockUserKey);
+            lockBox.Controls.Add(txtLockUser);
+            lockBox.Controls.Add(lblLockRoleKey);
+            lockBox.Controls.Add(cmbLockRole);
+            lockBox.Controls.Add(btnUnlock);
+            lockBox.Controls.Add(lblLockHint);
+            lockPanel.Controls.Add(lockBox);
+            lockPanel.Resize += delegate { CenterLockBox(); };
+            CenterLockBox();
+
+            lockPanel.Visible = false;
+            Controls.Add(lockPanel);
+            lockPanel.BringToFront();
+        }
+
+        private void CenterLockBox()
+        {
+            int x = Math.Max(0, (lockPanel.Width - lockBox.Width) / 2);
+            int y = Math.Max(0, (lockPanel.Height - lockBox.Height) / 2);
+            lockBox.Location = new Point(x, y);
         }
 
         // ---- 页面装配 ----
@@ -390,6 +473,86 @@ namespace Framework.UI.Shell
             }
         }
 
+        // ---- 锁屏（JJ 轮，P14 发 UiLock） ----
+
+        /// <summary>P14 锁屏按钮发来；FlowScan 线程触发时切回 UI 线程</summary>
+        private void OnBusLock(string data)
+        {
+            if (IsDisposed)
+            {
+                return;
+            }
+            if (InvokeRequired)
+            {
+                try
+                {
+                    BeginInvoke(new Action<string>(OnBusLock), data);
+                }
+                catch (InvalidOperationException)
+                {
+                    // 窗体正在关闭，丢弃这一次锁屏
+                }
+                return;
+            }
+            ShowLock();
+        }
+
+        private void ShowLock()
+        {
+            if (lockPanel.Visible)
+            {
+                return;
+            }
+            lockPanel.Visible = true;
+            lockPanel.BringToFront();
+            lblLockHint.Text = string.Empty;
+            txtLockUser.Focus();
+            Log("P01 锁屏遮罩已显示");
+        }
+
+        /// <summary>B12 未定义认证方式：解锁只要求用户名 + 角色，由 AuthService.Login 落审计</summary>
+        private void UnlockClick()
+        {
+            if (auth == null)
+            {
+                return;
+            }
+            string name = txtLockUser.Text == null ? string.Empty : txtLockUser.Text.Trim();
+            if (name.Length == 0)
+            {
+                lblLockHint.Text = L("F_Lock_NeedUser");
+                txtLockUser.Focus();
+                return;
+            }
+            auth.Login(name, PickRole(cmbLockRole));
+            lockPanel.Visible = false;
+            if (log != null)
+            {
+                log.Operation(name, "P01 解锁");
+            }
+            RefreshStatus();
+        }
+
+        private void FillRoleItems(UIComboBox cmb)
+        {
+            int selected = cmb.SelectedIndex;
+            cmb.Items.Clear();
+            cmb.Items.Add(L("F_Role_Operator"));
+            cmb.Items.Add(L("F_Role_Engineer"));
+            cmb.Items.Add(L("F_Role_Admin"));
+            cmb.SelectedIndex = selected >= 0 ? selected : 0;
+        }
+
+        private static UserRole PickRole(UIComboBox cmb)
+        {
+            switch (cmb.SelectedIndex)
+            {
+                case 1: return UserRole.Engineer;
+                case 2: return UserRole.Admin;
+                default: return UserRole.Operator;
+            }
+        }
+
         // ---- 多语言（BB7：启动时选定，挂载时调一次，不做热切换） ----
 
         private void ApplyLanguage()
@@ -398,6 +561,11 @@ namespace Framework.UI.Shell
             btnStart.Text = L("F_Btn_Start");
             btnStop.Text = L("F_Btn_Stop");
             btnReset.Text = L("F_Btn_Reset");
+            lblLockTitle.Text = L("F_Lock_Title");
+            lblLockUserKey.Text = L("F_P14_UserName");
+            lblLockRoleKey.Text = L("F_P14_PickRole");
+            btnUnlock.Text = L("F_Lock_Unlock");
+            FillRoleItems(cmbLockRole);
         }
 
         // ---- 收尾 ----
@@ -408,6 +576,7 @@ namespace Framework.UI.Shell
             if (events != null)
             {
                 events.Unsubscribe("StateChanged", OnBusStateChanged);
+                events.Unsubscribe("UiLock", OnBusLock);
             }
             base.OnFormClosed(e);
         }

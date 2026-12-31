@@ -16,5 +16,23 @@
     "TargetPluginId": "",
     "MinWidth": 0,
     "MinHeight": 0
+  },
+  {
+    "PluginId": "FW.P14.Login",
+    "Source": "Framework",
+    "Enabled": true,
+    "Order": 140,
+    "DockRegion": "Main",
+    "DisplayNameKey": "F_Page_P14",
+    "Params": "",
+    "RequiredRole": "Operator",
+    "Visible": true,
+    "Version": "1.0",
+    "DefaultPage": false,
+    "MountTarget": "Tab",
+    "SlotId": "",
+    "TargetPluginId": "",
+    "MinWidth": 0,
+    "MinHeight": 0
   }
 ]
