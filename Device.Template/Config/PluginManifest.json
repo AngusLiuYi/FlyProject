@@ -70,5 +70,23 @@
     "TargetPluginId": "",
     "MinWidth": 0,
     "MinHeight": 0
+  },
+  {
+    "PluginId": "FW.P09.Settings",
+    "Source": "Framework",
+    "Enabled": true,
+    "Order": 90,
+    "DockRegion": "Main",
+    "DisplayNameKey": "F_Page_P09",
+    "Params": "",
+    "RequiredRole": "Admin",
+    "Visible": true,
+    "Version": "1.0",
+    "DefaultPage": false,
+    "MountTarget": "Tab",
+    "SlotId": "",
+    "TargetPluginId": "",
+    "MinWidth": 0,
+    "MinHeight": 0
   }
 ]

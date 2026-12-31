@@ -75,3 +75,14 @@ F_P13_DriverVer,驱动版本,P13 驱动版本行,驱动版本,Driver version
 F_P13_License,授权信息,P13 授权信息行,授权信息,License
 F_P13_NotImplemented,未实现,P13 尚无实体的项,未实现,Not implemented
 F_P13_Hint,仅显示实读信息,P13 顶部说明,仅显示运行时实读信息；流程定义 / 配方 / 驱动 / 授权尚未落地，如实标未定义或未实现。,Only live-read data is shown; flow definition / recipe / driver / license are not built yet and are marked undefined or not implemented.
+F_Page_P09,系统设置与权限,标准页显示名,系统设置与权限,System Settings
+F_P09_Note,P09 顶部说明,P09 未实现项说明,本版只实现语言切换（写入配置、重启后生效）；用户与角色 / 参数 / 驱动选择 / 日志级别 / 路径 / 开机自启暂无对应服务与口径，未实现。,Only language switching is implemented (saved to config; takes effect after restart). Users & roles / parameters / driver selection / log level / paths / auto-start have no backing service or convention yet and are not implemented.
+F_P09_Current,当前语言,P09 当前语言标签,当前语言,Current language
+F_P09_Pick,界面语言,P09 语言下拉标签,界面语言,UI language
+F_P09_Save,保存,P09 保存按钮,保存（重启后生效）,Save (restart to apply)
+F_P09_Saved,P09 保存成功提示,P09 保存成功提示文案,已写入配置：{0}，重启后生效（当前仍为 {1}）,Saved to config: {0}; takes effect after restart (currently still {1})
+F_P09_Same,P09 相同语言提示,P09 选择与当前语言相同时的提示,当前语言已是 {0}，无需保存,Current language is already {0}; nothing to save
+F_P09_Denied,P09 权限不足提示,P09 保存被拒提示,保存需要管理员权限,Saving requires administrator permission
+F_P09_NoPick,P09 未选择提示,P09 未选择语言时的提示,请选择语言,Please choose a language
+F_P09_Unavailable,P09 语言未挂载提示,P09 选择语言未挂载时的提示,语言 {0} 未挂载，不能保存,Language {0} is not loaded; cannot save
+F_P09_WriteFail,P09 写入失败提示,P09 写配置失败提示,写入配置失败，请检查 Config/RuntimeSettings.json,Failed to write config; check Config/RuntimeSettings.json

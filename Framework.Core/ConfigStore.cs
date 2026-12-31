@@ -48,7 +48,7 @@ namespace Framework.Core
             {
                 Directory.CreateDirectory(folder);
                 string path = Path.Combine(folder, name + ".json");
-                File.WriteAllText(path, text ?? string.Empty, Encoding.UTF8);
+                File.WriteAllText(path, text ?? string.Empty, new UTF8Encoding(false));
             }
         }
     }

@@ -4,7 +4,9 @@
        目标框架 .NET Framework 4.8（B4 定稿）。
        项目引用方向依据 v2.0 正式版第 2 节「调用方 / 可以引用 / 禁止」表。
        2026-12-31 II 轮新增 StatusMonitorPage.cs（P05 状态监控页，SunnyUI UIUserControl + IPluginView），
-       引用 packages/SunnyUI.3.10.0；JJ 轮加 LoginPage.cs（P14 登录与锁屏），合计 2 个 .cs，其余 11 个标准页待后续。 -->
+       引用 packages/SunnyUI.3.10.0；JJ 轮加 LoginPage.cs（P14 登录与锁屏）、MM 轮加 LogAlarmPage.cs（P06 日志报警）、
+       NN 轮加 AboutPage.cs（P13 关于 / 版本 / 授权）、OO 轮加 SettingsPage.cs（P09 系统设置的语言切换入口），
+       合计 5 个 .cs，其余 7 个标准页（P02–P04、P07–P08、P10、P12）待后续。 -->
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
@@ -35,6 +37,7 @@
     <Compile Include="LoginPage.cs" />
     <Compile Include="LogAlarmPage.cs" />
     <Compile Include="AboutPage.cs" />
+    <Compile Include="SettingsPage.cs" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="System" />
