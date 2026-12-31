@@ -1,6 +1,0 @@
-D:\Angus\GitHub\FlyProject\Framework.Abstraction\bin\Debug\Framework.Abstraction.dll
-D:\Angus\GitHub\FlyProject\Framework.Abstraction\bin\Debug\Framework.Abstraction.pdb
-D:\Angus\GitHub\FlyProject\Framework.Abstraction\obj\Debug\Framework.Abstraction.csproj.AssemblyReference.cache
-D:\Angus\GitHub\FlyProject\Framework.Abstraction\obj\Debug\Framework.Abstraction.csproj.CoreCompileInputs.cache
-D:\Angus\GitHub\FlyProject\Framework.Abstraction\obj\Debug\Framework.Abstraction.dll
-D:\Angus\GitHub\FlyProject\Framework.Abstraction\obj\Debug\Framework.Abstraction.pdb

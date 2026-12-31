@@ -1,0 +1,22 @@
+# VS 本地用户数据与缓存
+.vs/
+*.suo
+*.user
+*.userosscache
+*.userprefs
+*.sln.docstates
+*.vsidx
+
+# 编译输出
+bin/
+obj/
+publish/
+TestResults/
+*.cache
+*.Up2Date
+
+# 临时文件
+*.log
+*.tmp
+*.bak
+*.swp
