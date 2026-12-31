@@ -48,7 +48,7 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;paddi
 <body>
 
 <h1>通用设备程序框架 · 架构设计 v2.0（正式版 / 汇总定稿）</h1>
-<p class="meta">2026-12-19 · 合并 v1.0 / v1.1 / v1.2 / v1.3 与《待确认事项汇总》· 决策已固化 · <strong>未开解决方案、未写代码</strong></p>
+<p class="meta">2026-12-19 定稿 · 2026-12-31 同步项目进度 · 合并 v1.0 / v1.1 / v1.2 / v1.3 与《待确认事项汇总》· 决策已固化 · <strong>已开解决方案：9 个 csproj、61 个 .cs（总览见第 16 节）</strong></p>
 <p>
 <span class="tag">.NET Framework 4.8</span>
 <span class="tag">WinForm</span>
@@ -59,7 +59,7 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;paddi
 
 <div class="note">
 <strong>本版怎么用</strong>：这是唯一有效的架构定稿。前面四篇增补稿与《待确认事项汇总》的内容已全部并入，按 Fly 2026-12-19 要求<strong>不保留原文件</strong>。<br>
-决策分三类：<span class="ok">Fly 确认</span>（历史上你原话明确的 4 项 + 2026-12-28 Z 轮固化的 B11，共 5 项）、<span class="def">按倾向定</span>（本轮授权「按默认或推荐」，逐条固化）、<span class="tbd">需复核</span>（涉及安全、歧义或客观不能确定的项，第 14 节单列）。全量见第 13 节。
+决策分三类：<span class="ok">Fly 确认</span>（截至 FF 轮共 10 项：B4 / B9 / B18 / B29 原话 + B11 / B43 / B5 / B31 / B17 / B27，见 0.2 节）、<span class="def">按倾向定</span>（本轮授权「按默认或推荐」，逐条固化）、<span class="tbd">需复核</span>（涉及安全、歧义或客观不能确定的项，第 14 节单列）。全量见第 13 节。
 </div>
 
 <h2>0. 本版说明与决策状态</h2>
@@ -2005,8 +2005,86 @@ DeviceFramework.sln
 <li>上一轮 GitHub API 快照（2026-12-05，gh CLI 2.97.0，账号 AngusLiuYi，走 <code>repos/*</code> / <code>readme</code> / <code>contents</code> / <code>commits</code> 与 Search API）：仅用于分层取名参考，<strong>不是选型结论</strong>，数字会变动。</li>
 <li>.NET Framework 4.8 的 EnC / PDB / AppDomain、C# 编译型语言、VS 设计器 <code>.resx</code>、<code>UserControl</code> Dock=Fill、<code>Activator.CreateInstance</code>、STO 与安全继电器硬回路、resx 本地化等，属<strong>通用 .NET / VS / 工控工程常识</strong>，不是本项目文件、也不是本次检索结果。</li>
 <li>本版的<strong>分层图、线程模型、接口契约、目录建议、决策固化与作废对照</strong>属设计推演，不是协议事实。</li>
+<li><strong>git 提交记录（2026-12-31 实测，仓库 <code>D:\Angus\GitHub\FlyProject</code>，main 分支）</strong>：<code>8908a5b</code> Initial commit（232 files changed，建仓时点全部文件）；<code>73827dd</code>「FF 阶段：统一配置默认值、双语CSV、插件清单、启动五阶段接线」（37 files changed，1519 insertions，43 deletions）。第 16 节的进度数字取自该仓库 2026-12-31 的 61 个 .cs / 19 份 md / 9 个 csproj 实测统计，非文档推定。</li>
 </ol>
 </div>
+
+<h2>16. 开发路线与项目进度（2026-12-31 汇总）</h2>
+<p class="small">本节是截至 2026-12-31 的全局汇总，来源：第 2 / 3.2 / 3.3 / 4.1 / 5 / 6 / 8 节、11.5–11.15 节各轮裁决、git 提交记录与本仓库 61 个 .cs / 19 份 md / 9 个 csproj 实测。本节为纯文档汇总，<strong>不改代码、不改决策</strong>，0.2 决策状态不变（Fly 确认 10 / 按倾向定 37 / 需复核 2）。</p>
+
+<h3>16.1 既定开发路线：按依赖自底向上</h3>
+<p>顺序不是主观排的，是被第 2 节依赖方向表推出来的：<code>Framework.Abstraction</code> 无任何 <code>ProjectReference</code>、是全库最底层；上层只能单向引用下层；再叠加 Q3「先落接口契约、具体实现放最后」与 Fly 的逐轮指令，实际施工分 6 段：</p>
+<table>
+<tr><th>#</th><th>阶段</th><th>内容</th><th>依据</th><th>状态</th></tr>
+<tr class="done"><td>1</td><td>地基：结构与契约</td><td>sln + 9 个 csproj 占位 → 最小模型 → 接口契约层（W1–W6）→ 抽象层收口（X1–X4 / Y1–Y6 / Z1–Z8 / AA1–AA7）</td><td>第 2 节依赖表、3.2、Q3</td><td>完成（Abstraction 23 个 .cs）</td></tr>
+<tr class="done"><td>2</td><td>运行时基座</td><td>组合根、对象注册表、宿主、事件总线、命令队列、运行时数据区、五态取值、<code>ThreadManager</code>（形态 B）、横切服务（配置 / 日志 / 权限 / 追溯）、统一运行时参数</td><td>第 2 节「全部 → 基础设施」、第 10 节、11.5 / 11.8 / 11.9 / 11.15</td><td>完成（Core 15 个 .cs）</td></tr>
+<tr class="done"><td>3</td><td>流程骨架</td><td><code>IFlow</code> 门面、<code>IStep</code> / <code>IStepContext</code>、<code>LocalState</code>、<code>MaterialContext</code>、<code>StationFlow</code> 五态与 <code>WaitFor</code>、<code>FlowManager</code> 统一 tick 与交接区</td><td>第 5 节、11.2、11.12</td><td>完成（FlowEngine 7 个 .cs；<strong>项目流程步未写</strong>）</td></tr>
+<tr class="done"><td>4</td><td>算法与驱动</td><td>功能块层「进初版」批、多语言实现与语言包装载、驱动层仿真适配器与 <code>DriverFactory</code> 逐卡降级</td><td>第 6 / 8 节、B13、11.13 / 11.14 / 11.15</td><td>完成（Blocks 6 + Localization 2 + Drivers 5 个 .cs；<strong>仅仿真档</strong>）</td></tr>
+<tr class="done"><td>5</td><td>装配与壳（非窗体）</td><td><code>ModuleCatalog</code> 类型发现、<code>PluginManager</code> 五阶段非窗体装配、宿主 <code>Startup</code> 五阶段编排 + <code>FlowScan</code> 线程接线、4 份默认配置 / 语言包 / 清单</td><td>3.3 / 3.4 / 4.4 / B31 / B49、11.11 / 11.14 / 11.15</td><td>完成（UI.Shell 1 + Device.Template 2 个 .cs）</td></tr>
+<tr class="review"><td>6</td><td>表现层与项目侧</td><td>P01 主窗体与页面容器、P02–P14 标准页、项目私有页 / 流程步 / 配方、厂商真实适配器、真实编译与上机验证</td><td>第 4.1 节、5.6、Q3、FF5</td><td><strong>未开始</strong>（UI.Standard 0 个 .cs）</td></tr>
+</table>
+
+<h3>16.2 落地轮次时间线</h3>
+<table>
+<tr><th>轮次</th><th>日期</th><th>主题</th><th>.cs 变化</th><th>全库 .cs</th><th>裁决节</th></tr>
+<tr><td>建仓</td><td>2026-12-19 起</td><td>v2.0 定稿、sln 与 9 个 csproj 占位、19 份 md、最小模型</td><td>0 → 9</td><td>9</td><td>3.2</td></tr>
+<tr><td>U1–U6</td><td>2026-12-19</td><td><code>ThreadManager</code> 首个落点（当时为单总线程，2026-12-21 由 V1–V7 改写为形态 B）</td><td>+3</td><td>12</td><td>11.3 / 11.5</td></tr>
+<tr><td>W1–W6</td><td>2026-12-24</td><td>接口契约层一次定型（<code>IAxis</code> / <code>IIO</code> / 设备 / 通讯 / 相机 / 扫码 / 仪表 / MES）</td><td>+9</td><td>21</td><td>11.6</td></tr>
+<tr><td>X1–X4</td><td>2026-12-28</td><td>抽象层收口：<code>MoveRel</code>、<code>AxisConfig</code> 上移、<code>IStation</code> 语义、Devices 门面</td><td>0</td><td>21</td><td>11.7</td></tr>
+<tr><td>Y1–Y6</td><td>2026-12-28</td><td>Core 基础设施：运行时数据区 / 事件总线 / 命令队列 / 状态字</td><td>+4</td><td>25</td><td>11.8</td></tr>
+<tr><td>Z1–Z8</td><td>2026-12-28</td><td>横切服务接口 + 最小实现（配置 / 日志 / 权限 / 追溯）；B11 固化为 JSON + CSV</td><td>+8</td><td>33</td><td>11.9</td></tr>
+<tr><td>AA1–AA7</td><td>2026-12-28</td><td>表现层 4 类接口契约 + <code>RuntimeState</code> 上移；B43 取 ③、B5 转 Fly 确认</td><td>+4</td><td>37</td><td>11.10</td></tr>
+<tr><td>BB1–BB7</td><td>2026-12-28</td><td><code>ModuleCatalog</code> + <code>PluginManager</code>（阶段 A）；B31 改为「启动时选定、重启生效」</td><td>+2</td><td>39</td><td>11.11</td></tr>
+<tr><td>CC1–CC10</td><td>2026-12-28</td><td>流程层契约、五态骨架、<code>FlowManager</code> 调度（<code>FlowScan</code>）</td><td>+7</td><td>46</td><td>11.12</td></tr>
+<tr><td>DD1–DD10</td><td>2026-12-29</td><td>功能块库 + 多语言实现；发现 DD8 依赖方向卡点</td><td>+7</td><td>53</td><td>11.13</td></tr>
+<tr><td>EE1–EE11</td><td>2026-12-30</td><td>驱动层仿真档 + 宿主注册接线（解除 DD8）</td><td>+5</td><td>58</td><td>11.14</td></tr>
+<tr><td>FF1–FF10</td><td>2026-12-30</td><td>统一配置默认值、双语 CSV 语言包、JSON 插件清单、启动五阶段与线程接线；B17 / B27 转 Fly 确认</td><td>+3</td><td>61</td><td>11.15</td></tr>
+<tr><td>GG（本轮）</td><td>2026-12-31</td><td>开发路线与项目进度汇总（本节，纯文档）</td><td>0</td><td>61</td><td>本节</td></tr>
+</table>
+
+<h3>16.3 项目进度总表</h3>
+<table>
+<tr><th>项目</th><th>.cs</th><th>状态</th><th>已落地</th><th>未落地</th></tr>
+<tr class="done"><td><code>Framework.Abstraction</code></td><td>23</td><td>完成</td><td>接口契约与数据载体：<code>IAxis</code> / <code>IIO</code> / <code>ICommChannel</code> / <code>ICamera</code> / <code>IScanner</code> / <code>IMeter</code> / <code>IMesClient</code> / <code>IDevice</code> / <code>IStation</code> / <code>IHostContext</code>；横切 4 接口（<code>IConfigStore</code> / <code>ILogService</code> / <code>IAuthService</code> / <code>ITraceStore</code>）；表现层 4 契约（<code>IPluginView</code> / <code>PluginManifest</code> / <code>ILocalization</code> / <code>IViewSlot</code>）；<code>AxisConfig</code> / <code>AxisFeedback</code> / <code>DriveState</code> / <code>OperationResult</code> / <code>RuntimeState</code>。无 <code>ProjectReference</code>、不引用 WinForms</td><td>无（<code>ICamera</code> / <code>IScanner</code> / <code>IMeter</code> / <code>IMesClient</code> 只有接口，实现不在本层）</td></tr>
+<tr class="done"><td><code>Framework.Core</code></td><td>15</td><td>完成</td><td>组合根、对象注册表、宿主、事件总线、命令队列、运行时数据区、五态取值、<code>ThreadManager</code>（形态 B）、<code>ModuleCatalog</code>、<code>RuntimeSettings</code>（含 <code>SettingsJson</code>）、<code>ConfigStore</code> / <code>LogService</code> / <code>AuthService</code> / <code>TraceStore</code></td><td>无（按现定范围）；不反向引用 Blocks / Localization / Drivers（DD8）</td></tr>
+<tr class="done"><td><code>Framework.FlowEngine</code></td><td>7</td><td>骨架完成</td><td><code>IFlow</code> / <code>IStep</code>（含 <code>StepResult</code>）/ <code>IStepContext</code> / <code>MaterialContext</code>（含 <code>MaterialStatus</code>）/ <code>LocalState</code> / <code>StationFlow</code>（自实现 <code>IStepContext</code>、五态主循环、非阻塞 <code>WaitFor</code>）/ <code>FlowManager</code>（<code>IFlow</code> + <code>IWorkerLoop</code> <code>FlowScan</code>、命令消费、T3 急停收尾、交接区）</td><td>项目流程步（<code>Flows/</code> 空）；其余 4 条白名线程域无 <code>IWorkerLoop</code> 实现；启动 / 复位协调的降级仿真细节；命令字典与状态汇总优先级属工程推断</td></tr>
+<tr class="done"><td><code>Framework.Blocks</code></td><td>6</td><td>完成（初版批）</td><td><code>IFunctionBlock</code> + <code>BlockContext</code> / <code>BlockResult</code> / <code>BlockOutcome</code>、<code>FunctionBlockBase</code>、<code>DelayBlock</code>、<code>WaitUntilBlock</code>、<code>CompareBlock</code>、<code>EdgeBlock</code>、<code>DebounceBlock</code>、<code>RetryBlock</code>、<code>ToleranceBlock</code>、<code>DataConvert</code>（<code>ReverseBytes</code> / <code>ToSingle</code> / <code>GetBit</code> / <code>SetBit</code> / <code>Scale</code> / <code>SumChecksum</code>）</td><td>第 6 节表里未进「初版建议」的块：<code>CycleTimer</code> / <code>Interval</code>、置位复位锁存、计数器、报警锁存、简单滤波、通讯辅助类（组包 / 解包 / 帧查找 / 长度提取）；数据转换类的字符编码、LRC、CRC、字节数组拆拼未做</td></tr>
+<tr class="done"><td><code>Framework.Localization</code></td><td>2</td><td>完成（最小实现）</td><td><code>LocalizationService</code>（<code>ILocalization</code> 全部成员，按 <code>Load</code> 灌词条）、<code>LanguagePackLoader</code>（CSV 5 列双语合并装载）、<code>Lang/Framework.csv</code> 框架内置词条</td><td>B44 ② 框架按控件名自动套词条（依赖控件树与命名约定）；语言切换热重载（BB7 已裁决不做）</td></tr>
+<tr class="done"><td><code>Framework.Drivers</code></td><td>5</td><td>完成（仅仿真档）</td><td><code>DriverBase</code>（连接 / 心跳 / 报文日志钩子 / 仿真钩子 / 错误码出口，实现 <code>IDevice</code>）、<code>VirtualAxis</code>（<code>IAxis</code> 全成员）、<code>VirtualIO</code>、<code>VirtualComm</code>、<code>DriverFactory</code>（含 <code>DriverConfig</code>、逐卡降级、<code>DegradedDevices</code>）</td><td>真实厂商适配器（雷赛等，按 Fly 决策等项目落地再写）、错误码映射、SDO 地址表、真实卡通信</td></tr>
+<tr><td><code>Framework.UI.Shell</code></td><td>1</td><td>非窗体部分完成</td><td><code>PluginManager</code>：发现 → 校验 → 实例化注入 → 挂载激活 → 停用卸载，按 <code>MountTarget</code> 分派，<code>OnStateChanged</code> 逐页转发，退订失败记日志</td><td>P01 主窗体、页面容器、导航栏、全局按钮区、底部状态条、报警横幅、登录锁屏；<code>IViewSlot.Container</code> 强转 <code>Control</code> 与 <code>Dock=Fill</code> 注入（AA3 / BB5）</td></tr>
+<tr><td><code>Framework.UI.Standard</code></td><td>0</td><td><strong>未开始</strong></td><td>—（<code>Config/PluginManifest.json</code> 为空清单 <code>[]</code>，未臆造 PluginId）</td><td>P02–P14 共 13 个标准插件页全部未做</td></tr>
+<tr><td><code>Device.Template</code></td><td>2</td><td>编排完成（无项目业务）</td><td><code>Program</code>（注册 <code>ILocalization</code> / <code>DriverFactory</code> / <code>IFlow</code> / <code>PluginManager</code> → <code>Startup.Run</code> → <code>Host.Run</code> → <code>Shutdown</code>）、<code>Startup</code>（五阶段编排 + <code>FlowScan</code> 线程接线）、4 份默认文件（<code>Config/RuntimeSettings.json</code>、<code>Config/PluginManifest.json</code>、<code>Lang/Project.csv</code>、<code>Lang/Framework.csv</code>）</td><td>项目流程步（<code>Flows/</code> 空）、私有页（<code>Views/</code> 空）、配方（<code>Recipes/</code> 空）、真实轴 / IO 点位与 SignalMap 配置；阶段 3 / 4 只做类型扫描与留痕（实例化签名属 B7）；阶段 2 只建 1 根仿真轴 + 1 套 IO + 1 条通讯</td></tr>
+</table>
+<p class="small">合计：9 个 csproj / 61 个 .cs / 19 份 md。引用方向实测无环：<code>Abstraction</code> 无 <code>ProjectReference</code>；<code>Device.Template</code> 引用全部 8 个 Framework 项目；<code>Core</code> 不反向引用上层。</p>
+
+<h3>16.4 未完成清单</h3>
+<table>
+<tr><th>类</th><th>编号</th><th>未完成项</th><th>停在这里的原因 / 现状</th><th>依据</th></tr>
+<tr class="review"><td rowspan="5">A.<br>需 Fly<br>拍板 / 复核</td><td>A1</td><td>B34 软件急停 DO 的电气含义</td><td>需复核、涉安全；第 13 节按保守值 ② 暂定，第 9 节 T3 已按「只置联锁标志、流程层收尾」落地；电气设计评审必须复核</td><td>第 13 / 14 节</td></tr>
+<tr class="review"><td>A2</td><td>B46 措辞歧义（「该文件」是否含框架源码）</td><td>按倾向 ① 暂定，若本意含框架源码须回编号改定稿</td><td>第 13 / 14 节</td></tr>
+<tr class="review"><td>A3</td><td>项目流程步的实例化签名与流程定义格式</td><td>B7 未定；<code>Startup</code> 阶段 3 / 4 只做 <code>ModuleCatalog</code> 扫描与日志留痕，不臆造构造与注册顺序</td><td>11.15 节 FF6 / 11.14 节 EE10</td></tr>
+<tr class="review"><td>A4</td><td>宿主窗体与页面形态（P01 布局、P02–P14 取舍、B44 ② 控件命名约定）</td><td>UI.Shell 只有 <code>PluginManager</code>、UI.Standard 0 个 .cs；SunnyUI 可用但尚未引入，控件基类与命名约定未定</td><td>第 4.1 / 4.6 / 4.7 节、BB4 / BB5</td></tr>
+<tr class="review"><td>A5</td><td>厂商运控卡型号与 SDK 对 4.8 的支持</td><td>按 Fly 决策「先不做实际 SDK 引用，项目落地再写」，仿真档保持可用</td><td>11.15 节 FF5、第 14 节第 3 条</td></tr>
+<tr><td rowspan="9">B.<br>按 Q3 留后<br>（可依次做）</td><td>B1</td><td>P01 主窗体与页面容器、导航栏、全局按钮区、底部状态条、报警横幅、登录锁屏；<code>Container</code> 强转与 <code>Dock=Fill</code> 注入、Tab / Slot 实际挂载</td><td>按 Q3 放最后；AA3 / BB5 已定技术口径，只差实现</td><td>第 4.1 / 4.4 节、AA3 / BB5</td></tr>
+<tr><td>B2</td><td>P02–P14 标准插件页（13 个）</td><td>依赖 B1 容器与 B44 ② 命名约定；清单默认空数组</td><td>第 4.1 节、FF4</td></tr>
+<tr><td>B3</td><td>其余 4 条白名线程域的 <code>IWorkerLoop</code> 实现（<code>AxisEcatIo</code> / <code>Rs485Io</code> / <code>Communication</code> / <code>LogTrace</code>）</td><td>目前只接 <code>FlowScan</code> 一条；不造空转 worker</td><td>11.2 节、FF7</td></tr>
+<tr><td>B4</td><td>功能块层剩余块（见 16.3 表 Blocks 行「未落地」列）</td><td>DD 轮按第 6 节「进初版」建议批落地，其余属下一批</td><td>第 6 节、11.13 节</td></tr>
+<tr><td>B5</td><td>B44 ② 框架按控件名自动套词条</td><td>依赖 B1 的控件树与 A4 的命名约定；<code>ILocalization</code> 与 CSV 装载已就绪</td><td>第 4.7 节、BB4 / BB7</td></tr>
+<tr><td>B6</td><td>真实驱动适配器（含错误码映射、SDO 地址表）</td><td>仅仿真档；未知驱动类型走「不可用 + 报警 + 挂仿真」</td><td>FF5、图 14 / 图 15</td></tr>
+<tr><td>B7</td><td>项目侧流程步、私有页、配方、真实轴 / IO 点位与 SignalMap 配置</td><td><code>Flows/</code> / <code>Views/</code> / <code>Recipes/</code> 均空；阶段 2 只建 1 根仿真轴 + 1 套 IO + 1 条通讯</td><td>第 5.6 节、FF5</td></tr>
+<tr><td>B8</td><td>MES、数据库</td><td>MES 按 Fly「先不做」只保留 <code>IMesClient</code> 接口；数据库按 B11 固化暂不启用（JSON + CSV），量大再评估</td><td>B11 / B15、Z 轮</td></tr>
+<tr><td>B9</td><td>真实编译与上机验证</td><td>编译命令被执行环境策略拦下，<strong>61 个 .cs 均未经编译</strong>，有无编译告警<strong>不能确定</strong></td><td>第 14 节第 10 条</td></tr>
+<tr><td>C.<br>不能确定<br>（等现场或外部输入）</td><td>C1</td><td>B17 / B27 现场量产值、B36 框架版本号、SunnyUI 商用授权具体条款、EnC 实测行为、CSV 大数据量性能阈值、厂商 SDK 对 4.8 的支持</td><td>配置内为<strong>仿真档默认初值、不是硬件事实</strong>；其余一律未编造，明细见第 14 节</td><td>第 14 节、11.15 节 FF2 / FF8</td></tr>
+</table>
+
+<h3>16.5 下一步建议顺序</h3>
+<ol>
+<li><strong>先做真实编译</strong>：用 VS 打开 <code>DeviceFramework.sln</code> 编译一次，把错误 / 告警清单交回来——这是当前最大的未知项（16.4 节 B9），代价最低、信息量最大。</li>
+<li><strong>打通一条纵向链路</strong>：仿真轴 + 一个示例 <code>StationFlow</code> + 启动后状态字与日志的变化，验证「配置 → 驱动 → 流程 → 线程 → 日志」五段真能连起来；只需补 A3 的实例化签名，不动依赖方向（FlowEngine 仍不引用 Drivers / UI.Shell，编排留在 <code>Startup</code>）。</li>
+<li><strong>再做宿主窗体</strong>：P01 + 一个最小标准页（如 P09 系统设置或 P05 状态监控），引入 SunnyUI 前先定 A4 的 B44 ② 命名约定与控件基类口径。</li>
+<li><strong>最后补真实驱动</strong>：拿到卡型号与 SDK 后按同一 <code>DriverBase</code> 模板加适配器，仿真档保持不动、作为回归基线。</li>
+</ol>
+<div class="note"><strong>看这一节时注意</strong>：A 类 5 项是「不拍板就做不下去或做了可能白做」；B 类 9 项是「已裁决留后、按顺序做即可」；C 类 6 项是「做也解决不了，必须等现场数据或外部确认」。表里所有 .cs 数、文件清单为 2026-12-31 本仓库实测；<strong>真实编译结果、现场数值、第三方授权条款一律不能确定</strong>。</div>
 
 <h2>附录 · 上一轮 GitHub 候选（仅参考，非选型结论）</h2>
 <table>
